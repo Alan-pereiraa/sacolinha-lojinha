@@ -2,18 +2,22 @@
 
 import { useActionState } from "react";
 import { trocarSenha } from "../actions";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Aviso } from "@/components/aviso";
+import { Label } from "@/components/ui/label";
 
 export function FormSenha() {
   const [estado, acao, enviando] = useActionState(trocarSenha, undefined);
   return (
     <form action={acao} className="cartao flex max-w-md flex-col gap-4">
-      {estado?.erro && <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
-      {estado?.ok && <p role="status" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.ok}</p>}
+      {estado?.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}
+      {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
       <div className="flex flex-col gap-2">
-        <label htmlFor="senha" className="rotulo">Senha nova</label>
-        <input id="senha" name="senha" type="password" minLength={8} required autoComplete="new-password" className="campo" />
+        <Label htmlFor="senha">Senha nova</Label>
+        <Input id="senha" name="senha" type="password" minLength={8} required autoComplete="new-password"  />
       </div>
-      <button disabled={enviando} className="btn-primario">{enviando ? "Salvando…" : "Salvar senha"}</button>
+      <Button disabled={enviando}>{enviando ? "Salvando…" : "Salvar senha"}</Button>
     </form>
   );
 }

@@ -31,8 +31,8 @@ export function MenuLateral() {
             key={href}
             href={href}
             aria-current={on ? "page" : undefined}
-            className={`flex h-11 items-center gap-3 rounded-md px-3.5 text-[15px] ${
-              on ? "bg-ink font-bold text-white" : "font-medium text-ink hover:bg-soft"
+            className={`flex h-11 items-center gap-3 rounded-lg px-3.5 text-[15px] transition-colors ${
+              on ? "bg-sidebar-primary font-bold text-sidebar-primary-foreground" : "font-medium hover:bg-sidebar-accent"
             }`}
           >
             <Icone />
@@ -49,7 +49,7 @@ export function MenuInferior() {
   return (
     <nav
       aria-label="Menu"
-      className="fixed inset-x-0 bottom-0 z-30 flex items-end justify-around border-t border-petal bg-white px-2 pt-2 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex items-end justify-around border-t bg-card px-2 pt-2 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden"
     >
       {ITENS_CELULAR.map(({ href, rotulo, Icone }) => {
         const on = ativo(pathname, href);
@@ -59,7 +59,7 @@ export function MenuInferior() {
               key={href}
               href={href}
               aria-label="Vender"
-              className="-mt-6 flex size-14 items-center justify-center rounded-md bg-ink text-white shadow-[0_0_0_5px_#fff]"
+              className="-mt-6 flex size-14 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-[0_0_0_5px_var(--card)]"
             >
               <Icone tamanho={26} />
             </Link>
@@ -70,7 +70,7 @@ export function MenuInferior() {
             key={href}
             href={href}
             aria-current={on ? "page" : undefined}
-            className={`flex min-w-14 flex-col items-center gap-0.5 py-1 text-[11px] ${on ? "font-bold text-ink" : "font-semibold text-muted"}`}
+            className={`flex min-w-14 flex-col items-center gap-0.5 py-1 text-[11px] ${on ? "font-bold text-foreground" : "font-semibold text-muted-foreground"}`}
           >
             <Icone tamanho={22} />
             {rotulo}

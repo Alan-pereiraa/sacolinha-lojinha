@@ -5,6 +5,7 @@ import { getMinhaLoja, getSacolasAbertas } from "@/lib/loja";
 import { SEGMENTOS, categoriasDaLoja, segmentoDaLoja, type Produto } from "@/lib/tipos";
 import { excluirProduto } from "../../actions";
 import { FormProduto } from "../form-produto";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Editar produto" };
 
@@ -20,9 +21,9 @@ export default async function EditarProdutoPage({ params }: PageProps<"/painel/p
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="titulo text-4xl">Editar {produto.nome}</h1>
-        <Link href={`/painel/produtos/novo?copiar=${produto.id}`} className="btn-secundario h-11">
+        <Button asChild variant="outline" className="h-11"><Link href={`/painel/produtos/novo?copiar=${produto.id}`}>
           Duplicar produto
-        </Link>
+        </Link></Button>
       </header>
       <FormProduto
         lojaId={loja.id}
@@ -34,8 +35,8 @@ export default async function EditarProdutoPage({ params }: PageProps<"/painel/p
       <details className="cartao">
         <summary className="cursor-pointer font-bold">Excluir produto</summary>
         <form action={excluirProduto.bind(null, produto.id)} className="mt-3 flex flex-col items-start gap-3">
-          <p className="text-sm text-muted">Se o produto já teve vendas, ele só é escondido para manter o histórico.</p>
-          <button className="btn-primario">Sim, excluir</button>
+          <p className="text-sm text-muted-foreground">Se o produto já teve vendas, ele só é escondido para manter o histórico.</p>
+          <Button >Sim, excluir</Button>
         </form>
       </details>
     </>

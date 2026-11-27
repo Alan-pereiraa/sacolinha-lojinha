@@ -9,6 +9,7 @@ import type { Parcela } from "@/lib/tipos";
 import { AcoesParcela } from "./acoes-parcela";
 import { FormCobranca } from "./form-cobranca";
 import { ligarCobrancaDaVenda } from "../actions";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Caderninho" };
 
@@ -51,17 +52,17 @@ export default async function CaderninhoPage({ searchParams }: PageProps<"/paine
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="titulo text-4xl">Caderninho</h1>
-          <p className="text-muted">Quem levou para pagar depois, quando vence e os lembretes no WhatsApp.</p>
+          <p className="text-muted-foreground">Quem levou para pagar depois, quando vence e os lembretes no WhatsApp.</p>
         </div>
-        <Link href="/painel/vender" className="btn-primario">Nova venda no caderninho</Link>
+        <Button asChild><Link href="/painel/vender">Nova venda no caderninho</Link></Button>
       </header>
 
       {!verRecebidas && (
         <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-          <div className="cartao"><p className="text-sm text-muted">A receber</p><p className="text-3xl font-bold text-deep">{brl(totalAberto)}</p></div>
-          <div className="cartao"><p className="text-sm text-muted">Vence nos próximos 7 dias</p><p className="text-3xl font-bold">{brl(seteDias)}</p></div>
-          <div className={`rounded-md p-6 ${atrasado > 0 ? "bg-[#FFF1D6]" : "bg-white"}`}>
-            <p className="text-sm text-muted">Atrasado</p>
+          <div className="cartao"><p className="text-sm text-muted-foreground">A receber</p><p className="text-3xl font-bold text-primary">{brl(totalAberto)}</p></div>
+          <div className="cartao"><p className="text-sm text-muted-foreground">Vence nos próximos 7 dias</p><p className="text-3xl font-bold">{brl(seteDias)}</p></div>
+          <div className={`rounded-md p-6 ${atrasado > 0 ? "bg-[#FFF1D6]" : "bg-card"}`}>
+            <p className="text-sm text-muted-foreground">Atrasado</p>
             <p className={`text-3xl font-bold ${atrasado > 0 ? "text-[#9A3412]" : ""}`}>{brl(atrasado)}</p>
           </div>
         </section>
@@ -69,19 +70,19 @@ export default async function CaderninhoPage({ searchParams }: PageProps<"/paine
 
       <div className="flex flex-wrap items-start gap-6">
         <section className="flex min-w-0 flex-[2_1_480px] flex-col gap-4">
-          <nav aria-label="Filtrar" className="flex gap-1 self-start rounded-full bg-white p-1">
+          <nav aria-label="Filtrar" className="flex gap-1 self-start rounded-full bg-card p-1">
             {[
               { href: "/painel/caderninho", rotulo: "Em aberto", on: !verRecebidas },
               { href: "/painel/caderninho?aba=recebidas", rotulo: "Recebidas (30 dias)", on: verRecebidas },
             ].map((a) => (
-              <Link key={a.href} href={a.href} aria-current={a.on ? "page" : undefined} className={`rounded-full px-4 py-2.5 text-sm font-bold ${a.on ? "bg-deep text-white" : "text-ink"}`}>
+              <Link key={a.href} href={a.href} aria-current={a.on ? "page" : undefined} className={`rounded-full px-4 py-2.5 text-sm font-bold ${a.on ? "bg-primary text-white" : "text-foreground"}`}>
                 {a.rotulo}
               </Link>
             ))}
           </nav>
 
           {grupos.size === 0 && (
-            <p className="cartao text-center text-muted">
+            <p className="cartao text-center text-muted-foreground">
               {verRecebidas ? "Nada recebido nos últimos 30 dias." : "Ninguém devendo. Que beleza!"}
             </p>
           )}
@@ -93,21 +94,21 @@ export default async function CaderninhoPage({ searchParams }: PageProps<"/paine
             return (
               <article key={vendaId} className="cartao flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-petal text-sm font-bold text-deep">{iniciais(nome)}</span>
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-border text-sm font-bold text-primary">{iniciais(nome)}</span>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="font-bold">{nome}</span>
-                    {pecas && <span className="truncate text-[13px] text-muted">{pecas}</span>}
-                    <span className="text-[13px] text-muted">
+                    {pecas && <span className="truncate text-[13px] text-muted-foreground">{pecas}</span>}
+                    <span className="text-[13px] text-muted-foreground">
                       {venda?.cliente_whatsapp ? `WhatsApp ${venda.cliente_whatsapp.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3")}` : "Sem WhatsApp"}
                     </span>
                   </div>
-                  {!verRecebidas && <span className="text-lg font-bold text-deep">{brl(devendo)}</span>}
+                  {!verRecebidas && <span className="text-lg font-bold text-primary">{brl(devendo)}</span>}
                 </div>
 
                 {!verRecebidas && venda?.cliente_whatsapp && (
-                  <form action={ligarCobrancaDaVenda.bind(null, vendaId, !venda.cobranca_automatica)} className="flex items-center justify-between gap-3 rounded-md bg-blush px-3.5 py-2.5 text-sm">
+                  <form action={ligarCobrancaDaVenda.bind(null, vendaId, !venda.cobranca_automatica)} className="flex items-center justify-between gap-3 rounded-md bg-background px-3.5 py-2.5 text-sm">
                     <span>Lembretes automáticos: <strong>{venda.cobranca_automatica ? "ligados" : "desligados"}</strong></span>
-                    <button className="font-bold text-deep">{venda.cobranca_automatica ? "Desligar" : "Ligar"}</button>
+                    <button className="font-bold text-primary">{venda.cobranca_automatica ? "Desligar" : "Ligar"}</button>
                   </form>
                 )}
 
@@ -124,7 +125,7 @@ export default async function CaderninhoPage({ searchParams }: PageProps<"/paine
                       chavePix: loja.chave_pix,
                     }, hoje);
                     return (
-                      <li key={p.id} className="border-t border-soft py-3 first:border-0">
+                      <li key={p.id} className="border-t border-border py-3 first:border-0">
                         <AcoesParcela
                           parcela={{ id: p.id, numero: p.numero, total: p.total_parcelas, valor: Number(p.valor), venceEm: p.vence_em, pagoEm: p.pago_em, lembretes: p.lembretes, ultimoLembrete: p.ultimo_lembrete_em }}
                           status={st}

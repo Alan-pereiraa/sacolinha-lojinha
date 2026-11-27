@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FotoPeca } from "@/components/peca";
 import { IconeChat } from "@/components/icones";
 import { linkWhatsApp } from "@/lib/formatar";
+import { Button } from "@/components/ui/button";
 
 export function Galeria({ fotos, categoria, nome, formato, mini }: { fotos: string[]; categoria: string; nome: string; formato: string; mini: string }) {
   const [atual, setAtual] = useState(0);
@@ -17,7 +18,7 @@ export function Galeria({ fotos, categoria, nome, formato, mini }: { fotos: stri
               aria-label={`Foto ${i + 1}`}
               aria-pressed={i === atual}
               onClick={() => setAtual(i)}
-              className={`h-26 w-21 overflow-hidden border-2 ${mini} ${i === atual ? "border-deep" : "border-transparent"}`}
+              className={`h-26 w-21 overflow-hidden border-2 ${mini} ${i === atual ? "border-primary" : "border-transparent"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={f} alt="" className="h-full w-full object-cover" />
@@ -64,29 +65,29 @@ export function EscolhaPeca({
               disabled={!t.disponivel}
               aria-pressed={t.tamanho === tamanho}
               onClick={() => setTamanho(t.tamanho)}
-              className={`h-13 min-w-16 rounded-[var(--raio)] border-[1.5px] px-3 font-bold ${
+              className={`h-13 min-w-16 rounded-lg border-[1.5px] px-3 font-bold ${
                 !t.disponivel
-                  ? "border-petal text-muted line-through"
+                  ? "border-border text-muted-foreground line-through"
                   : t.tamanho === tamanho
-                    ? "border-deep bg-deep text-white"
-                    : "border-petal bg-white"
+                    ? "border-primary bg-primary text-white"
+                    : "border-border bg-card"
               }`}
             >
               {t.tamanho}
             </button>
           ))}
         </div>
-        {tamanhos.some((t) => !t.disponivel) && <span className="text-[13px] text-muted">Riscado = esgotado</span>}
+        {tamanhos.some((t) => !t.disponivel) && <span className="text-[13px] text-muted-foreground">Riscado = esgotado</span>}
       </div>
       )}
       {linkQuero && linkReserva && (
         <div className="flex flex-col gap-2.5">
-          <a href={linkQuero} target="_blank" rel="noopener" className="btn-primario h-15 text-[17px]" suppressHydrationWarning>
+          <Button asChild className="h-15 text-[17px]"><a href={linkQuero} target="_blank" rel="noopener" suppressHydrationWarning>
             <IconeChat /> Quero comprar! Chamar no WhatsApp
-          </a>
-          <a href={linkReserva} target="_blank" rel="noopener" className="btn-suave h-13" suppressHydrationWarning>
+          </a></Button>
+          <Button asChild variant="secondary" className="h-13"><a href={linkReserva} target="_blank" rel="noopener" suppressHydrationWarning>
             Reservar por 24h
-          </a>
+          </a></Button>
         </div>
       )}
     </div>

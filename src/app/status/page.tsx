@@ -46,18 +46,18 @@ export default async function StatusPage() {
       )}
       <ul className="cartao flex flex-col">
         {linhas.map(([nome, ok, detalhe]) => (
-          <li key={nome} className="flex items-start gap-3 border-t border-soft py-3 first:border-0">
+          <li key={nome} className="flex items-start gap-3 border-t border-border py-3 first:border-0">
             <span className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${ok ? "bg-green-700" : "bg-[#B45309]"}`}>
               {ok ? "✓" : "!"}
             </span>
             <span className="flex min-w-0 flex-col">
               <span className="font-mono text-sm font-semibold break-all">{nome}</span>
-              <span className="text-sm break-all text-muted">{detalhe}</span>
+              <span className="text-sm break-all text-muted-foreground">{detalhe}</span>
             </span>
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted">Esta página nunca mostra o valor das chaves.</p>
+      <p className="text-xs text-muted-foreground">Esta página nunca mostra o valor das chaves.</p>
     </main>
   );
 }

@@ -5,6 +5,8 @@ import { SEGMENTOS, categoriasDaLoja, segmentoDaLoja, type Produto } from "@/lib
 import { ehUnico, ordenarTamanhos, temTamanhos } from "@/lib/tamanhos";
 import { IconeCodigo } from "@/components/icones";
 import { FormProduto, type InicioProduto } from "../form-produto";
+import { Button } from "@/components/ui/button";
+import { Aviso } from "@/components/aviso";
 
 export const metadata: Metadata = { title: "Cadastrar produto" };
 
@@ -46,16 +48,16 @@ export default async function NovoProdutoPage({ searchParams }: PageProps<"/pain
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="titulo text-4xl">{copiar ? "Duplicar produto" : "Cadastrar produto"}</h1>
-        <Link href={`/painel/produtos/bipar${sacolaInicial ? `?sacola=${sacolaInicial}` : ""}`} className="btn-secundario h-11">
+        <Button asChild variant="outline" className="h-11"><Link href={`/painel/produtos/bipar${sacolaInicial ? `?sacola=${sacolaInicial}` : ""}`}>
           <IconeCodigo tamanho={18} /> Bipar vários de uma vez
-        </Link>
+        </Link></Button>
       </header>
       {salvo && (
-        <p role="status" className="rounded-md border border-[#0B6B3A] bg-[#E9F6EE] px-4 py-3 text-sm font-semibold text-[#0B4D2A]">
+        <Aviso tipo="ok">
           “{salvo}” salvo! Já pode cadastrar o próximo.
-        </p>
+        </Aviso>
       )}
-      {copiar && <p className="text-sm text-muted">Mude o que for diferente (cor, tamanhos…) e bipe a etiqueta do novo produto.</p>}
+      {copiar && <p className="text-sm text-muted-foreground">Mude o que for diferente (cor, tamanhos…) e bipe a etiqueta do novo produto.</p>}
       <FormProduto
         // novo formulário a cada cadastro (limpa fotos e códigos do anterior)
         key={texto(sp.n) ?? copiar ?? "novo"}

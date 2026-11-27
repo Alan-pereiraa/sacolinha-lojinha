@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getMinhaLoja, getSacolasAbertas } from "@/lib/loja";
 import { categoriasDaLoja, nomeDaSacola } from "@/lib/tipos";
 import { Bipagem } from "./bipagem";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Bipar a sacola" };
 
@@ -15,11 +16,11 @@ export default async function BiparPage({ searchParams }: PageProps<"/painel/pro
       <header className="flex flex-col gap-1">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h1 className="titulo text-4xl">Bipar a sacola inteira</h1>
-          <Link href={`/painel/produtos/novo${typeof sacola === "string" ? `?sacola=${sacola}` : ""}`} className="btn-secundario h-11">
+          <Button asChild variant="outline" className="h-11"><Link href={`/painel/produtos/novo${typeof sacola === "string" ? `?sacola=${sacola}` : ""}`}>
             Cadastrar um por um
-          </Link>
+          </Link></Button>
         </div>
-        <p className="max-w-2xl text-muted">
+        <p className="max-w-2xl text-muted-foreground">
           Bipe todas as etiquetas, uma atrás da outra. Depois complete nome e preço numa lista e salve tudo de uma vez.
           Etiqueta repetida soma na quantidade; produto já cadastrado ganha estoque.
         </p>

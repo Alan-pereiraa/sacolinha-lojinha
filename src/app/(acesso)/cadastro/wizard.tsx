@@ -7,6 +7,11 @@ import { slugify } from "@/lib/formatar";
 import { SEGMENTOS, SEGMENTO_IDS, type SegmentoId } from "@/lib/tipos";
 import { IconeCheck } from "@/components/icones";
 import { AvisoConfig } from "@/components/aviso-config";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import { Aviso } from "@/components/aviso";
+import { Label } from "@/components/ui/label";
 
 const PASSOS = [
   { titulo: "Seus dados", sub: "Nome, contato e senha" },
@@ -55,12 +60,12 @@ export function WizardCadastro() {
   if (estado?.ok) {
     return (
       <div className="flex w-full max-w-lg flex-col gap-4 text-center">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-deep text-white">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary text-white">
           <IconeCheck tamanho={30} />
         </span>
         <h2 className="titulo text-4xl">Confira seu e-mail</h2>
-        <p className="text-muted">{estado.ok}</p>
-        <Link href="/login" className="font-bold text-deep">Ir para o login</Link>
+        <p className="text-muted-foreground">{estado.ok}</p>
+        <Link href="/login" className="font-bold text-primary">Ir para o login</Link>
       </div>
     );
   }
@@ -70,8 +75,8 @@ export function WizardCadastro() {
       <ol className="flex gap-2" aria-label="Passos do cadastro">
         {PASSOS.map((p, i) => (
           <li key={p.titulo} className="flex flex-1 flex-col gap-2">
-            <span className={`h-1.5 rounded-full ${i <= passo ? "bg-deep" : "bg-petal"}`} />
-            <span className={`text-xs font-bold ${i === passo ? "text-deep" : "text-muted"}`}>
+            <span className={`h-1.5 rounded-full ${i <= passo ? "bg-primary" : "bg-border"}`} />
+            <span className={`text-xs font-bold ${i === passo ? "text-primary" : "text-muted-foreground"}`}>
               {i + 1}. {p.titulo}
             </span>
           </li>
@@ -80,30 +85,30 @@ export function WizardCadastro() {
 
       <AvisoConfig />
       {estado?.erro && (
-        <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>
+        <Aviso tipo="erro">{estado.erro}</Aviso>
       )}
 
       {/* Passo 1 */}
       <fieldset ref={(el) => { etapas.current[0] = el; }} className={passo === 0 ? "flex flex-col gap-4" : "hidden"}>
         <legend className="titulo mb-4 text-4xl">Primeiro, você</legend>
         <div className="flex flex-col gap-2">
-          <label htmlFor="nome" className="rotulo">Seu nome</label>
-          <input id="nome" name="nome" required minLength={2} className="campo" placeholder="Como seus clientes te chamam" autoComplete="name" />
+          <Label htmlFor="nome">Seu nome</Label>
+          <Input id="nome" name="nome" required minLength={2} placeholder="Como seus clientes te chamam" autoComplete="name" />
         </div>
         <div className="flex flex-wrap gap-4">
           <div className="flex flex-[1_1_220px] flex-col gap-2">
-            <label htmlFor="email" className="rotulo">E-mail</label>
-            <input id="email" name="email" type="email" required className="campo" placeholder="voce@email.com" autoComplete="email" />
+            <Label htmlFor="email">E-mail</Label>
+            <Input id="email" name="email" type="email" required  placeholder="voce@email.com" autoComplete="email" />
           </div>
           <div className="flex flex-[1_1_220px] flex-col gap-2">
-            <label htmlFor="whatsapp" className="rotulo">WhatsApp</label>
-            <input id="whatsapp" name="whatsapp" type="tel" required minLength={10} className="campo" placeholder="(42) 9 9999-0000" autoComplete="tel" />
+            <Label htmlFor="whatsapp">WhatsApp</Label>
+            <Input id="whatsapp" name="whatsapp" type="tel" required minLength={10} placeholder="(42) 9 9999-0000" autoComplete="tel" />
           </div>
         </div>
-        <p className="-mt-2 text-sm text-muted">O WhatsApp é por onde as clientes vão te chamar a partir da vitrine.</p>
+        <p className="-mt-2 text-sm text-muted-foreground">O WhatsApp é por onde as clientes vão te chamar a partir da vitrine.</p>
         <div className="flex flex-col gap-2">
-          <label htmlFor="senha" className="rotulo">Crie uma senha</label>
-          <input id="senha" name="senha" type="password" required minLength={8} className="campo" placeholder="Mínimo de 8 caracteres" autoComplete="new-password" />
+          <Label htmlFor="senha">Crie uma senha</Label>
+          <Input id="senha" name="senha" type="password" required minLength={8} placeholder="Mínimo de 8 caracteres" autoComplete="new-password" />
         </div>
       </fieldset>
 
@@ -111,13 +116,13 @@ export function WizardCadastro() {
       <fieldset ref={(el) => { etapas.current[1] = el; }} className={passo === 1 ? "flex flex-col gap-4" : "hidden"}>
         <legend className="titulo mb-4 text-4xl">Agora, a sua loja</legend>
         <div className="flex flex-col gap-2">
-          <label htmlFor="loja_nome" className="rotulo">Nome da loja</label>
-          <input
+          <Label htmlFor="loja_nome">Nome da loja</Label>
+          <Input
             id="loja_nome"
             name="loja_nome"
             required
             minLength={2}
-            className="campo"
+            
             value={nomeLoja}
             onChange={(e) => {
               setNomeLoja(e.target.value);
@@ -128,16 +133,16 @@ export function WizardCadastro() {
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="loja_slug" className="rotulo">Endereço da sua vitrine</label>
-          <div className="flex h-13 items-center rounded-md border border-petal bg-white px-4 focus-within:border-deep">
-            <span className="text-muted">sacolinha.app/</span>
+          <Label htmlFor="loja_slug">Endereço da sua vitrine</Label>
+          <div className="flex h-13 items-center rounded-md border border-border bg-card px-4 focus-within:border-primary">
+            <span className="text-muted-foreground">sacolinha.app/</span>
             <input
               id="loja_slug"
               name="loja_slug"
               required
               minLength={3}
               pattern="[a-z0-9-]{3,40}"
-              className="min-w-0 flex-1 bg-transparent font-bold text-deep outline-none"
+              className="min-w-0 flex-1 bg-transparent font-bold text-primary outline-none"
               value={slug}
               onChange={(e) => {
                 setSlugEditado(true);
@@ -148,11 +153,11 @@ export function WizardCadastro() {
             />
             {slugStatus?.ok && <IconeCheck className="text-green-700" aria-label="Disponível" />}
           </div>
-          {slugStatus && !slugStatus.ok && <p className="text-sm font-semibold text-deep">{slugStatus.motivo}</p>}
+          {slugStatus && !slugStatus.ok && <p className="text-sm font-semibold text-primary">{slugStatus.motivo}</p>}
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="cidade" className="rotulo">Cidade onde você entrega</label>
-          <input id="cidade" name="cidade" className="campo" placeholder="Ex.: Guarapuava, PR" />
+          <Label htmlFor="cidade">Cidade onde você entrega</Label>
+          <Input id="cidade" name="cidade" placeholder="Ex.: Guarapuava, PR" />
         </div>
         <div className="flex flex-col gap-2">
           <span id="segmento-titulo" className="rotulo">O que você revende?</span>
@@ -171,71 +176,71 @@ export function WizardCadastro() {
                     setFaltaSegmento(false);
                   }}
                   className={`flex flex-col items-start rounded-md border px-3.5 py-2.5 text-left transition ${
-                    on ? "border-ink bg-ink text-white" : "border-petal bg-white hover:border-ink"
+                    on ? "border-foreground bg-primary text-white" : "border-border bg-card hover:border-foreground"
                   }`}
                 >
                   <span className="text-[15px] font-bold">{SEGMENTOS[id].nome}</span>
-                  <span className={`text-xs ${on ? "text-white/75" : "text-muted"}`}>{SEGMENTOS[id].exemplo}</span>
+                  <span className={`text-xs ${on ? "text-white/75" : "text-muted-foreground"}`}>{SEGMENTOS[id].exemplo}</span>
                 </button>
               );
             })}
           </div>
-          {faltaSegmento && <p role="alert" className="text-sm font-semibold text-[#C1121F]">Escolha o que você revende.</p>}
-          <p className="text-sm text-muted">Serve para sugerir categorias e saber se os produtos têm tamanho. Dá para mudar depois.</p>
+          {faltaSegmento && <Aviso tipo="erro">Escolha o que você revende.</Aviso>}
+          <p className="text-sm text-muted-foreground">Serve para sugerir categorias e saber se os produtos têm tamanho. Dá para mudar depois.</p>
         </div>
       </fieldset>
 
       {/* Passo 3 */}
       <fieldset ref={(el) => { etapas.current[2] = el; }} className={passo === 2 ? "flex flex-col gap-4" : "hidden"}>
         <legend className="titulo mb-2 text-4xl">E a sua sacola</legend>
-        <p className="text-muted">Com isso a gente calcula seu lucro e te avisa antes do prazo de devolução. Revende para mais de uma empresa? Depois você abre uma sacola para cada uma.</p>
+        <p className="text-muted-foreground">Com isso a gente calcula seu lucro e te avisa antes do prazo de devolução. Revende para mais de uma empresa? Depois você abre uma sacola para cada uma.</p>
         <div className="flex flex-col gap-2">
-          <label htmlFor="empresa_nome" className="rotulo">Empresa que te passou a sacola</label>
-          <input id="empresa_nome" name="empresa_nome" required minLength={2} maxLength={60} className="campo" placeholder="Ex.: Distribuidora Center" />
+          <Label htmlFor="empresa_nome">Empresa que te passou a sacola</Label>
+          <Input id="empresa_nome" name="empresa_nome" required minLength={2} maxLength={60} placeholder="Ex.: Distribuidora Center" />
         </div>
         <div className="flex flex-wrap gap-4">
           <div className="flex flex-[1_1_220px] flex-col gap-2">
-            <label htmlFor="sacola_recebida_em" className="rotulo">Recebi a sacola em</label>
-            <input id="sacola_recebida_em" name="sacola_recebida_em" type="date" required defaultValue={hoje} className="campo" />
+            <Label htmlFor="sacola_recebida_em">Recebi a sacola em</Label>
+            <Input id="sacola_recebida_em" name="sacola_recebida_em" type="date" required defaultValue={hoje}  />
           </div>
           <div className="flex flex-[1_1_220px] flex-col gap-2">
-            <label htmlFor="sacola_dias" className="rotulo">Prazo para devolver</label>
-            <select id="sacola_dias" name="sacola_dias" defaultValue="60" className="campo">
+            <Label htmlFor="sacola_dias">Prazo para devolver</Label>
+            <NativeSelect id="sacola_dias" name="sacola_dias" defaultValue="60" className="w-full">
               <option value="30">30 dias</option>
               <option value="60">60 dias</option>
               <option value="90">90 dias</option>
-            </select>
+            </NativeSelect>
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="percentual_lucro" className="rotulo">Quanto fica pra você em cada venda (%)</label>
-          <input id="percentual_lucro" name="percentual_lucro" type="number" min={0} max={100} step="0.5" required defaultValue={30} className="campo" />
+          <Label htmlFor="percentual_lucro">Quanto fica pra você em cada venda (%)</Label>
+          <Input id="percentual_lucro" name="percentual_lucro" type="number" min={0} max={100} step="0.5" required defaultValue={30}  />
         </div>
         <label className="flex items-start gap-3 text-sm leading-relaxed">
-          <input type="checkbox" name="termos" required className="mt-0.5 size-5 accent-[#111]" />
+          <input type="checkbox" name="termos" required className="mt-0.5 size-5 accent-primary" />
           <span>Li e aceito os termos de uso e a política de privacidade</span>
         </label>
       </fieldset>
 
       <div className="flex gap-3">
         {passo > 0 && (
-          <button type="button" onClick={() => setPasso((p) => p - 1)} className="btn-secundario h-14 px-7">
+          <Button variant="outline" type="button" onClick={() => setPasso((p) => p - 1)} className="h-14 px-7">
             Voltar
-          </button>
+          </Button>
         )}
         {passo < 2 ? (
-          <button type="button" onClick={avancar} className="btn-primario h-14 flex-1 text-base">
+          <Button type="button" onClick={avancar} className="h-14 flex-1 text-base">
             Continuar
-          </button>
+          </Button>
         ) : (
-          <button type="submit" disabled={enviando} className="btn-primario h-14 flex-1 text-base">
+          <Button type="submit" disabled={enviando} className="h-14 flex-1 text-base">
             {enviando ? "Criando sua loja…" : "Criar minha loja"}
-          </button>
+          </Button>
         )}
       </div>
 
-      <p className="text-center text-muted">
-        Já tem conta? <Link href="/login" className="font-bold text-deep">Entrar</Link>
+      <p className="text-center text-muted-foreground">
+        Já tem conta? <Link href="/login" className="font-bold text-primary">Entrar</Link>
       </p>
     </form>
   );

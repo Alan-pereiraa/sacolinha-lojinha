@@ -37,7 +37,7 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
   const whats = linkWhatsApp(loja.whatsapp, `Oi! Vi a vitrine da ${loja.nome} e queria saber mais.`);
 
   return (
-    <div style={estiloDaLoja(loja)} className="min-h-screen bg-blush text-ink">
+    <div style={estiloDaLoja(loja)} className="min-h-screen bg-background text-foreground">
       <AvisoTopo texto={conteudo.aviso_topo} />
 
       <PerfilLoja loja={loja} conteudo={conteudo} fonte={fonte} whats={whats} totalPecas={resumo.length} />

@@ -72,7 +72,7 @@ export function FotoPeca({
   alt,
   className = "",
   tamanhoIlustracao = 120,
-  fundo = "bg-soft",
+  fundo = "bg-muted",
 }: {
   foto?: string | null;
   categoria: string;

@@ -3,6 +3,11 @@
 import { useActionState, useState } from "react";
 import { abrirSacola } from "../actions";
 import type { Fornecedora } from "@/lib/tipos";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import { Aviso } from "@/components/aviso";
+import { Label } from "@/components/ui/label";
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
@@ -28,7 +33,7 @@ export function FormNovaSacola({ empresas }: { empresas: Fornecedora[] }) {
 
   return (
     <form action={acao} className="cartao flex max-w-2xl flex-col gap-4">
-      {estado?.erro && <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
+      {estado?.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="rotulo mb-2">De qual empresa é a sacola?</legend>
@@ -40,7 +45,7 @@ export function FormNovaSacola({ empresas }: { empresas: Fornecedora[] }) {
               type="button"
               aria-pressed={e.id === empresaId}
               onClick={() => escolher(e.id)}
-              className={`rounded-full border-[1.5px] px-4 py-2.5 text-sm font-bold ${e.id === empresaId ? "border-deep bg-deep text-white" : "border-petal bg-white"}`}
+              className={`rounded-full border-[1.5px] px-4 py-2.5 text-sm font-bold ${e.id === empresaId ? "border-primary bg-primary text-white" : "border-border bg-card"}`}
             >
               {e.nome}
             </button>
@@ -49,39 +54,39 @@ export function FormNovaSacola({ empresas }: { empresas: Fornecedora[] }) {
             type="button"
             aria-pressed={empresaId === "nova"}
             onClick={() => escolher("nova")}
-            className={`rounded-full border-[1.5px] border-dashed px-4 py-2.5 text-sm font-bold ${empresaId === "nova" ? "border-deep bg-soft text-deep" : "border-petal text-deep"}`}
+            className={`rounded-full border-[1.5px] border-dashed px-4 py-2.5 text-sm font-bold ${empresaId === "nova" ? "border-primary bg-muted text-primary" : "border-border text-primary"}`}
           >
             + Outra empresa
           </button>
         </div>
         {empresaId === "nova" && (
           <div className="mt-2 flex flex-col gap-2">
-            <label htmlFor="nova_empresa" className="rotulo">Nome da empresa</label>
-            <input id="nova_empresa" name="nova_empresa" required maxLength={60} placeholder="Ex.: Bella Modas" className="campo" />
+            <Label htmlFor="nova_empresa">Nome da empresa</Label>
+            <Input id="nova_empresa" name="nova_empresa" required maxLength={60} placeholder="Ex.: Bella Modas"  />
           </div>
         )}
       </fieldset>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="nome" className="rotulo">Nome da sacola</label>
-        <input id="nome" name="nome" required className="campo" defaultValue={`Sacola de ${MESES[hoje.getMonth()]}`} />
+        <Label htmlFor="nome">Nome da sacola</Label>
+        <Input id="nome" name="nome" required  defaultValue={`Sacola de ${MESES[hoje.getMonth()]}`} />
       </div>
       <div className="flex flex-wrap gap-4">
         <div className="flex flex-[1_1_200px] flex-col gap-2">
-          <label htmlFor="recebida_em" className="rotulo">Recebi em</label>
-          <input id="recebida_em" name="recebida_em" type="date" required className="campo" defaultValue={hoje.toISOString().slice(0, 10)} />
+          <Label htmlFor="recebida_em">Recebi em</Label>
+          <Input id="recebida_em" name="recebida_em" type="date" required  defaultValue={hoje.toISOString().slice(0, 10)} />
         </div>
         <div className="flex flex-[1_1_200px] flex-col gap-2">
-          <label htmlFor="dias" className="rotulo">Prazo para devolver</label>
-          <select id="dias" name="dias" value={dias} onChange={(e) => setDias(e.target.value)} className="campo">
+          <Label htmlFor="dias">Prazo para devolver</Label>
+          <NativeSelect id="dias" name="dias" value={dias} onChange={(e) => setDias(e.target.value)} className="w-full">
             {prazos.map((p) => (
               <option key={p} value={p}>{p} dias</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="flex flex-[1_1_200px] flex-col gap-2">
-          <label htmlFor="percentual_lucro" className="rotulo">Seu lucro (%)</label>
-          <input
+          <Label htmlFor="percentual_lucro">Seu lucro (%)</Label>
+          <Input
             id="percentual_lucro"
             name="percentual_lucro"
             type="number"
@@ -90,11 +95,11 @@ export function FormNovaSacola({ empresas }: { empresas: Fornecedora[] }) {
             step="0.5"
             value={percentual}
             onChange={(e) => setPercentual(e.target.value)}
-            className="campo"
+            
           />
         </div>
       </div>
-      <button disabled={enviando} className="btn-primario self-start">{enviando ? "Abrindo…" : "Abrir sacola"}</button>
+      <Button disabled={enviando} className="self-start">{enviando ? "Abrindo…" : "Abrir sacola"}</Button>
     </form>
   );
 }

@@ -14,7 +14,7 @@ export default function CarregandoVitrine() {
       </div>
       <div className="mx-auto mt-4 grid max-w-[1240px] grid-cols-2 gap-2 px-3 sm:grid-cols-3 sm:gap-3 sm:px-6 md:grid-cols-4 lg:grid-cols-5">
         {Array.from({ length: 10 }, (_, i) => (
-          <div key={i} className="overflow-hidden rounded-xl bg-white">
+          <div key={i} className="overflow-hidden rounded-xl bg-card">
             <div className="aspect-square bg-neutral-200" />
             <div className="flex flex-col gap-2 p-3">
               <div className="h-3.5 w-4/5 rounded-full bg-neutral-200" />

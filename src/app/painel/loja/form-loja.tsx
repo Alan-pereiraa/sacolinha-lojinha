@@ -19,6 +19,12 @@ import { SEGMENTOS, SEGMENTO_IDS, categoriasDaLoja, segmentoDaLoja, type Loja, t
 import { linkWhatsApp } from "@/lib/formatar";
 import { AvisoTopo, PerfilLoja, RedesSociais, SecoesDaVitrine } from "@/components/vitrine/secoes";
 import { IconeUpload, IconeX } from "@/components/icones";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Aviso } from "@/components/aviso";
+import { Label } from "@/components/ui/label";
 
 const LARGURA_PREVIA = 1240;
 
@@ -51,7 +57,7 @@ function Grupo({ titulo, children, aberto = false }: { titulo: string; children:
     <details open={aberto} className="cartao group">
       <summary className="flex cursor-pointer list-none items-center justify-between font-bold">
         {titulo}
-        <span className="text-deep transition group-open:rotate-45" aria-hidden="true">+</span>
+        <span className="text-primary transition group-open:rotate-45" aria-hidden="true">+</span>
       </summary>
       <div className="mt-4 flex flex-col gap-4">{children}</div>
     </details>
@@ -192,25 +198,25 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
       <input type="hidden" name="categorias" value={JSON.stringify(iguaisSugeridas ? [] : categorias)} />
 
       <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
-        {estado?.erro && <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
-        {estado?.ok && <p role="status" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.ok}</p>}
+        {estado?.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}
+        {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
 
         <Grupo titulo="Identidade" aberto>
           <div className="flex flex-col gap-2">
-            <label htmlFor="nome" className="rotulo">Nome da loja</label>
-            <input id="nome" name="nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} required className="campo" />
+            <Label htmlFor="nome">Nome da loja</Label>
+            <Input id="nome" name="nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} required  />
           </div>
           <div className="flex flex-wrap gap-4">
             <div className="flex flex-[1_1_180px] flex-col gap-2">
-              <label htmlFor="whatsapp" className="rotulo">WhatsApp da loja</label>
-              <input id="whatsapp" name="whatsapp" defaultValue={loja.whatsapp ?? ""} required inputMode="tel" className="campo" />
+              <Label htmlFor="whatsapp">WhatsApp da loja</Label>
+              <Input id="whatsapp" name="whatsapp" defaultValue={loja.whatsapp ?? ""} required inputMode="tel"  />
             </div>
             <div className="flex flex-[1_1_180px] flex-col gap-2">
-              <label htmlFor="cidade" className="rotulo">Cidade</label>
-              <input id="cidade" name="cidade" defaultValue={loja.cidade ?? ""} className="campo" />
+              <Label htmlFor="cidade">Cidade</Label>
+              <Input id="cidade" name="cidade" defaultValue={loja.cidade ?? ""}  />
             </div>
           </div>
-          <div className="flex items-center gap-2.5 rounded-md bg-soft px-3.5 py-3">
+          <div className="flex items-center gap-2.5 rounded-md bg-muted px-3.5 py-3">
             <span className="min-w-0 flex-1 truncate text-sm font-semibold">{link}</span>
             <button
               type="button"
@@ -219,14 +225,14 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                 setCopiado(true);
                 setTimeout(() => setCopiado(false), 2000);
               }}
-              className="h-9 rounded-full bg-white px-3.5 text-[13px] font-bold text-deep"
+              className="h-9 rounded-full bg-card px-3.5 text-[13px] font-bold text-primary"
             >
               {copiado ? "Copiado!" : "Copiar link"}
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {(["logo", "capa"] as const).map((tipo) => (
-              <label key={tipo} className="flex h-22 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] border-dashed border-deep text-[13px] font-bold text-deep">
+              <label key={tipo} className="flex h-22 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] border-dashed border-primary text-[13px] font-bold text-primary">
                 <IconeUpload />
                 {enviando === tipo ? "Enviando…" : tipo === "logo" ? (logo ? "Trocar logo" : "Enviar logo") : capa ? "Trocar capa" : "Foto de capa"}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => subir(e.target.files?.[0], tipo)} />
@@ -235,22 +241,22 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
           </div>
           {(logo || capa) && (
             <div className="flex gap-4 text-[13px]">
-              {logo && <button type="button" onClick={() => setLogo("")} className="font-semibold text-muted underline">Tirar logo</button>}
-              {capa && <button type="button" onClick={() => setCapa("")} className="font-semibold text-muted underline">Tirar capa</button>}
+              {logo && <button type="button" onClick={() => setLogo("")} className="font-semibold text-muted-foreground underline">Tirar logo</button>}
+              {capa && <button type="button" onClick={() => setCapa("")} className="font-semibold text-muted-foreground underline">Tirar capa</button>}
             </div>
           )}
-          {erroFoto && <p className="text-sm font-semibold text-deep">{erroFoto}</p>}
+          {erroFoto && <p className="text-sm font-semibold text-primary">{erroFoto}</p>}
         </Grupo>
 
         <Grupo titulo="O que você vende" aberto>
           <div className="flex flex-col gap-2">
-            <label htmlFor="segmento" className="rotulo">Segmento</label>
-            <select id="segmento" value={segmento} onChange={(e) => trocarSegmento(e.target.value as SegmentoId)} className="campo">
+            <Label htmlFor="segmento">Segmento</Label>
+            <NativeSelect id="segmento" value={segmento} onChange={(e) => trocarSegmento(e.target.value as SegmentoId)} className="w-full">
               {SEGMENTO_IDS.map((id) => (
                 <option key={id} value={id}>{SEGMENTOS[id].nome} ({SEGMENTOS[id].exemplo})</option>
               ))}
-            </select>
-            <span className="text-[12px] text-muted">
+            </NativeSelect>
+            <span className="text-[12px] text-muted-foreground">
               {SEGMENTOS[segmento].tamanhos
                 ? "Produtos novos começam com tamanhos (dá para marcar “Sem tamanho” em cada um)."
                 : "Produtos novos começam sem tamanho: só código de barras e quantidade."}
@@ -260,11 +266,11 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
             <span className="rotulo">Categorias da vitrine</span>
             <ul className="flex flex-col gap-1.5">
               {categorias.map((c, i) => (
-                <li key={c} className="flex items-center gap-2 rounded-md border border-petal bg-white py-1 pr-1 pl-3 text-sm">
+                <li key={c} className="flex items-center gap-2 rounded-md border border-border bg-card py-1 pr-1 pl-3 text-sm">
                   <span className="min-w-0 flex-1 truncate font-semibold">{c}</span>
-                  <button type="button" aria-label={`Subir ${c}`} disabled={i === 0} onClick={() => moverCategoria(i, -1)} className="flex size-8 items-center justify-center rounded-sm font-bold hover:bg-soft disabled:opacity-30">↑</button>
-                  <button type="button" aria-label={`Descer ${c}`} disabled={i === categorias.length - 1} onClick={() => moverCategoria(i, 1)} className="flex size-8 items-center justify-center rounded-sm font-bold hover:bg-soft disabled:opacity-30">↓</button>
-                  <button type="button" aria-label={`Tirar ${c}`} onClick={() => setCategorias((l) => l.filter((x) => x !== c))} className="flex size-8 items-center justify-center rounded-sm text-muted hover:bg-soft hover:text-ink">
+                  <button type="button" aria-label={`Subir ${c}`} disabled={i === 0} onClick={() => moverCategoria(i, -1)} className="flex size-8 items-center justify-center rounded-sm font-bold hover:bg-muted disabled:opacity-30">↑</button>
+                  <button type="button" aria-label={`Descer ${c}`} disabled={i === categorias.length - 1} onClick={() => moverCategoria(i, 1)} className="flex size-8 items-center justify-center rounded-sm font-bold hover:bg-muted disabled:opacity-30">↓</button>
+                  <button type="button" aria-label={`Tirar ${c}`} onClick={() => setCategorias((l) => l.filter((x) => x !== c))} className="flex size-8 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground">
                     <IconeX tamanho={14} />
                   </button>
                 </li>
@@ -272,7 +278,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
             </ul>
             <div className="flex gap-2">
               <label htmlFor="nova-categoria" className="sr-only">Nova categoria</label>
-              <input
+              <Input
                 id="nova-categoria"
                 value={novaCategoria}
                 maxLength={40}
@@ -284,16 +290,16 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                   }
                 }}
                 placeholder="Nova categoria, ex.: Camisas de time"
-                className="campo h-11"
+                className="h-11"
               />
-              <button type="button" onClick={addCategoria} className="btn-secundario h-11 shrink-0 px-4">Adicionar</button>
+              <Button variant="outline" type="button" onClick={addCategoria} className="h-11 shrink-0 px-4">Adicionar</Button>
             </div>
             {!iguaisSugeridas && (
-              <button type="button" onClick={() => setCategorias(sugeridas)} className="self-start text-[13px] font-semibold text-muted underline">
+              <button type="button" onClick={() => setCategorias(sugeridas)} className="self-start text-[13px] font-semibold text-muted-foreground underline">
                 Usar as sugeridas para {SEGMENTOS[segmento].nome}
               </button>
             )}
-            <span className="text-[12px] text-muted">Na vitrine só aparecem as categorias que têm produtos. Ao cadastrar um produto você também pode criar uma categoria nova.</span>
+            <span className="text-[12px] text-muted-foreground">Na vitrine só aparecem as categorias que têm produtos. Ao cadastrar um produto você também pode criar uma categoria nova.</span>
           </div>
         </Grupo>
 
@@ -344,17 +350,17 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="cor-hex" className="text-sm">Código da cor</label>
-            <input
+            <Input
               id="cor-hex"
               value={cor}
               onChange={(e) => setCor(e.target.value.startsWith("#") || !e.target.value ? e.target.value : `#${e.target.value}`)}
               placeholder="#111111"
               maxLength={7}
-              className="campo h-10 w-32 px-3 font-mono"
+              className="h-10 w-32 px-3 font-mono"
             />
           </div>
           {contrasteBaixo && (
-            <p className="text-[13px] text-muted">
+            <p className="text-[13px] text-muted-foreground">
               Essa cor é clara para texto branco. A vitrine usa um tom mais escuro dela nos botões, para continuar legível.
             </p>
           )}
@@ -367,10 +373,10 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                 type="button"
                 aria-pressed={f === fonte}
                 onClick={() => setFonte(f)}
-                className={`flex h-18 flex-col items-center justify-center rounded-md border-[1.5px] ${f === fonte ? "border-ink bg-soft" : "border-petal bg-white"}`}
+                className={`flex h-18 flex-col items-center justify-center rounded-md border-[1.5px] ${f === fonte ? "border-foreground bg-muted" : "border-border bg-card"}`}
               >
                 <span className={`text-xl ${FONTES[f].classe}`}>Aa</span>
-                <span className="text-[12px] font-semibold text-muted">{FONTES[f].nome}</span>
+                <span className="text-[12px] font-semibold text-muted-foreground">{FONTES[f].nome}</span>
               </button>
             ))}
           </div>
@@ -383,7 +389,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                 type="button"
                 aria-pressed={f === formato}
                 onClick={() => setFormato(f)}
-                className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] text-[12px] font-semibold ${f === formato ? "border-ink bg-soft" : "border-petal bg-white"}`}
+                className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] text-[12px] font-semibold ${f === formato ? "border-foreground bg-muted" : "border-border bg-card"}`}
               >
                 <span className={`h-9 w-7 bg-[#BDBDBD] ${FORMATOS[f].mini}`} />
                 {FORMATOS[f].nome}
@@ -393,25 +399,25 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
         </Grupo>
 
         <Grupo titulo="Seções da vitrine">
-          <p className="-mt-2 text-[13px] text-muted">Os produtos vêm logo depois do perfil. Ligue, desligue e mude a ordem do resto.</p>
+          <p className="-mt-2 text-[13px] text-muted-foreground">Os produtos vêm logo depois do perfil. Ligue, desligue e mude a ordem do resto.</p>
           <ul className="flex flex-col gap-2">
             {secoes.map((s, i) => (
-              <li key={s.id} className={`flex items-center gap-3 rounded-md border-[1.5px] px-3.5 py-2.5 ${s.visivel ? "border-petal bg-white" : "border-dashed border-petal bg-blush"}`}>
+              <li key={s.id} className={`flex items-center gap-3 rounded-md border-[1.5px] px-3.5 py-2.5 ${s.visivel ? "border-border bg-card" : "border-dashed border-border bg-background"}`}>
                 <input
                   type="checkbox"
                   aria-label={`Mostrar ${SECOES_INFO[s.id].nome}`}
                   checked={s.visivel}
                   disabled={s.id === "novidades"}
                   onChange={() => setSecoes((l) => l.map((x) => (x.id === s.id ? { ...x, visivel: !x.visivel } : x)))}
-                  className="size-5 shrink-0 accent-[#111]"
+                  className="size-5 shrink-0 accent-primary"
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className={`font-semibold ${s.visivel ? "" : "text-muted"}`}>{SECOES_INFO[s.id].nome}</span>
-                  <span className="truncate text-[12px] text-muted">{SECOES_INFO[s.id].descricao}</span>
+                  <span className={`font-semibold ${s.visivel ? "" : "text-muted-foreground"}`}>{SECOES_INFO[s.id].nome}</span>
+                  <span className="truncate text-[12px] text-muted-foreground">{SECOES_INFO[s.id].descricao}</span>
                 </span>
                 <span className="flex gap-1">
-                  <button type="button" aria-label={`Subir ${SECOES_INFO[s.id].nome}`} disabled={i <= 1} onClick={() => mover(i, -1)} className="flex size-9 items-center justify-center rounded-sm bg-soft font-bold text-ink disabled:opacity-30">↑</button>
-                  <button type="button" aria-label={`Descer ${SECOES_INFO[s.id].nome}`} disabled={i === 0 || i === secoes.length - 1} onClick={() => mover(i, 1)} className="flex size-9 items-center justify-center rounded-sm bg-soft font-bold text-ink disabled:opacity-30">↓</button>
+                  <button type="button" aria-label={`Subir ${SECOES_INFO[s.id].nome}`} disabled={i <= 1} onClick={() => mover(i, -1)} className="flex size-9 items-center justify-center rounded-sm bg-muted font-bold text-foreground disabled:opacity-30">↑</button>
+                  <button type="button" aria-label={`Descer ${SECOES_INFO[s.id].nome}`} disabled={i === 0 || i === secoes.length - 1} onClick={() => mover(i, 1)} className="flex size-9 items-center justify-center rounded-sm bg-muted font-bold text-foreground disabled:opacity-30">↓</button>
                 </span>
               </li>
             ))}
@@ -419,14 +425,14 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
         </Grupo>
 
         <Grupo titulo="Textos">
-          <p className="-mt-2 text-[13px] text-muted">
+          <p className="-mt-2 text-[13px] text-muted-foreground">
             Vazio usa o texto padrão. Coloque uma palavra entre <strong>*asteriscos*</strong> para ela ficar em itálico na cor da loja.
           </p>
           {CAMPOS_TEXTO.map((c) => (
             <div key={c.chave} className="flex flex-col gap-1.5">
-              <label htmlFor={c.chave} className="rotulo">{c.rotulo}</label>
+              <Label htmlFor={c.chave}>{c.rotulo}</Label>
               {c.multilinha ? (
-                <textarea
+                <Textarea
                   id={c.chave}
                   name={c.chave}
                   rows={c.chave === "sobre_texto" ? 5 : 3}
@@ -434,45 +440,45 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                   value={textos[c.chave]}
                   onChange={(e) => setTextos((t) => ({ ...t, [c.chave]: e.target.value }))}
                   placeholder={TEXTOS_PADRAO[c.chave] || "Conte um pouco sobre você e a sua loja"}
-                  className="campo h-auto py-3 text-sm"
+                  className="text-sm"
                 />
               ) : (
-                <input
+                <Input
                   id={c.chave}
                   name={c.chave}
                   maxLength={c.max}
                   value={textos[c.chave]}
                   onChange={(e) => setTextos((t) => ({ ...t, [c.chave]: e.target.value }))}
                   placeholder={TEXTOS_PADRAO[c.chave]}
-                  className="campo"
+                  
                 />
               )}
-              {c.dica && <span className="text-[12px] text-muted">{c.dica}</span>}
+              {c.dica && <span className="text-[12px] text-muted-foreground">{c.dica}</span>}
             </div>
           ))}
         </Grupo>
 
         <Grupo titulo="Vantagens">
-          <p className="-mt-2 text-[13px] text-muted">Até 4. Deixe o título vazio para tirar uma.</p>
+          <p className="-mt-2 text-[13px] text-muted-foreground">Até 4. Deixe o título vazio para tirar uma.</p>
           {vantagens.map((v, i) => (
-            <div key={i} className="flex flex-wrap gap-2 rounded-md bg-blush p-3">
+            <div key={i} className="flex flex-wrap gap-2 rounded-md bg-background p-3">
               <label className="sr-only" htmlFor={`vant-t-${i}`}>Vantagem {i + 1}: título</label>
-              <input
+              <Input
                 id={`vant-t-${i}`}
                 value={v.titulo}
                 maxLength={40}
                 onChange={(e) => setVantagens((l) => l.map((x, j) => (j === i ? { ...x, titulo: e.target.value } : x)))}
                 placeholder="Título"
-                className="campo h-11 flex-[1_1_140px]"
+                className="h-11 flex-[1_1_140px]"
               />
               <label className="sr-only" htmlFor={`vant-x-${i}`}>Vantagem {i + 1}: texto</label>
-              <input
+              <Input
                 id={`vant-x-${i}`}
                 value={v.texto}
                 maxLength={80}
                 onChange={(e) => setVantagens((l) => l.map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)))}
                 placeholder="Texto curto"
-                className="campo h-11 flex-[2_1_180px]"
+                className="h-11 flex-[2_1_180px]"
               />
             </div>
           ))}
@@ -480,33 +486,33 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
 
         <Grupo titulo="Redes sociais">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="instagram" className="rotulo">Instagram</label>
-            <input id="instagram" name="instagram" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@sualoja" className="campo" />
+            <Label htmlFor="instagram">Instagram</Label>
+            <Input id="instagram" name="instagram" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@sualoja"  />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="tiktok" className="rotulo">TikTok</label>
-            <input id="tiktok" name="tiktok" value={tiktok} onChange={(e) => setTiktok(e.target.value)} placeholder="@sualoja" className="campo" />
+            <Label htmlFor="tiktok">TikTok</Label>
+            <Input id="tiktok" name="tiktok" value={tiktok} onChange={(e) => setTiktok(e.target.value)} placeholder="@sualoja"  />
           </div>
         </Grupo>
 
-        <button disabled={salvando || !!enviando} className="btn-primario h-14 text-base">
+        <Button disabled={salvando || !!enviando} className="h-14 text-base">
           {salvando ? "Salvando…" : "Salvar e publicar"}
-        </button>
+        </Button>
       </div>
 
       {/* Prévia ao vivo: as mesmas seções da vitrine, reduzidas */}
-      <section aria-label="Prévia da vitrine" className="min-w-0 flex-[2_1_460px] overflow-hidden rounded-md border border-petal bg-white lg:sticky lg:top-6">
-        <div className="flex items-center gap-2 border-b border-soft px-4 py-3">
-          <span className="size-2.5 rounded-full bg-petal" />
-          <span className="size-2.5 rounded-full bg-petal" />
-          <span className="size-2.5 rounded-full bg-petal" />
-          <span className="ml-2 flex h-7 flex-1 items-center truncate rounded-full bg-blush px-3.5 text-xs text-muted">{link}</span>
+      <section aria-label="Prévia da vitrine" className="min-w-0 flex-[2_1_460px] overflow-hidden rounded-md border border-border bg-card lg:sticky lg:top-6">
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+          <span className="size-2.5 rounded-full bg-border" />
+          <span className="size-2.5 rounded-full bg-border" />
+          <span className="size-2.5 rounded-full bg-border" />
+          <span className="ml-2 flex h-7 flex-1 items-center truncate rounded-full bg-background px-3.5 text-xs text-muted-foreground">{link}</span>
         </div>
         <div ref={caixaPrevia} className="max-h-[78vh] overflow-y-auto">
           <div
             inert
             style={{ ...estiloDaLoja({ tema, cor_personalizada: corValida ? cor : null, fonte, formato }), width: LARGURA_PREVIA, zoom }}
-            className="bg-blush pb-10 text-ink"
+            className="bg-background pb-10 text-foreground"
           >
             <AvisoTopo texto={conteudo.aviso_topo} />
             <PerfilLoja loja={lojaPrevia} conteudo={conteudo} fonte={classeFonte} whats="#" totalPecas={produtos.length} />

@@ -1,9 +1,11 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export function BotaoImprimir() {
   return (
-    <button onClick={() => window.print()} className="btn-secundario">
+    <Button variant="outline" onClick={() => window.print()}>
       Imprimir
-    </button>
+    </Button>
   );
 }

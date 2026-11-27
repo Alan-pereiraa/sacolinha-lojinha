@@ -1,8 +1,9 @@
 # Sacolinha
 
-Vitrine e sistema de vendas para revendedoras de lingerie que trabalham com sacola consignada.
+Vitrine e sistema de vendas para quem revende qualquer tipo de produto (roupas, camisetas de time,
+calçados, semijoias, cosméticos, perfumes…), inclusive com sacola consignada.
 Cada revendedora cria a própria loja (white label: nome, logo, cor, fonte e formato das fotos),
-cadastra as peças da sacola, vende bipando o código de barras da etiqueta e, no fim do ciclo,
+cadastra os produtos da sacola (um a um ou bipando a sacola inteira), vende bipando o código de barras da etiqueta e, no fim do ciclo,
 recebe pronta a lista do que devolver e o valor a pagar à revendedora. As novidades podem ser
 enviadas para o grupo de clientes no WhatsApp.
 
@@ -11,6 +12,7 @@ enviadas para o grupo de clientes no WhatsApp.
 | Parte | Tecnologia |
 | --- | --- |
 | Frontend | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS 4 |
+| Design system | [shadcn/ui](https://ui.shadcn.com) (Radix, estilo nova, base neutra) em `src/components/ui`, ícones [Lucide](https://lucide.dev) |
 | Banco, login e fotos | Supabase (Postgres + RLS, Auth, Storage) |
 | Leitor de código de barras | [`barcode-detector`](https://github.com/Sec-ant/barcode-detector): usa o leitor nativo do navegador quando existe (Chrome/Android) e, no iPhone e no Firefox, o ZXing-C++ compilado em WebAssembly |
 | WhatsApp | [Evolution API v2](https://github.com/EvolutionAPI/evolution-api), open source e auto-hospedada |
@@ -23,11 +25,12 @@ src/
     page.tsx                    página inicial da Sacolinha
     (acesso)/                   login, cadastro em 3 passos, esqueci a senha
     auth/confirm/route.ts       destino dos links de e-mail
-    [slug]/                     vitrine pública da loja  →  /boutique-rose
+    [slug]/                     vitrine pública da loja  →  /mania-store
     [slug]/p/[id]/              página da peça (botão "Quero essa!" abre o WhatsApp)
     painel/                     área da vendedora (protegida pelo proxy)
       page.tsx                  início: sacola, vendas, a receber, mais vendidas
-      sacola/                   peças da sacola, fechar sacola, acerto
+      sacola/                   produtos da sacola, fechar sacola, acerto
+      produtos/bipar/           cadastro em lote: bipar a sacola inteira e completar numa lista
       produtos/                 cadastrar e editar peça (fotos + tamanhos + código)
       vender/                   caixa: bipar etiqueta → pagamento → finalizar
       divulgar/                 conectar WhatsApp, escolher grupo, enviar novidades
@@ -43,7 +46,7 @@ docker/evolution/               docker-compose da Evolution API
 ## Modo demonstração
 
 Se `NEXT_PUBLIC_SUPABASE_URL` não estiver configurada (ou com `NEXT_PUBLIC_DEMO=1`), o sistema
-roda com uma loja de exemplo (Boutique Rosé), 8 peças, vendas e fiados, sem precisar do Supabase.
+roda com uma loja de exemplo (Mania Store: camisas de time, tênis, semijoias e perfumes), vendas e fiados, sem precisar do Supabase.
 O login aceita qualquer e-mail e senha. Os dados ficam na memória do servidor e voltam ao
 original quando ele reinicia. O envio de fotos fica desligado nesse modo.
 
@@ -176,6 +179,19 @@ No plano Hobby a Vercel roda o agendamento uma vez por dia, em algum momento den
 > ```sql
 > drop index if exists public.sacolas_uma_aberta;
 > ```
+
+## Qualquer revenda: tamanho opcional, categorias livres e cadastro rápido
+
+- **Segmento da loja** (roupas, calçados, lingerie, semijoias, acessórios, cosméticos, variados): escolhido no cadastro e em **Minha loja**. Define as categorias sugeridas e se os produtos novos começam com ou sem tamanho.
+- **Tamanho opcional**: produto "Sem tamanho" tem só código de barras e quantidade (no banco a variante fica com tamanho `Único`, que o app nunca mostra). "Com tamanhos" tem grades prontas (P ao GG, 36 ao 46, calçados, aro…).
+- **Categorias livres**: cada loja edita a própria lista; dá para criar uma categoria nova direto no cadastro do produto.
+- **Cadastro rápido**: *Bipar a sacola inteira* (etiqueta repetida soma na quantidade; códigos já cadastrados ganham estoque; mesmo nome + preço + categoria com tamanhos diferentes viram um produto só), *Salvar e cadastrar outro*, *Duplicar produto* e foto direto pela câmera.
+- **Visual**: painel, login e página inicial com o tema neutro do shadcn/ui. A vitrine continua personalizável (cores, letras e formato); a paleta da loja alimenta os tokens do shadcn (`--primary`, `--border`, `--radius`…), então os componentes seguem a cara de cada loja.
+- Migração: `supabase/migrations/20261127000000_qualquer_revenda.sql`.
+
+### Componentes (shadcn/ui)
+
+Para adicionar um componente: `npx shadcn@latest add <nome>`. O CLI baixa de `ui.shadcn.com` e às vezes adiciona o pacote `cn` e importa `cn` de `"cn"`; neste projeto o `cn` fica em `@/lib/utils` (clsx + tailwind-merge), então troque o import e remova o pacote.
 
 ## Deploy
 

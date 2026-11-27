@@ -2,12 +2,21 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { Camera, ImagePlus, Plus, ScanBarcode, X } from "lucide-react";
 import { salvarProduto } from "../actions";
 import { nomeCategoria, nomeDaSacola, type Produto, type SacolaComEmpresa } from "@/lib/tipos";
 import { GRADES, TAMANHO_UNICO, ehUnico, ordenarTamanhos, temTamanhos } from "@/lib/tamanhos";
 import { enviarFoto } from "@/lib/upload";
 import { LeitorCodigo } from "@/components/leitor-codigo";
-import { IconeCodigo, IconeMais, IconeUpload, IconeX } from "@/components/icones";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 type LinhaVariante = { chave: string; id?: string; tamanho: string; codigo_barras: string; estoque: number; vendidos: number };
 
@@ -127,27 +136,41 @@ export function FormProduto({
   const linhasEnviadas = comTamanhos ? variantes : variantes.slice(0, 1).map((v) => ({ ...v, tamanho: TAMANHO_UNICO }));
   const unica = variantes[0];
 
-  const campoCodigo = (v: LinhaVariante, grande = false) => (
-    <div className={`flex min-w-0 flex-col gap-1 ${grande ? "flex-[1_1_240px]" : "flex-[1_1_180px]"}`}>
-      <label htmlFor={`cod-${v.chave}`} className={grande ? "rotulo" : "text-xs font-semibold"}>Código de barras da etiqueta</label>
+  const campoCodigo = (v: LinhaVariante) => (
+    <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
+      <Label htmlFor={`cod-${v.chave}`}>Código de barras</Label>
       <div className="flex gap-1.5">
-        <input
+        <Input
           id={`cod-${v.chave}`}
           value={v.codigo_barras}
           onChange={(e) => mudar(v.chave, { codigo_barras: e.target.value.trim() })}
           inputMode="numeric"
-          className={`campo min-w-0 ${grande ? "" : "h-11"}`}
           placeholder="789…"
         />
-        <button
+        <Button
           type="button"
+          size="icon"
           aria-label="Ler código com a câmera"
+          aria-pressed={lendoLinha === v.chave}
           onClick={() => setLendoLinha(lendoLinha === v.chave ? null : v.chave)}
-          className={`flex shrink-0 items-center justify-center rounded-[var(--raio)] bg-ink text-white ${grande ? "size-13" : "size-11"}`}
         >
-          <IconeCodigo tamanho={18} />
-        </button>
+          <ScanBarcode />
+        </Button>
       </div>
+    </div>
+  );
+
+  const campoQuantidade = (v: LinhaVariante) => (
+    <div className="flex w-24 flex-col gap-1.5">
+      <Label htmlFor={`est-${v.chave}`}>Quantidade</Label>
+      <Input
+        id={`est-${v.chave}`}
+        type="number"
+        min={0}
+        max={999}
+        value={v.estoque}
+        onChange={(e) => mudar(v.chave, { estoque: Math.max(0, Number(e.target.value)) })}
+      />
     </div>
   );
 
@@ -170,192 +193,197 @@ export function FormProduto({
       <input type="hidden" name="variantes" value={JSON.stringify(linhasEnviadas.map(({ id, tamanho, codigo_barras, estoque }) => ({ id, tamanho, codigo_barras, estoque })))} />
 
       <div className="flex min-w-0 flex-[2_1_460px] flex-col gap-5">
-        {estado?.erro && <p role="alert" className="rounded-md border border-[#C1121F] bg-[#FDECEC] px-4 py-3 text-sm font-semibold text-[#8A0F17]">{estado.erro}</p>}
+        {estado?.erro && (
+          <Alert variant="destructive">
+            <AlertDescription>{estado.erro}</AlertDescription>
+          </Alert>
+        )}
 
-        <section className="cartao flex flex-col gap-4">
-          {podeEscolherSacola && (
-            <div className="flex flex-col gap-2">
-              <label htmlFor="sacola_id" className="rotulo">Sacola (fornecedor)</label>
-              <select
-                id="sacola_id"
-                name="sacola_id"
-                required
-                defaultValue={sacolas.some((s) => s.id === sacolaAtual) ? (sacolaAtual ?? "") : ""}
-                className="campo"
-              >
-                <option value="" disabled>Escolha a sacola</option>
-                {sacolas.map((s) => (
-                  <option key={s.id} value={s.id}>{nomeDaSacola(s)} · {Number(s.percentual_lucro)}% de lucro</option>
-                ))}
-              </select>
-            </div>
-          )}
-          {!podeEscolherSacola && sacolas.length === 1 && !produto && <input type="hidden" name="sacola_id" value={sacolas[0].id} />}
-          <div className="flex flex-col gap-2">
-            <label htmlFor="nome" className="rotulo">Nome do produto</label>
-            <input id="nome" name="nome" required minLength={2} maxLength={80} defaultValue={produto?.nome ?? inicio?.nome} className="campo" placeholder="Ex.: Camisa Brasil 2026 · Anel Solitário Prata" autoFocus={!produto} />
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <div className="flex flex-[1_1_200px] flex-col gap-2">
-              <label htmlFor="categoria-escolha" className="rotulo">Categoria</label>
-              <select id="categoria-escolha" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="campo">
-                {opcoes.map((c) => <option key={c} value={c}>{c}</option>)}
-                <option value={NOVA}>+ Nova categoria…</option>
-              </select>
-              {categoria === NOVA && (
-                <input
-                  aria-label="Nome da nova categoria"
-                  value={novaCategoria}
-                  onChange={(e) => setNovaCategoria(e.target.value)}
-                  maxLength={40}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-bold">Dados do produto</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {podeEscolherSacola && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="sacola_id">Sacola (fornecedor)</Label>
+                <NativeSelect
+                  id="sacola_id"
+                  name="sacola_id"
                   required
-                  autoFocus
-                  className="campo"
-                  placeholder="Ex.: Camisas de time"
-                />
-              )}
-            </div>
-            <div className="flex flex-[1_1_140px] flex-col gap-2">
-              <label htmlFor="preco" className="rotulo">Preço (R$)</label>
-              <input id="preco" name="preco" required inputMode="decimal" defaultValue={produto ? String(produto.preco).replace(".", ",") : (inicio?.preco ?? "")} className="campo" placeholder="89,90" />
-            </div>
-            <div className="flex flex-[1_1_140px] flex-col gap-2">
-              <label htmlFor="cor" className="rotulo">Cor <span className="font-normal text-muted">(opcional)</span></label>
-              <input id="cor" name="cor" defaultValue={produto?.cor ?? inicio?.cor ?? ""} className="campo" placeholder="Preto" />
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="descricao" className="rotulo">Descrição <span className="font-normal text-muted">(opcional)</span></label>
-            <textarea id="descricao" name="descricao" rows={3} defaultValue={produto?.descricao ?? inicio?.descricao ?? ""} className="campo h-auto py-3" placeholder="Material, medidas, como usar…" />
-          </div>
-          <label className="flex items-center gap-3 text-sm">
-            <input type="checkbox" name="visivel" defaultChecked={produto?.visivel ?? true} className="size-5 accent-[#111]" />
-            Mostrar na vitrine
-          </label>
-        </section>
-
-        <section className="cartao flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-bold">Estoque e etiqueta</h2>
-              <p className="text-sm text-muted">O código de barras é o que você bipa na hora de vender.</p>
-            </div>
-            <div role="radiogroup" aria-label="O produto tem tamanhos?" className="flex rounded-[var(--raio)] border border-petal p-0.5 text-sm font-bold">
-              {[
-                { v: false, t: "Sem tamanho" },
-                { v: true, t: "Com tamanhos" },
-              ].map((o) => (
-                <button
-                  key={o.t}
-                  type="button"
-                  role="radio"
-                  aria-checked={comTamanhos === o.v}
-                  onClick={() => trocarModo(o.v)}
-                  className={`h-9 rounded-[3px] px-3.5 ${comTamanhos === o.v ? "bg-ink text-white" : "text-muted hover:text-ink"}`}
+                  className="w-full"
+                  defaultValue={sacolas.some((s) => s.id === sacolaAtual) ? (sacolaAtual ?? "") : ""}
                 >
-                  {o.t}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {!comTamanhos ? (
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-end gap-3">
-                {campoCodigo(unica, true)}
-                <div className="flex w-28 flex-col gap-1">
-                  <label htmlFor={`est-${unica.chave}`} className="rotulo">Quantidade</label>
-                  <input id={`est-${unica.chave}`} type="number" min={0} max={999} value={unica.estoque} onChange={(e) => mudar(unica.chave, { estoque: Math.max(0, Number(e.target.value)) })} className="campo" />
-                </div>
-              </div>
-              {unica.vendidos > 0 && <span className="text-xs text-muted">{unica.vendidos} já vendidos</span>}
-              {leitor(unica)}
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold text-muted uppercase">Grades prontas</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {GRADES.map((g) => (
-                    <button key={g.nome} type="button" onClick={() => aplicarGrade(g.tamanhos)} className="h-9 rounded-[var(--raio)] border border-petal bg-white px-3 text-[13px] font-semibold hover:border-ink">
-                      {g.nome}
-                    </button>
+                  <option value="" disabled>Escolha a sacola</option>
+                  {sacolas.map((s) => (
+                    <option key={s.id} value={s.id}>{nomeDaSacola(s)} · {Number(s.percentual_lucro)}% de lucro</option>
                   ))}
-                </div>
+                </NativeSelect>
               </div>
-              {variantes.map((v) => (
-                <div key={v.chave} className="flex flex-col gap-2 rounded-md bg-blush p-3">
-                  <div className="flex flex-wrap items-end gap-2">
-                    <div className="flex w-24 flex-col gap-1">
-                      <label htmlFor={`tam-${v.chave}`} className="text-xs font-semibold">Tamanho</label>
-                      <input id={`tam-${v.chave}`} value={v.tamanho} onChange={(e) => mudar(v.chave, { tamanho: e.target.value.toUpperCase() })} required className="campo h-11" placeholder="M / 42" />
-                    </div>
-                    {campoCodigo(v)}
-                    <div className="flex w-20 flex-col gap-1">
-                      <label htmlFor={`est-${v.chave}`} className="text-xs font-semibold">Qtd.</label>
-                      <input id={`est-${v.chave}`} type="number" min={0} max={999} value={v.estoque} onChange={(e) => mudar(v.chave, { estoque: Math.max(0, Number(e.target.value)) })} className="campo h-11" />
-                    </div>
-                    {variantes.length > 1 && (
-                      <button type="button" aria-label={`Remover tamanho ${v.tamanho}`} onClick={() => setVariantes((vs) => vs.filter((x) => x.chave !== v.chave))} className="flex size-11 items-center justify-center rounded-md text-muted hover:bg-soft">
-                        <IconeX tamanho={16} />
-                      </button>
-                    )}
-                  </div>
-                  {v.vendidos > 0 && <span className="text-xs text-muted">{v.vendidos} já vendidos neste tamanho</span>}
-                  {leitor(v)}
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => setVariantes((vs) => [...vs, novaLinha()])}
-                className="flex h-12 items-center justify-center gap-2 rounded-md border-[1.5px] border-dashed border-ink text-sm font-bold uppercase"
+            )}
+            {!podeEscolherSacola && sacolas.length === 1 && !produto && <input type="hidden" name="sacola_id" value={sacolas[0].id} />}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="nome">Nome do produto</Label>
+              <Input id="nome" name="nome" required minLength={2} maxLength={80} defaultValue={produto?.nome ?? inicio?.nome} placeholder="Ex.: Camisa Brasil 2026 · Anel Solitário Prata" autoFocus={!produto} />
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <div className="flex flex-[1_1_200px] flex-col gap-1.5">
+                <Label htmlFor="categoria-escolha">Categoria</Label>
+                <NativeSelect id="categoria-escolha" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="w-full">
+                  {opcoes.map((c) => <option key={c} value={c}>{c}</option>)}
+                  <option value={NOVA}>+ Nova categoria…</option>
+                </NativeSelect>
+                {categoria === NOVA && (
+                  <Input
+                    aria-label="Nome da nova categoria"
+                    value={novaCategoria}
+                    onChange={(e) => setNovaCategoria(e.target.value)}
+                    maxLength={40}
+                    required
+                    autoFocus
+                    placeholder="Ex.: Camisas de time"
+                  />
+                )}
+              </div>
+              <div className="flex flex-[1_1_140px] flex-col gap-1.5">
+                <Label htmlFor="preco">Preço (R$)</Label>
+                <Input id="preco" name="preco" required inputMode="decimal" defaultValue={produto ? String(produto.preco).replace(".", ",") : (inicio?.preco ?? "")} placeholder="89,90" />
+              </div>
+              <div className="flex flex-[1_1_140px] flex-col gap-1.5">
+                <Label htmlFor="cor">Cor <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+                <Input id="cor" name="cor" defaultValue={produto?.cor ?? inicio?.cor ?? ""} placeholder="Preto" />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="descricao">Descrição <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+              <Textarea id="descricao" name="descricao" rows={3} defaultValue={produto?.descricao ?? inicio?.descricao ?? ""} placeholder="Material, medidas, como usar…" />
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Checkbox id="visivel" name="visivel" defaultChecked={produto?.visivel ?? true} />
+              <Label htmlFor="visivel" className="font-normal">Mostrar na vitrine</Label>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-bold">Estoque e etiqueta</CardTitle>
+            <CardDescription>O código de barras é o que você bipa na hora de vender.</CardDescription>
+            <CardAction>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                aria-label="O produto tem tamanhos?"
+                value={comTamanhos ? "com" : "sem"}
+                onValueChange={(v) => v && trocarModo(v === "com")}
               >
-                <IconeMais tamanho={18} /> Adicionar tamanho
-              </button>
-            </>
-          )}
-        </section>
+                <ToggleGroupItem value="sem" className="h-9 px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">Sem tamanho</ToggleGroupItem>
+                <ToggleGroupItem value="com" className="h-9 px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">Com tamanhos</ToggleGroupItem>
+              </ToggleGroup>
+            </CardAction>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {!comTamanhos ? (
+              <>
+                <div className="flex flex-wrap items-end gap-3">
+                  {campoCodigo(unica)}
+                  {campoQuantidade(unica)}
+                </div>
+                {unica.vendidos > 0 && <span className="text-xs text-muted-foreground">{unica.vendidos} já vendidos</span>}
+                {leitor(unica)}
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-semibold text-muted-foreground uppercase">Grades prontas</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {GRADES.map((g) => (
+                      <Button key={g.nome} type="button" variant="outline" size="sm" className="border-border normal-case" onClick={() => aplicarGrade(g.tamanhos)}>
+                        {g.nome}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                {variantes.map((v) => (
+                  <div key={v.chave} className="flex flex-col gap-2 rounded-lg bg-muted p-3">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <div className="flex w-24 flex-col gap-1.5">
+                        <Label htmlFor={`tam-${v.chave}`}>Tamanho</Label>
+                        <Input id={`tam-${v.chave}`} value={v.tamanho} onChange={(e) => mudar(v.chave, { tamanho: e.target.value.toUpperCase() })} required placeholder="M / 42" />
+                      </div>
+                      {campoCodigo(v)}
+                      {campoQuantidade(v)}
+                      {variantes.length > 1 && (
+                        <Button type="button" variant="ghost" size="icon" aria-label={`Remover tamanho ${v.tamanho}`} onClick={() => setVariantes((vs) => vs.filter((x) => x.chave !== v.chave))}>
+                          <X />
+                        </Button>
+                      )}
+                    </div>
+                    {v.vendidos > 0 && <span className="text-xs text-muted-foreground">{v.vendidos} já vendidos neste tamanho</span>}
+                    {leitor(v)}
+                  </div>
+                ))}
+                <Button type="button" variant="outline" className="border-dashed" onClick={() => setVariantes((vs) => [...vs, novaLinha()])}>
+                  <Plus /> Adicionar tamanho
+                </Button>
+              </>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
-        <section className="cartao flex flex-col gap-3">
-          <h2 className="font-bold">Fotos</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {fotos.map((f, i) => (
-              <div key={f} className="relative aspect-square overflow-hidden rounded-sm bg-soft">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={f} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
-                <button type="button" aria-label={`Remover foto ${i + 1}`} onClick={() => setFotos((fs) => fs.filter((x) => x !== f))} className="absolute right-1 bottom-1 flex size-8 items-center justify-center rounded-sm bg-white text-ink">
-                  <IconeX tamanho={14} />
-                </button>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-bold">Fotos</CardTitle>
+            <CardDescription>A primeira aparece na vitrine e no WhatsApp. Sem foto, a vitrine mostra um desenho.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {fotos.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {fotos.map((f, i) => (
+                  <div key={f} className="relative aspect-square overflow-hidden rounded-md bg-muted">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={f} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
+                    <Button type="button" variant="secondary" size="icon-sm" aria-label={`Remover foto ${i + 1}`} onClick={() => setFotos((fs) => fs.filter((x) => x !== f))} className="absolute right-1 bottom-1 bg-card">
+                      <X />
+                    </Button>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          {fotos.length < 6 && (
-            <div className="grid grid-cols-2 gap-2">
-              <label className="btn-primario h-12 cursor-pointer px-3 text-[13px]">
-                <IconeUpload />
-                {enviando ? "Enviando…" : "Tirar foto"}
-                <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={enviando} onChange={(e) => aoEscolherFotos(e.target.files)} />
-              </label>
-              <label className="btn-secundario h-12 cursor-pointer px-3 text-[13px]">
-                Da galeria
-                <input type="file" accept="image/*" multiple className="sr-only" disabled={enviando} onChange={(e) => aoEscolherFotos(e.target.files)} />
-              </label>
-            </div>
-          )}
-          {erroFoto && <p className="text-sm font-semibold text-[#C1121F]">{erroFoto}</p>}
-          <p className="text-xs text-muted">A primeira foto aparece na vitrine e no WhatsApp. Sem foto, a vitrine mostra um desenho.</p>
-        </section>
-        <button name="depois" value="lista" disabled={salvando || enviando} className="btn-primario h-14 text-[15px]">
+            )}
+            {fotos.length < 6 && (
+              <div className="grid grid-cols-2 gap-2">
+                <Button asChild>
+                  <label className="cursor-pointer">
+                    <Camera />
+                    {enviando ? "Enviando…" : "Tirar foto"}
+                    <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={enviando} onChange={(e) => aoEscolherFotos(e.target.files)} />
+                  </label>
+                </Button>
+                <Button asChild variant="outline">
+                  <label className="cursor-pointer">
+                    <ImagePlus />
+                    Da galeria
+                    <input type="file" accept="image/*" multiple className="sr-only" disabled={enviando} onChange={(e) => aoEscolherFotos(e.target.files)} />
+                  </label>
+                </Button>
+              </div>
+            )}
+            {erroFoto && <p className="text-sm font-semibold text-destructive">{erroFoto}</p>}
+          </CardContent>
+        </Card>
+        <Button size="lg" name="depois" value="lista" disabled={salvando || enviando}>
           {salvando ? "Salvando…" : produto ? "Salvar alterações" : "Salvar produto"}
-        </button>
+        </Button>
         {!produto && (
-          <button name="depois" value="outro" disabled={salvando || enviando} className="btn-secundario h-14 text-[15px]">
+          <Button size="lg" variant="outline" name="depois" value="outro" disabled={salvando || enviando}>
             Salvar e cadastrar outro
-          </button>
+          </Button>
         )}
-        <Link href="/painel/sacola" className="btn-suave">Cancelar</Link>
+        <Button asChild variant="secondary">
+          <Link href="/painel/sacola">Cancelar</Link>
+        </Button>
       </aside>
     </form>
   );

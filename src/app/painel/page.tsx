@@ -7,6 +7,7 @@ import type { Parcela, Venda } from "@/lib/tipos";
 import { hojeBrasil, statusDaParcela } from "@/lib/cobranca";
 import { IconeCodigo, IconeMais } from "@/components/icones";
 import { receberParcela } from "./actions";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Início" };
 
@@ -73,7 +74,7 @@ export default async function PainelPage() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-muted first-letter:uppercase">
+          <p className="text-sm text-muted-foreground first-letter:uppercase">
             {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
           <h1 className="titulo text-4xl">
@@ -81,8 +82,8 @@ export default async function PainelPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <Link href="/painel/produtos/bipar" className="btn-secundario"><IconeMais tamanho={18} />Cadastrar produtos</Link>
-          <Link href="/painel/vender" className="btn-primario"><IconeCodigo tamanho={18} />Bipar e vender</Link>
+          <Button asChild variant="outline"><Link href="/painel/produtos/bipar"><IconeMais tamanho={18} />Cadastrar produtos</Link></Button>
+          <Button asChild><Link href="/painel/vender"><IconeCodigo tamanho={18} />Bipar e vender</Link></Button>
         </div>
       </header>
 
@@ -91,7 +92,7 @@ export default async function PainelPage() {
           <Link
             key={sac.id}
             href={`/painel/sacola?sacola=${sac.id}`}
-            className="relative flex flex-col gap-4 overflow-hidden rounded-md bg-deep p-6 text-white"
+            className="relative flex flex-col gap-4 overflow-hidden rounded-md bg-primary p-6 text-white"
           >
             <div className="relative flex flex-col gap-1">
               <span className="text-xs font-bold tracking-[0.14em] uppercase opacity-85">{sac.fornecedoras?.nome ?? "Sacola atual"}</span>
@@ -105,27 +106,27 @@ export default async function PainelPage() {
                 <span>{vendidas} de {pecas} produtos vendidos</span>
                 <span className="font-bold">{pct}%</span>
               </div>
-              <div className="h-2.5 rounded-full bg-white/20">
-                <div className="h-2.5 rounded-full bg-white" style={{ width: `${pct}%` }} />
+              <div className="h-2.5 rounded-full bg-card/20">
+                <div className="h-2.5 rounded-full bg-card" style={{ width: `${pct}%` }} />
               </div>
             </div>
           </Link>
         ))}
         {sacolas.length === 0 && (
-          <div className="flex flex-col gap-3 rounded-md bg-deep p-6 text-white">
+          <div className="flex flex-col gap-3 rounded-md bg-primary p-6 text-white">
             <span className="titulo text-[26px]">Nenhuma sacola aberta</span>
-            <Link href="/painel/sacola?nova=1" className="btn self-start bg-white text-deep">Abrir sacola</Link>
+            <Button asChild className="self-start bg-card text-primary hover:bg-card/90"><Link href="/painel/sacola?nova=1">Abrir sacola</Link></Button>
           </div>
         )}
         <div className="cartao flex flex-col gap-1.5">
-          <span className="text-sm text-muted">Vendido {sacolas.length > 1 ? `nas ${sacolas.length} sacolas` : "na sacola"}</span>
+          <span className="text-sm text-muted-foreground">Vendido {sacolas.length > 1 ? `nas ${sacolas.length} sacolas` : "na sacola"}</span>
           <span className="text-3xl font-bold">{brl(totalVendido)}</span>
-          <span className="text-[13px] text-muted">{resumo.reduce((a, r) => a + r.vendidas, 0)} produtos vendidos</span>
+          <span className="text-[13px] text-muted-foreground">{resumo.reduce((a, r) => a + r.vendidas, 0)} produtos vendidos</span>
         </div>
-        <div className="flex flex-col gap-1.5 rounded-md bg-soft p-6">
-          <span className="text-sm text-muted">Seu lucro</span>
-          <span className="text-3xl font-bold text-deep">{brl(lucro)}</span>
-          <span className="text-[13px] text-muted">
+        <div className="flex flex-col gap-1.5 rounded-md bg-muted p-6">
+          <span className="text-sm text-muted-foreground">Seu lucro</span>
+          <span className="text-3xl font-bold text-primary">{brl(lucro)}</span>
+          <span className="text-[13px] text-muted-foreground">
             {brl(totalVendido - lucro)} para {sacolas.length > 1 ? "as empresas" : "a empresa"}
           </span>
         </div>
@@ -135,27 +136,27 @@ export default async function PainelPage() {
         <div className="cartao flex min-w-0 flex-[2_1_480px] flex-col gap-4">
           <h2 className="titulo text-2xl">Últimas vendas</h2>
           {listaVendas.length === 0 ? (
-            <p className="rounded-md border-[1.5px] border-dashed border-petal p-6 text-center text-muted">
-              Nenhuma venda nesta sacola ainda. <Link href="/painel/vender" className="font-bold text-deep">Fazer a primeira</Link>
+            <p className="rounded-md border-[1.5px] border-dashed border-border p-6 text-center text-muted-foreground">
+              Nenhuma venda nesta sacola ainda. <Link href="/painel/vender" className="font-bold text-primary">Fazer a primeira</Link>
             </p>
           ) : (
             <ul className="flex flex-col">
               {listaVendas.slice(0, 8).map((v) => (
-                <li key={v.id} className="flex items-center gap-3 border-t border-soft py-3 first:border-0">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-petal text-xs font-bold text-deep">
+                <li key={v.id} className="flex items-center gap-3 border-t border-border py-3 first:border-0">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-border text-xs font-bold text-primary">
                     {v.cliente_nome ? iniciais(v.cliente_nome) : (v.venda_itens?.length ?? 0)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">
                       {v.venda_itens?.map((i) => comTamanho(i.produto_nome, i.tamanho)).join(", ")}
                     </span>
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-muted-foreground">
                       {dataCurta(v.criado_em)}{v.cliente_nome ? ` · ${v.cliente_nome}` : ""}
                     </span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
                     <span className="font-bold">{brl(v.total)}</span>
-                    <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11px] font-bold text-deep">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-bold text-primary">
                       {FORMAS_PAGAMENTO[v.forma_pagamento]}{v.parcelas > 1 ? ` ${v.parcelas}x` : ""}
                     </span>
                   </span>
@@ -169,40 +170,40 @@ export default async function PainelPage() {
           <div className="cartao flex flex-col gap-3.5">
             <div className="flex items-baseline justify-between">
               <h2 className="text-[17px] font-bold">Caderninho</h2>
-              <span className="text-xl font-bold text-deep">{brl(totalReceber)}</span>
+              <span className="text-xl font-bold text-primary">{brl(totalReceber)}</span>
             </div>
             {atrasadas > 0 && (
               <p className="rounded-xl bg-[#FFF1D6] px-3 py-2 text-xs font-semibold text-[#7A4A00]">
                 {atrasadas} {atrasadas === 1 ? "parcela atrasada" : "parcelas atrasadas"}
               </p>
             )}
-            {listaPendentes.length === 0 && <p className="text-sm text-muted">Ninguém devendo. Que beleza!</p>}
+            {listaPendentes.length === 0 && <p className="text-sm text-muted-foreground">Ninguém devendo. Que beleza!</p>}
             {listaPendentes.slice(0, 4).map((p) => {
               const st = statusDaParcela(p, hoje);
               return (
                 <div key={p.id} className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-soft text-xs font-bold text-deep">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-primary">
                     {iniciais(nomeDe(p))}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-sm font-semibold">{nomeDe(p)}</span>
-                    <span className={`text-xs ${st === "atrasada" ? "font-bold text-[#9A3412]" : "text-muted"}`}>
+                    <span className={`text-xs ${st === "atrasada" ? "font-bold text-[#9A3412]" : "text-muted-foreground"}`}>
                       {p.total_parcelas > 1 ? `${p.numero}/${p.total_parcelas} · ` : ""}
                       {st === "atrasada" ? "venceu" : "vence"} {dataCurta(p.vence_em)}
                     </span>
                   </span>
                   <form action={receberParcela.bind(null, p.id)} className="flex items-center gap-2">
                     <span className="text-sm font-bold">{brl(p.valor)}</span>
-                    <button className="h-9 rounded-full bg-soft px-3 text-xs font-bold text-deep">Recebi</button>
+                    <button className="h-9 rounded-full bg-muted px-3 text-xs font-bold text-primary">Recebi</button>
                   </form>
                 </div>
               );
             })}
-            <Link href="/painel/caderninho" className="btn-secundario h-11 text-sm">Abrir o caderninho</Link>
+            <Button asChild variant="outline" className="h-11 text-sm"><Link href="/painel/caderninho">Abrir o caderninho</Link></Button>
           </div>
-          <div className="flex flex-col gap-3 rounded-md bg-soft p-6">
+          <div className="flex flex-col gap-3 rounded-md bg-muted p-6">
             <h2 className="text-[17px] font-bold">Mais vendidos</h2>
-            {maisVendidas.length === 0 && <p className="text-sm text-muted">Aparece aqui depois das primeiras vendas.</p>}
+            {maisVendidas.length === 0 && <p className="text-sm text-muted-foreground">Aparece aqui depois das primeiras vendas.</p>}
             {maisVendidas.map(([nome, qtd]) => (
               <div key={nome} className="flex justify-between gap-3 text-sm">
                 <span className="truncate">{nome}</span>

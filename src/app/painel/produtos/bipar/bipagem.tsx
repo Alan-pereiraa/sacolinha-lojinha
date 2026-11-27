@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { Check, ScanBarcode, X } from "lucide-react";
+import { toast } from "sonner";
 import { LeitorCodigo } from "@/components/leitor-codigo";
-import { IconeCheck, IconeCodigo, IconeX } from "@/components/icones";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { comTamanho } from "@/lib/tamanhos";
 import { consultarCodigos, salvarBipagem, type SituacaoCodigo } from "../../actions";
 
@@ -42,12 +51,10 @@ export function Bipagem({
   const [categoriaPadrao, setCategoriaPadrao] = useState(categorias[0] ?? "Outros");
   const [visivel, setVisivel] = useState(true);
   const [digitado, setDigitado] = useState("");
-  const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [resultado, setResultado] = useState<string | null>(null);
   const [carregado, setCarregado] = useState(false);
   const [salvando, iniciar] = useTransition();
   const itensRef = useRef<Item[]>([]);
-  const avisoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const padroes = useRef({ preco: "", categoria: categoriaPadrao });
 
   useEffect(() => {
@@ -86,9 +93,8 @@ export function Bipagem({
   }, [itens, sacola, precoPadrao, categoriaPadrao, carregado, chave]);
 
   const avisar = useCallback((a: { tipo: "ok" | "erro"; texto: string }) => {
-    setAviso(a);
-    clearTimeout(avisoTimer.current);
-    avisoTimer.current = setTimeout(() => setAviso(null), 2200);
+    if (a.tipo === "erro") toast.error(a.texto);
+    else toast.success(a.texto, { duration: 1800 });
   }, []);
 
   async function consultar(codigos: string[]) {
@@ -193,46 +199,56 @@ export function Bipagem({
 
   const linhaNova = (i: Item, idx: number, lista: Item[]) => {
     const ok = completo(i);
+    const id = (c: string) => `${c}-${i.codigo}`;
     return (
-      <li key={i.codigo} className={`flex flex-col gap-2 rounded-md border bg-white p-3 ${ok ? "border-petal" : "border-[#E0B400]"}`}>
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-mono text-muted">{i.codigo}</span>
-          <span className="flex items-center gap-1">
-            {idx > 0 && (
-              <button type="button" onClick={() => copiarDeCima(idx, lista)} className="h-8 rounded-sm px-2 font-semibold text-muted hover:bg-soft hover:text-ink">
-                Copiar de cima
-              </button>
-            )}
-            <button type="button" aria-label={`Tirar ${i.codigo} da lista`} onClick={() => tirar(i.codigo)} className="flex size-8 items-center justify-center rounded-sm text-muted hover:bg-soft hover:text-ink">
-              <IconeX tamanho={14} />
-            </button>
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <label className="flex min-w-0 flex-[3_1_220px] flex-col gap-1">
-            <span className="text-xs font-semibold">Nome</span>
-            <input value={i.nome} maxLength={80} onChange={(e) => mudar(i.codigo, { nome: e.target.value })} className="campo h-11" placeholder="Ex.: Brinco Argola Dourada" />
-          </label>
-          <label className="flex w-28 flex-col gap-1">
-            <span className="text-xs font-semibold">Preço (R$)</span>
-            <input value={i.preco} inputMode="decimal" onChange={(e) => mudar(i.codigo, { preco: e.target.value })} className="campo h-11" placeholder="59,90" />
-          </label>
-          <label className="flex min-w-0 flex-[1_1_150px] flex-col gap-1">
-            <span className="text-xs font-semibold">Categoria</span>
-            <input value={i.categoria} maxLength={40} list="categorias-loja" onChange={(e) => mudar(i.codigo, { categoria: e.target.value })} className="campo h-11" />
-          </label>
-          <label className="flex w-20 flex-col gap-1">
-            <span className="text-xs font-semibold">Tam.</span>
-            <input value={i.tamanho} maxLength={20} onChange={(e) => mudar(i.codigo, { tamanho: e.target.value.toUpperCase() })} className="campo h-11" placeholder="—" />
-          </label>
-          <label className="flex w-20 flex-col gap-1">
-            <span className="text-xs font-semibold">Qtd.</span>
-            <input type="number" min={1} max={999} value={i.quantidade} onChange={(e) => mudar(i.codigo, { quantidade: Math.max(1, Math.min(999, Number(e.target.value) || 1)) })} className="campo h-11" />
-          </label>
-        </div>
+      <li key={i.codigo}>
+        <Card size="sm" className={ok ? "" : "ring-2 ring-amber-400"}>
+          <CardContent className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="flex items-center gap-2">
+                <span className="font-mono text-muted-foreground">{i.codigo}</span>
+                {!ok && <Badge variant="outline" className="border-amber-400 text-amber-700">falta nome ou preço</Badge>}
+              </span>
+              <span className="flex items-center gap-1">
+                {idx > 0 && (
+                  <Button type="button" variant="ghost" size="sm" className="h-8 normal-case" onClick={() => copiarDeCima(idx, lista)}>
+                    Copiar de cima
+                  </Button>
+                )}
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={`Tirar ${i.codigo} da lista`} onClick={() => tirar(i.codigo)}>
+                  <X />
+                </Button>
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <div className="flex min-w-0 flex-[3_1_220px] flex-col gap-1">
+                <Label htmlFor={id("nome")} className="text-xs">Nome</Label>
+                <Input id={id("nome")} value={i.nome} maxLength={80} onChange={(e) => mudar(i.codigo, { nome: e.target.value })} placeholder="Ex.: Brinco Argola Dourada" />
+              </div>
+              <div className="flex w-28 flex-col gap-1">
+                <Label htmlFor={id("preco")} className="text-xs">Preço (R$)</Label>
+                <Input id={id("preco")} value={i.preco} inputMode="decimal" onChange={(e) => mudar(i.codigo, { preco: e.target.value })} placeholder="59,90" />
+              </div>
+              <div className="flex min-w-0 flex-[1_1_150px] flex-col gap-1">
+                <Label htmlFor={id("cat")} className="text-xs">Categoria</Label>
+                <Input id={id("cat")} value={i.categoria} maxLength={40} list="categorias-loja" onChange={(e) => mudar(i.codigo, { categoria: e.target.value })} />
+              </div>
+              <div className="flex w-20 flex-col gap-1">
+                <Label htmlFor={id("tam")} className="text-xs">Tam.</Label>
+                <Input id={id("tam")} value={i.tamanho} maxLength={20} onChange={(e) => mudar(i.codigo, { tamanho: e.target.value.toUpperCase() })} placeholder="—" />
+              </div>
+              <div className="flex w-20 flex-col gap-1">
+                <Label htmlFor={id("qtd")} className="text-xs">Qtd.</Label>
+                <Input id={id("qtd")} type="number" min={1} max={999} value={i.quantidade} onChange={(e) => mudar(i.codigo, { quantidade: Math.max(1, Math.min(999, Number(e.target.value) || 1)) })} />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </li>
     );
   };
+
+  const total = prontos.length + somaveis.length;
 
   return (
     <div className="flex flex-wrap items-start gap-6">
@@ -243,11 +259,11 @@ export function Bipagem({
       {/* Coluna do leitor */}
       <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 lg:sticky lg:top-6">
         {sacolas.length > 1 && (
-          <div className="flex flex-col gap-2">
-            <label htmlFor="sacola" className="rotulo">Sacola (fornecedor)</label>
-            <select id="sacola" value={sacola} onChange={(e) => setSacola(e.target.value)} className="campo">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="sacola">Sacola (fornecedor)</Label>
+            <NativeSelect id="sacola" value={sacola} onChange={(e) => setSacola(e.target.value)} className="w-full">
               {sacolas.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
-            </select>
+            </NativeSelect>
           </div>
         )}
         <LeitorCodigo className="h-64" onLeitura={bipar} />
@@ -259,42 +275,44 @@ export function Bipagem({
           }}
           className="flex gap-2"
         >
-          <label htmlFor="codigo-manual" className="sr-only">Código de barras</label>
-          <input
+          <Label htmlFor="codigo-manual" className="sr-only">Código de barras</Label>
+          <Input
             id="codigo-manual"
             value={digitado}
             onChange={(e) => setDigitado(e.target.value)}
             inputMode="numeric"
             autoComplete="off"
             placeholder="Digite ou use o leitor USB"
-            className="campo h-12"
+            className="h-12"
           />
-          <button className="btn-primario h-12 shrink-0 px-4">
-            <IconeCodigo tamanho={18} /> Bipar
-          </button>
+          <Button className="h-12">
+            <ScanBarcode /> Bipar
+          </Button>
         </form>
-        <p aria-live="polite" className={`min-h-6 text-sm font-semibold ${aviso?.tipo === "erro" ? "text-[#C1121F]" : "text-[#0B6B3A]"}`}>
-          {aviso?.texto}
-        </p>
 
-        <div className="cartao flex flex-col gap-3 p-4">
-          <h2 className="text-sm font-bold uppercase">Valores para os próximos</h2>
-          <div className="flex gap-2">
-            <label className="flex w-32 flex-col gap-1">
-              <span className="text-xs font-semibold">Preço (R$)</span>
-              <input value={precoPadrao} inputMode="decimal" onChange={(e) => setPrecoPadrao(e.target.value)} className="campo h-11" placeholder="59,90" />
-            </label>
-            <label className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-xs font-semibold">Categoria</span>
-              <input value={categoriaPadrao} list="categorias-loja" maxLength={40} onChange={(e) => setCategoriaPadrao(e.target.value)} className="campo h-11" />
-            </label>
-          </div>
-          {novos.length > 0 && (
-            <button type="button" onClick={aplicarPadraoATodos} className="self-start text-[13px] font-semibold underline">
-              Aplicar a todos da lista (preço só onde estiver vazio)
-            </button>
-          )}
-        </div>
+        <Card size="sm">
+          <CardHeader>
+            <CardTitle className="text-sm font-bold uppercase">Valores para os próximos</CardTitle>
+            <CardDescription>Cada etiqueta nova já entra com esses valores.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex gap-2">
+              <div className="flex w-32 flex-col gap-1">
+                <Label htmlFor="preco-padrao" className="text-xs">Preço (R$)</Label>
+                <Input id="preco-padrao" value={precoPadrao} inputMode="decimal" onChange={(e) => setPrecoPadrao(e.target.value)} placeholder="59,90" />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <Label htmlFor="cat-padrao" className="text-xs">Categoria</Label>
+                <Input id="cat-padrao" value={categoriaPadrao} list="categorias-loja" maxLength={40} onChange={(e) => setCategoriaPadrao(e.target.value)} />
+              </div>
+            </div>
+            {novos.length > 0 && (
+              <Button type="button" variant="link" className="h-auto self-start p-0 normal-case" onClick={aplicarPadraoATodos}>
+                Aplicar a todos da lista (preço só onde estiver vazio)
+              </Button>
+            )}
+          </CardContent>
+        </Card>
       </section>
 
       {/* Coluna da lista */}
@@ -305,35 +323,44 @@ export function Bipagem({
             { r: "Novos", v: novos.length },
             { r: "Já cadastrados", v: existentes.length },
           ].map((n) => (
-            <div key={n.r} className="cartao flex flex-col p-4">
-              <span className="text-xs font-semibold text-muted uppercase">{n.r}</span>
-              <span className="font-esportiva text-3xl font-extrabold">{n.v}</span>
-            </div>
+            <Card key={n.r} size="sm">
+              <CardContent className="flex flex-col">
+                <span className="text-xs font-semibold text-muted-foreground uppercase">{n.r}</span>
+                <span className="font-heading text-3xl font-extrabold">{n.v}</span>
+              </CardContent>
+            </Card>
           ))}
         </div>
 
         {resultado && (
-          <p role="status" className={`rounded-md border px-4 py-3 text-sm font-semibold ${resultado.startsWith("Pronto") ? "border-[#0B6B3A] bg-[#E9F6EE] text-[#0B4D2A]" : "border-[#C1121F] bg-[#FDECEC] text-[#8A0F17]"}`}>
-            {resultado}{" "}
-            {resultado.startsWith("Pronto") && (
-              <Link href={`/painel/sacola${sacola ? `?sacola=${sacola}` : ""}`} className="underline">Ver na sacola</Link>
-            )}
-          </p>
+          <Alert variant={resultado.startsWith("Pronto") ? "default" : "destructive"} className={resultado.startsWith("Pronto") ? "border-emerald-600 bg-emerald-50 text-emerald-900" : ""}>
+            {resultado.startsWith("Pronto") && <Check />}
+            <AlertDescription className="text-current">
+              <span>
+                {resultado}{" "}
+                {resultado.startsWith("Pronto") && (
+                  <Link href={`/painel/sacola${sacola ? `?sacola=${sacola}` : ""}`} className="font-semibold underline">Ver na sacola</Link>
+                )}
+              </span>
+            </AlertDescription>
+          </Alert>
         )}
 
         {itens.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-md border-[1.5px] border-dashed border-petal bg-white p-10 text-center text-muted">
-            <IconeCodigo tamanho={32} />
-            <p>Abra a câmera e bipe a primeira etiqueta.</p>
-            <p className="text-sm">Dica: mesmo nome, preço e categoria com tamanhos diferentes viram <strong>um produto só</strong> com vários tamanhos.</p>
-          </div>
+          <Card className="border-dashed text-center ring-0 outline-1 outline-dashed outline-border">
+            <CardContent className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
+              <ScanBarcode className="size-8" />
+              <p>Abra a câmera e bipe a primeira etiqueta.</p>
+              <p className="text-sm">Dica: mesmo nome, preço e categoria com tamanhos diferentes viram <strong>um produto só</strong> com vários tamanhos.</p>
+            </CardContent>
+          </Card>
         ) : (
           <>
             {novos.length > 0 && (
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-sm font-bold uppercase">Novos · complete nome e preço</h2>
-                  <span className="text-xs text-muted">{prontos.length} de {novos.length} prontos</span>
+                  <Badge variant="secondary">{prontos.length} de {novos.length} prontos</Badge>
                 </div>
                 <ul className="flex flex-col gap-2">{novos.map((i, idx) => linhaNova(i, idx, novos))}</ul>
               </div>
@@ -346,21 +373,25 @@ export function Bipagem({
                   {existentes.map((i) => {
                     const e = existente(i)!;
                     return (
-                      <li key={i.codigo} className="flex items-center gap-3 rounded-md border border-petal bg-white px-3 py-2 text-sm">
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate font-semibold">{comTamanho(e.nome, e.tamanho)}</span>
-                          {e.sacolaAberta ? (
-                            <span className="text-xs text-muted">Estoque {e.estoque} → <strong className="text-ink">{e.estoque + i.quantidade}</strong></span>
-                          ) : (
-                            <span className="text-xs font-semibold text-[#8A6A00]">
-                              Está na sacola fechada “{e.sacola}”. Não entra nesta sacola: use outra etiqueta ou cadastre à parte.
+                      <li key={i.codigo}>
+                        <Card size="sm">
+                          <CardContent className="flex items-center gap-3 text-sm">
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <span className="truncate font-semibold">{comTamanho(e.nome, e.tamanho)}</span>
+                              {e.sacolaAberta ? (
+                                <span className="text-xs text-muted-foreground">Estoque {e.estoque} → <strong className="text-foreground">{e.estoque + i.quantidade}</strong></span>
+                              ) : (
+                                <span className="text-xs font-semibold text-amber-700">
+                                  Está na sacola fechada “{e.sacola}”. Não entra nesta sacola: use outra etiqueta ou cadastre à parte.
+                                </span>
+                              )}
                             </span>
-                          )}
-                        </span>
-                        <span className="font-bold">+{i.quantidade}</span>
-                        <button type="button" aria-label={`Tirar ${i.codigo} da lista`} onClick={() => tirar(i.codigo)} className="flex size-8 items-center justify-center rounded-sm text-muted hover:bg-soft hover:text-ink">
-                          <IconeX tamanho={14} />
-                        </button>
+                            <Badge>+{i.quantidade}</Badge>
+                            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Tirar ${i.codigo} da lista`} onClick={() => tirar(i.codigo)}>
+                              <X />
+                            </Button>
+                          </CardContent>
+                        </Card>
                       </li>
                     );
                   })}
@@ -368,37 +399,35 @@ export function Bipagem({
               </div>
             )}
 
-            {consultando > 0 && <p className="text-sm text-muted">Conferindo {consultando} {consultando === 1 ? "código" : "códigos"}…</p>}
+            {consultando > 0 && <p className="text-sm text-muted-foreground">Conferindo {consultando} {consultando === 1 ? "código" : "códigos"}…</p>}
 
-            <div className="sticky bottom-24 z-10 flex flex-col gap-2 rounded-md border border-ink bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)] lg:bottom-4">
-              <label className="flex items-center gap-3 text-sm">
-                <input type="checkbox" checked={visivel} onChange={(e) => setVisivel(e.target.checked)} className="size-5 accent-[#111]" />
-                Mostrar os novos na vitrine (dá para pôr fotos depois)
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={salvar}
-                  disabled={salvando || consultando > 0 || prontos.length + somaveis.length === 0}
-                  className="btn-primario h-13 flex-1"
-                >
-                  <IconeCheck tamanho={18} />
-                  {salvando ? "Salvando…" : `Salvar ${prontos.length + somaveis.length} ${prontos.length + somaveis.length === 1 ? "item" : "itens"}`}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.confirm("Apagar a lista bipada? O que já foi salvo continua salvo.") && setItens([])}
-                  className="btn-secundario h-13"
-                >
-                  Limpar lista
-                </button>
-              </div>
-              {novos.length > prontos.length && (
-                <span className="text-xs text-muted">
-                  {novos.length - prontos.length} sem nome ou preço {novos.length - prontos.length === 1 ? "fica" : "ficam"} na lista para depois.
-                </span>
-              )}
-            </div>
+            <Card className="sticky bottom-24 z-10 shadow-lg ring-foreground lg:bottom-4">
+              <CardContent className="flex flex-col gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Checkbox id="visivel-lote" checked={visivel} onCheckedChange={(v) => setVisivel(v === true)} />
+                  <Label htmlFor="visivel-lote" className="font-normal">Mostrar os novos na vitrine (dá para pôr fotos depois)</Label>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="lg" className="flex-1" onClick={salvar} disabled={salvando || consultando > 0 || total === 0}>
+                    <Check />
+                    {salvando ? "Salvando…" : `Salvar ${total} ${total === 1 ? "item" : "itens"}`}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    onClick={() => window.confirm("Apagar a lista bipada? O que já foi salvo continua salvo.") && setItens([])}
+                  >
+                    Limpar lista
+                  </Button>
+                </div>
+                {novos.length > prontos.length && (
+                  <span className="text-xs text-muted-foreground">
+                    {novos.length - prontos.length} sem nome ou preço {novos.length - prontos.length === 1 ? "fica" : "ficam"} na lista para depois.
+                  </span>
+                )}
+              </CardContent>
+            </Card>
           </>
         )}
       </section>

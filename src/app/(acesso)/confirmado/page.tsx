@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TelaAcesso } from "../painel-marca";
 import { IconeCheck } from "@/components/icones";
 import { FormReenviar } from "./form-reenviar";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Confirmação de e-mail" };
 
@@ -69,15 +70,15 @@ export default async function ConfirmadoPage({ searchParams }: PageProps<"/confi
       <div className="flex w-full max-w-md flex-col items-center gap-5 text-center">
         <span
           aria-hidden="true"
-          className={`flex size-18 items-center justify-center rounded-full ${s.sucesso ? "bg-deep text-white" : "bg-soft text-deep"}`}
+          className={`flex size-18 items-center justify-center rounded-full ${s.sucesso ? "bg-primary text-white" : "bg-muted text-primary"}`}
         >
           {s.sucesso ? <IconeCheck tamanho={34} /> : <span className="text-3xl font-bold">!</span>}
         </span>
         <h1 className="titulo text-[28px] leading-tight text-balance sm:text-[30px]">{s.titulo}</h1>
-        <p className="text-muted">{s.texto}</p>
-        <Link href={s.botao.href} className="btn-primario h-13 w-full text-base">
+        <p className="text-muted-foreground">{s.texto}</p>
+        <Button asChild className="h-13 w-full text-base"><Link href={s.botao.href}>
           {s.botao.rotulo}
-        </Link>
+        </Link></Button>
         {chave === "expirado" && <FormReenviar />}
       </div>
     </TelaAcesso>

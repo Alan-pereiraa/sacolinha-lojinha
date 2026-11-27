@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 const FORMATOS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf"] as const;
 
@@ -111,7 +112,7 @@ export function LeitorCodigo({
         <span className="absolute bottom-0 left-0 size-9 rounded-bl-2xl border-b-4 border-l-4 border-white" />
         <span className="absolute right-0 bottom-0 size-9 rounded-br-2xl border-r-4 border-b-4 border-white" />
         {estado === "lendo" && (
-          <span className="absolute inset-x-3 top-1/2 h-[3px] animate-pulse rounded-full bg-petal shadow-[0_0_16px_var(--petal)]" />
+          <span className="absolute inset-x-3 top-1/2 h-[3px] animate-pulse rounded-full bg-border shadow-[0_0_16px_var(--petal)]" />
         )}
       </div>
 
@@ -120,14 +121,14 @@ export function LeitorCodigo({
           {estado === "erro" ? (
             <p className="max-w-xs text-sm">{mensagem}</p>
           ) : (
-            <button
+            <Button
               type="button"
               onClick={() => setEstado("iniciando")}
               disabled={estado === "iniciando"}
-              className="btn bg-white text-deep"
+              className="bg-card text-primary hover:bg-card/90"
             >
               {estado === "iniciando" ? "Abrindo câmera…" : "Abrir câmera"}
-            </button>
+            </Button>
           )}
         </div>
       )}

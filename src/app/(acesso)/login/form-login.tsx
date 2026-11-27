@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { entrar } from "../actions";
 import { AvisoConfig } from "@/components/aviso-config";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Aviso } from "@/components/aviso";
+import { Label } from "@/components/ui/label";
 
 export function FormLogin({ voltar, erroLink, demo }: { voltar: string; erroLink: boolean; demo?: boolean }) {
   const [estado, acao, enviando] = useActionState(entrar, undefined);
@@ -15,37 +19,33 @@ export function FormLogin({ voltar, erroLink, demo }: { voltar: string; erroLink
         <h1 className="titulo text-[28px] leading-tight text-balance sm:text-[30px]">
           Que bom te ver de novo
         </h1>
-        <p className="text-muted">Entre para cuidar da sua loja.</p>
+        <p className="text-muted-foreground">Entre para cuidar da sua loja.</p>
       </div>
 
       <AvisoConfig />
       {demo && (
-        <p className="rounded-md bg-soft px-4 py-3 text-sm text-ink">
+        <p className="rounded-md bg-muted px-4 py-3 text-sm text-foreground">
           <strong>Demonstração:</strong> digite qualquer e-mail e senha para entrar no painel de exemplo.
         </p>
       )}
       {erroLink && !estado?.erro && (
-        <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm text-ink">
-          O link expirou ou já foi usado. Entre com sua senha ou peça um link novo.
-        </p>
+        <Aviso>O link expirou ou já foi usado. Entre com sua senha ou peça um link novo.</Aviso>
       )}
       {estado?.erro && (
-        <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">
-          {estado.erro}
-        </p>
+        <Aviso tipo="erro">{estado.erro}</Aviso>
       )}
 
       <input type="hidden" name="voltar" value={voltar} />
       <div className="flex flex-col gap-2">
-        <label htmlFor="email" className="rotulo">E-mail</label>
-        <input id="email" name="email" type="email" autoComplete="email" required className="campo" placeholder="voce@email.com" />
+        <Label htmlFor="email">E-mail</Label>
+        <Input id="email" name="email" type="email" autoComplete="email" required  placeholder="voce@email.com" />
       </div>
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
-          <label htmlFor="senha" className="rotulo">Senha</label>
-          <Link href="/esqueci" className="text-sm font-semibold text-deep">Esqueci minha senha</Link>
+          <Label htmlFor="senha">Senha</Label>
+          <Link href="/esqueci" className="text-sm font-semibold text-primary">Esqueci minha senha</Link>
         </div>
-        <div className="flex h-13 items-center rounded-md border border-petal bg-white pr-1.5 pl-4 focus-within:border-deep">
+        <div className="flex h-13 items-center rounded-md border border-border bg-card pr-1.5 pl-4 focus-within:border-primary">
           <input
             id="senha"
             name="senha"
@@ -58,20 +58,20 @@ export function FormLogin({ voltar, erroLink, demo }: { voltar: string; erroLink
           <button
             type="button"
             onClick={() => setMostrar((m) => !m)}
-            className="h-10 rounded-xl px-3 text-sm font-semibold text-muted"
+            className="h-10 rounded-xl px-3 text-sm font-semibold text-muted-foreground"
           >
             {mostrar ? "Esconder" : "Mostrar"}
           </button>
         </div>
       </div>
 
-      <button type="submit" disabled={enviando} className="btn-primario h-14 text-base">
+      <Button type="submit" disabled={enviando} className="h-14 text-base">
         {enviando ? "Entrando…" : "Entrar"}
-      </button>
+      </Button>
 
-      <p className="text-center text-muted">
+      <p className="text-center text-muted-foreground">
         Ainda não tem sua loja?{" "}
-        <Link href="/cadastro" className="font-bold text-deep">Criar conta grátis</Link>
+        <Link href="/cadastro" className="font-bold text-primary">Criar conta grátis</Link>
       </p>
     </form>
   );

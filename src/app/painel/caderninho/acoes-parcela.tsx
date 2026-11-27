@@ -5,13 +5,16 @@ import { brl } from "@/lib/formatar";
 import type { StatusParcela } from "@/lib/cobranca";
 import { IconeChat, IconeCheck } from "@/components/icones";
 import { cobrarAgora, desfazerRecebimento, mudarVencimento, receberParcela } from "../actions";
+import { Input } from "@/components/ui/input";
+import { Aviso } from "@/components/aviso";
+import { Button } from "@/components/ui/button";
 
 const ROTULO: Record<StatusParcela, { texto: string; classe: string }> = {
-  paga: { texto: "Recebida", classe: "bg-soft text-deep" },
+  paga: { texto: "Recebida", classe: "bg-muted text-primary" },
   atrasada: { texto: "Atrasada", classe: "bg-[#FFF1D6] text-[#9A3412]" },
-  hoje: { texto: "Vence hoje", classe: "bg-deep text-white" },
-  proxima: { texto: "Vence logo", classe: "bg-petal text-ink" },
-  futura: { texto: "A vencer", classe: "bg-blush text-muted" },
+  hoje: { texto: "Vence hoje", classe: "bg-primary text-white" },
+  proxima: { texto: "Vence logo", classe: "bg-border text-foreground" },
+  futura: { texto: "A vencer", classe: "bg-background text-muted-foreground" },
 };
 
 const br = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
@@ -42,7 +45,7 @@ export function AcoesParcela({
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${r.classe}`}>{r.texto}</span>
         <span className="ml-auto font-bold">{brl(parcela.valor)}</span>
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-[13px] text-muted-foreground">
         {parcela.pagoEm
           ? `Recebida em ${br(parcela.pagoEm.slice(0, 10))}`
           : `${status === "atrasada" ? "Venceu" : "Vence"} em ${br(parcela.venceEm)}`}
@@ -53,21 +56,21 @@ export function AcoesParcela({
         <button
           disabled={pendente}
           onClick={() => iniciar(async () => { await desfazerRecebimento(parcela.id); })}
-          className="self-start text-[13px] font-semibold text-muted underline"
+          className="self-start text-[13px] font-semibold text-muted-foreground underline"
         >
           Desfazer recebimento
         </button>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             disabled={pendente}
             onClick={() => iniciar(async () => { await receberParcela(parcela.id); })}
-            className="btn h-10 bg-deep px-4 text-sm text-white"
+            size="sm" className="h-10 px-4"
           >
             <IconeCheck tamanho={16} /> Recebi
-          </button>
+          </Button>
           {podeEnviarDireto && (
-            <button
+            <Button
               disabled={pendente}
               onClick={() =>
                 iniciar(async () => {
@@ -75,19 +78,19 @@ export function AcoesParcela({
                   setAviso(r2.erro ? { ok: false, texto: r2.erro } : { ok: true, texto: r2.ok ?? "Enviado!" });
                 })
               }
-              className="btn h-10 bg-soft px-4 text-sm text-deep"
+              variant="secondary" size="sm" className="h-10 px-4"
             >
               <IconeChat tamanho={16} /> {pendente ? "Enviando…" : "Cobrar agora"}
-            </button>
+            </Button>
           )}
           {linkWhats && (
-            <a href={linkWhats} target="_blank" rel="noopener" className="btn h-10 border border-petal bg-white px-4 text-sm text-ink">
+            <Button asChild variant="outline" size="sm" className="h-10 border-border px-4"><a href={linkWhats} target="_blank" rel="noopener">
               Abrir no WhatsApp
-            </a>
+            </a></Button>
           )}
-          <button onClick={() => setEditando((e) => !e)} className="btn h-10 px-3 text-sm text-muted">
+          <Button variant="ghost" size="sm" onClick={() => setEditando((e) => !e)} className="h-10 px-3 text-muted-foreground">
             Mudar data
-          </button>
+          </Button>
         </div>
       )}
 
@@ -104,15 +107,15 @@ export function AcoesParcela({
           className="flex flex-wrap items-center gap-2"
         >
           <label htmlFor={`venc-${parcela.id}`} className="text-sm">Novo vencimento</label>
-          <input id={`venc-${parcela.id}`} type="date" min={hoje} value={novaData} onChange={(e) => setNovaData(e.target.value)} className="campo h-10 w-auto px-3" />
-          <button disabled={pendente} className="btn h-10 bg-deep px-4 text-sm text-white">Salvar</button>
+          <Input id={`venc-${parcela.id}`} type="date" min={hoje} value={novaData} onChange={(e) => setNovaData(e.target.value)} className="h-10 w-auto px-3" />
+          <Button size="sm" disabled={pendente} className="h-10 px-4">Salvar</Button>
         </form>
       )}
 
       {aviso && (
-        <p role="status" className={`rounded-xl px-3 py-2 text-[13px] font-semibold ${aviso.ok ? "bg-soft text-deep" : "bg-[#FFF1D6] text-[#7A4A00]"}`}>
+        <Aviso tipo={aviso.ok ? "ok" : "erro"}>
           {aviso.texto}
-        </p>
+        </Aviso>
       )}
     </div>
   );

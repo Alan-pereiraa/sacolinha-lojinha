@@ -35,9 +35,9 @@ export default async function ProdutoPage({ params }: PageProps<"/[slug]/p/[id]"
   const formato = formatoDaLoja(loja.formato);
 
   return (
-    <div style={estiloDaLoja(loja)} className="min-h-screen bg-blush text-ink">
+    <div style={estiloDaLoja(loja)} className="min-h-screen bg-background text-foreground">
       <CabecalhoLoja loja={loja}>
-        <Link href={`/${loja.slug}`} className="flex items-center gap-2 py-2.5 font-semibold text-deep">
+        <Link href={`/${loja.slug}`} className="flex items-center gap-2 py-2.5 font-semibold text-primary">
           <IconeVoltar tamanho={18} /> Voltar para a vitrine
         </Link>
       </CabecalhoLoja>
@@ -47,11 +47,11 @@ export default async function ProdutoPage({ params }: PageProps<"/[slug]/p/[id]"
 
         <section className="flex min-w-0 flex-[1_1_380px] flex-col gap-5 pt-2">
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] tracking-[0.08em] text-muted uppercase">{nomeCategoria(produto.categoria)}</span>
+            <span className="text-[13px] tracking-[0.08em] text-muted-foreground uppercase">{nomeCategoria(produto.categoria)}</span>
             <h1 className={`text-4xl leading-tight not-italic sm:text-5xl ${fonte}`}>{produto.nome}</h1>
             <div className="mt-1 flex flex-wrap items-baseline gap-3">
-              <span className="text-3xl font-bold text-deep">{brl(produto.preco)}</span>
-              <span className="text-sm text-muted">Pix, cartão ou combinado</span>
+              <span className="text-3xl font-bold text-primary">{brl(produto.preco)}</span>
+              <span className="text-sm text-muted-foreground">Pix, cartão ou combinado</span>
             </div>
           </div>
           {produto.cor && <p className="text-sm"><strong>Cor:</strong> {produto.cor}</p>}
@@ -62,7 +62,7 @@ export default async function ProdutoPage({ params }: PageProps<"/[slug]/p/[id]"
             preco={brl(produto.preco)}
             caminho={`/${loja.slug}/p/${produto.id}`}
           />
-          {produto.descricao && <p className="leading-relaxed whitespace-pre-line text-muted">{produto.descricao}</p>}
+          {produto.descricao && <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{produto.descricao}</p>}
         </section>
       </main>
 

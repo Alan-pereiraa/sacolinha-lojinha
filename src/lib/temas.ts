@@ -28,11 +28,11 @@ export const FONTES: Record<FonteId, { nome: string; classe: string; caixaAlta: 
   romantica: { nome: "Romântica", classe: "font-romantica italic font-semibold", caixaAlta: false },
 };
 
-/** raio: botões e campos · cartao: blocos e cards · foto: foto grande do produto. */
-export const FORMATOS: Record<FormatoId, { nome: string; foto: string; mini: string; raio: string; cartao: string }> = {
-  reto:  { nome: "Reto",  foto: "rounded-sm",                     mini: "rounded-sm",              raio: "4px",   cartao: "6px" },
-  suave: { nome: "Suave", foto: "rounded-3xl",                    mini: "rounded-lg",              raio: "14px",  cartao: "18px" },
-  arco:  { nome: "Arco",  foto: "rounded-t-[999px] rounded-b-3xl", mini: "rounded-t-full rounded-b-md", raio: "999px", cartao: "24px" },
+/** raio: o --radius do shadcn (botões, campos e cards seguem) · foto: foto grande do produto. */
+export const FORMATOS: Record<FormatoId, { nome: string; foto: string; mini: string; raio: string }> = {
+  reto:  { nome: "Reto",  foto: "rounded-sm",                     mini: "rounded-sm",              raio: "0.25rem" },
+  suave: { nome: "Suave", foto: "rounded-3xl",                    mini: "rounded-lg",              raio: "0.875rem" },
+  arco:  { nome: "Arco",  foto: "rounded-t-[999px] rounded-b-3xl", mini: "rounded-t-full rounded-b-md", raio: "1.25rem" },
 };
 
 // ───────── cor livre: gera a paleta inteira a partir de uma cor
@@ -103,7 +103,10 @@ export function coresDaLoja(tema: string | null | undefined, cor?: string | null
   return (TEMAS[tema as TemaId] ?? TEMAS.neutro).cores;
 }
 
-/** Variáveis CSS das cores — aplique no elemento raiz da página da loja. */
+/**
+ * Variáveis CSS das cores — a paleta da loja e os tokens do shadcn/ui que dependem dela.
+ * Aplique no elemento raiz da página da loja.
+ */
 export function estiloDoTema(tema: string | null | undefined, cor?: string | null): CSSProperties {
   const c = coresDaLoja(tema, cor);
   return {
@@ -112,17 +115,30 @@ export function estiloDoTema(tema: string | null | undefined, cor?: string | nul
     "--soft": c.soft,
     "--blush": c.blush,
     "--ink": c.ink,
-    "--muted": c.muted,
+    "--muted-foreground": c.muted,
+    // os tokens do shadcn (definidos em globals.css a partir da paleta) são recalculados aqui
+    "--background": c.blush,
+    "--foreground": c.ink,
+    "--card-foreground": c.ink,
+    "--popover-foreground": c.ink,
+    "--primary": c.deep,
+    "--secondary": c.soft,
+    "--secondary-foreground": c.ink,
+    "--muted": c.soft,
+    "--accent": c.soft,
+    "--accent-foreground": c.ink,
+    "--border": c.petal,
+    "--input": c.petal,
+    "--ring": c.deep,
   } as CSSProperties;
 }
 
-/** Cores + cantos + caixa dos botões da vitrine, do jeito que a loja escolheu. */
+/** Cores + cantos (--radius do shadcn) + caixa dos botões da vitrine, do jeito que a loja escolheu. */
 export function estiloDaLoja(loja: { tema?: string | null; cor_personalizada?: string | null; fonte?: string | null; formato?: string | null }): CSSProperties {
   const f = formatoDaLoja(loja.formato);
   return {
     ...estiloDoTema(loja.tema, loja.cor_personalizada),
-    "--raio": f.raio,
-    "--raio-cartao": f.cartao,
+    "--radius": f.raio,
     "--caixa-botao": (FONTES[loja.fonte as FonteId] ?? FONTES.moderna).caixaAlta ? "uppercase" : "none",
   } as CSSProperties;
 }

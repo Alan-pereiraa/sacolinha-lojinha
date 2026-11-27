@@ -9,6 +9,10 @@ import { FotoPeca } from "@/components/peca";
 import { IconeCheck } from "@/components/icones";
 import type { EstadoConexao, Grupo } from "@/lib/evolution";
 import { buscarGrupos, conectarWhatsApp, desconectarWhatsApp, enviarNovidades, escolherGrupo, verEstado } from "./actions";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Aviso } from "@/components/aviso";
+import { Label } from "@/components/ui/label";
 
 export function PainelDivulgar({
   lojaNome,
@@ -88,41 +92,41 @@ export function PainelDivulgar({
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[2_1_460px] flex-col gap-5">
-        {erro && <p role="alert" className="rounded-md bg-[#FFF1D6] px-4 py-3 text-sm font-semibold text-[#7A4A00]">{erro}</p>}
-        {aviso && <p role="status" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{aviso}</p>}
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
+        {aviso && <Aviso tipo="ok">{aviso}</Aviso>}
 
         {/* 1. Conexão */}
         <section className="cartao flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-bold">1 · Conectar seu WhatsApp</h2>
-            <span className={`rounded-full px-3 py-1 text-xs font-bold ${conectado ? "bg-deep text-white" : "bg-soft text-deep"}`}>
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${conectado ? "bg-primary text-white" : "bg-muted text-primary"}`}>
               {estado === "carregando" ? "Verificando…" : conectado ? "Conectado" : estado === "connecting" ? "Aguardando leitura" : "Desconectado"}
             </span>
           </div>
           {!conectado && !qr && (
             <>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 Funciona como o WhatsApp Web: você lê um QR code com o celular. Recomendo usar o número da loja, não o pessoal.
               </p>
-              <button onClick={conectar} disabled={pendente} className="btn-primario self-start">
+              <Button onClick={conectar} disabled={pendente} className="self-start">
                 {pendente ? "Gerando QR code…" : "Gerar QR code"}
-              </button>
+              </Button>
             </>
           )}
           {qr && !conectado && (
             <div className="flex flex-wrap items-center gap-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qr} alt="QR code para conectar o WhatsApp" className="size-56 rounded-md border border-petal bg-white p-2" />
+              <img src={qr} alt="QR code para conectar o WhatsApp" className="size-56 rounded-md border border-border bg-card p-2" />
               <ol className="flex max-w-xs list-decimal flex-col gap-1.5 pl-5 text-sm">
                 <li>Abra o WhatsApp no celular</li>
                 <li>Toque em <strong>Aparelhos conectados</strong></li>
                 <li>Toque em <strong>Conectar um aparelho</strong> e aponte para o código</li>
-                <li className="list-none pt-2 text-muted">O código expira rápido. <button onClick={conectar} className="font-bold text-deep underline">Gerar outro</button></li>
+                <li className="list-none pt-2 text-muted-foreground">O código expira rápido. <button onClick={conectar} className="font-bold text-primary underline">Gerar outro</button></li>
               </ol>
             </div>
           )}
           {conectado && (
-            <button onClick={() => iniciar(async () => { await desconectarWhatsApp(); setEstado("close"); setGrupos(null); })} className="self-start text-sm font-semibold text-muted underline">
+            <button onClick={() => iniciar(async () => { await desconectarWhatsApp(); setEstado("close"); setGrupos(null); })} className="self-start text-sm font-semibold text-muted-foreground underline">
               Desconectar este número
             </button>
           )}
@@ -132,27 +136,27 @@ export function PainelDivulgar({
         <section className={`cartao flex flex-col gap-3 ${conectado ? "" : "opacity-50"}`}>
           <h2 className="font-bold">2 · Grupo das clientes</h2>
           {grupo && !grupos && (
-            <div className="flex items-center justify-between gap-3 rounded-md bg-soft px-4 py-3">
-              <span className="flex items-center gap-2 font-semibold"><IconeCheck tamanho={18} className="text-deep" /> {grupo.nome}</span>
-              <button onClick={carregarGrupos} disabled={!conectado || pendente} className="text-sm font-bold text-deep">Trocar</button>
+            <div className="flex items-center justify-between gap-3 rounded-md bg-muted px-4 py-3">
+              <span className="flex items-center gap-2 font-semibold"><IconeCheck tamanho={18} className="text-primary" /> {grupo.nome}</span>
+              <button onClick={carregarGrupos} disabled={!conectado || pendente} className="text-sm font-bold text-primary">Trocar</button>
             </div>
           )}
           {!grupo && !grupos && (
-            <button onClick={carregarGrupos} disabled={!conectado || pendente} className="btn-secundario self-start">
+            <Button variant="outline" onClick={carregarGrupos} disabled={!conectado || pendente} className="self-start">
               {pendente ? "Buscando…" : "Escolher grupo"}
-            </button>
+            </Button>
           )}
           {grupos && (
             <ul className="flex max-h-72 flex-col overflow-y-auto">
-              {grupos.length === 0 && <li className="text-sm text-muted">Nenhum grupo encontrado neste número.</li>}
+              {grupos.length === 0 && <li className="text-sm text-muted-foreground">Nenhum grupo encontrado neste número.</li>}
               {grupos.map((g) => (
                 <li key={g.id}>
                   <button
                     onClick={() => iniciar(async () => { await escolherGrupo(g.id, g.subject); setGrupos(null); })}
-                    className="flex w-full items-center justify-between border-t border-soft py-3 text-left first:border-0 hover:text-deep"
+                    className="flex w-full items-center justify-between border-t border-border py-3 text-left first:border-0 hover:text-primary"
                   >
                     <span className="font-semibold">{g.subject}</span>
-                    {g.size ? <span className="text-xs text-muted">{g.size} pessoas</span> : null}
+                    {g.size ? <span className="text-xs text-muted-foreground">{g.size} pessoas</span> : null}
                   </button>
                 </li>
               ))}
@@ -164,27 +168,27 @@ export function PainelDivulgar({
         <section className={`cartao flex flex-col gap-3 ${conectado && grupo ? "" : "opacity-50"}`}>
           <div className="flex items-baseline justify-between">
             <h2 className="font-bold">3 · O que enviar</h2>
-            <span className="text-sm text-muted">{selecionados.length} selecionadas</span>
+            <span className="text-sm text-muted-foreground">{selecionados.length} selecionadas</span>
           </div>
-          <label htmlFor="abertura" className="rotulo">Mensagem de abertura (opcional)</label>
-          <textarea id="abertura" rows={2} value={abertura} onChange={(e) => setAbertura(e.target.value)} className="campo h-auto py-3" />
-          {produtos.length === 0 && <p className="text-sm text-muted">Cadastre produtos com estoque para divulgar.</p>}
+          <Label htmlFor="abertura">Mensagem de abertura (opcional)</Label>
+          <Textarea id="abertura" rows={2} value={abertura} onChange={(e) => setAbertura(e.target.value)}  />
+          {produtos.length === 0 && <p className="text-sm text-muted-foreground">Cadastre produtos com estoque para divulgar.</p>}
           <ul className="flex flex-col">
             {produtos.map((p) => {
               const on = selecionados.includes(p.id);
               return (
-                <li key={p.id} className="border-t border-soft first:border-0">
+                <li key={p.id} className="border-t border-border first:border-0">
                   <label className="flex cursor-pointer items-center gap-3 py-2.5">
                     <input
                       type="checkbox"
                       checked={on}
                       onChange={() => setSelecionados((s) => (on ? s.filter((x) => x !== p.id) : [...s, p.id]))}
-                      className="size-5 accent-[var(--deep)]"
+                      className="size-5 accent-primary"
                     />
                     <FotoPeca foto={miniatura(p.fotos[0])} categoria={p.categoria} alt="" className="h-14 w-11 shrink-0 rounded-sm" tamanhoIlustracao={30} />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold">{p.nome}</span>
-                      <span className="text-xs text-muted">
+                      <span className="text-xs text-muted-foreground">
                         {p.novidade_enviada_em ? `Já enviada em ${dataCurta(p.novidade_enviada_em)}` : "Ainda não divulgada"}
                       </span>
                     </span>
@@ -210,10 +214,10 @@ export function PainelDivulgar({
             <p className="text-sm text-[#5C4A3D]">Escolha um produto para ver como fica.</p>
           )}
         </section>
-        <button onClick={enviar} disabled={!conectado || !grupo || selecionados.length === 0 || pendente} className="btn-primario h-14 text-base">
+        <Button onClick={enviar} disabled={!conectado || !grupo || selecionados.length === 0 || pendente} className="h-14 text-base">
           {pendente ? "Enviando… (leva alguns segundos por produto)" : `Enviar ${selecionados.length} para o grupo`}
-        </button>
-        <p className="text-xs leading-relaxed text-muted">
+        </Button>
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Os produtos vão um por vez, com intervalo, para parecer envio normal. Evite mandar muitas vezes por dia: a conexão não é oficial do WhatsApp e excesso pode bloquear o número.
         </p>
       </aside>

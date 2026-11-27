@@ -9,6 +9,9 @@ import { IconeCheck, IconeCodigo, IconeX } from "@/components/icones";
 import { brl } from "@/lib/formatar";
 import { comTamanho, ehUnico } from "@/lib/tamanhos";
 import { buscarPorCodigo, finalizarVenda } from "../actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type Item = {
   variante_id: string;
@@ -158,12 +161,12 @@ export function CaixaVenda({
   if (concluida !== null) {
     return (
       <div className="cartao mx-auto flex w-full max-w-lg flex-col items-center gap-4 py-10 text-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-deep text-white"><IconeCheck tamanho={30} /></span>
+        <span className="flex size-16 items-center justify-center rounded-full bg-primary text-white"><IconeCheck tamanho={30} /></span>
         <h2 className="titulo text-3xl">Venda registrada!</h2>
-        <p className="text-muted">{brl(concluida)} · os produtos já saíram da sacola.</p>
+        <p className="text-muted-foreground">{brl(concluida)} · os produtos já saíram da sacola.</p>
         <div className="flex flex-wrap justify-center gap-2">
-          <button onClick={() => setConcluida(null)} className="btn-primario">Nova venda</button>
-          <Link href="/painel" className="btn-secundario">Ver painel</Link>
+          <Button onClick={() => setConcluida(null)}>Nova venda</Button>
+          <Button asChild variant="outline"><Link href="/painel">Ver painel</Link></Button>
         </div>
       </div>
     );
@@ -172,14 +175,14 @@ export function CaixaVenda({
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[2_1_460px] flex-col gap-5">
-        <section aria-label="Leitor de código de barras" className="flex flex-col gap-4 rounded-md bg-ink p-4 sm:p-5">
+        <section aria-label="Leitor de código de barras" className="flex flex-col gap-4 rounded-md bg-primary p-4 sm:p-5">
           <div className="relative">
             <LeitorCodigo onLeitura={adicionar} pausado={buscando} className="h-64 sm:h-72" />
             {aviso && (
               <div
                 role="status"
                 className={`absolute inset-x-4 bottom-4 flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold ${
-                  aviso.tipo === "ok" ? "bg-white text-deep" : "bg-[#FFF1D6] text-[#7A4A00]"
+                  aviso.tipo === "ok" ? "bg-card text-primary" : "bg-[#FFF1D6] text-[#7A4A00]"
                 }`}
               >
                 {aviso.tipo === "ok" && <IconeCheck tamanho={18} />}
@@ -208,38 +211,38 @@ export function CaixaVenda({
               value={codigoDigitado}
               onChange={(e) => setCodigoDigitado(e.target.value)}
               placeholder="Digite ou use o leitor USB: 789…"
-              className="h-13 min-w-0 flex-1 rounded-full bg-white/10 px-5 text-white outline-none placeholder:text-white/60 focus:ring-2 focus:ring-petal"
+              className="h-13 min-w-0 flex-1 rounded-full bg-card/10 px-5 text-white outline-none placeholder:text-white/60 focus:ring-2 focus:ring-petal"
             />
-            <button className="btn h-13 bg-petal text-ink" disabled={buscando}>
+            <Button variant="secondary" className="h-13" disabled={buscando}>
               <IconeCodigo tamanho={18} /> Adicionar
-            </button>
+            </Button>
           </form>
         </section>
 
         <section className="cartao flex flex-col gap-1">
           <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-[13px] font-bold tracking-widest text-muted uppercase">Produtos bipados</h2>
-            <span className="text-[13px] text-muted">{qtdPecas} {qtdPecas === 1 ? "item" : "itens"}</span>
+            <h2 className="text-[13px] font-bold tracking-widest text-muted-foreground uppercase">Produtos bipados</h2>
+            <span className="text-[13px] text-muted-foreground">{qtdPecas} {qtdPecas === 1 ? "item" : "itens"}</span>
           </div>
           {itens.length === 0 && (
-            <p className="rounded-md border-[1.5px] border-dashed border-petal p-7 text-center text-muted">
+            <p className="rounded-md border-[1.5px] border-dashed border-border p-7 text-center text-muted-foreground">
               Nenhum produto ainda. Bipe a etiqueta para começar.
             </p>
           )}
           {itens.map((i) => (
-            <div key={i.variante_id} className="flex items-center gap-3.5 border-t border-soft py-2.5 first:border-0">
+            <div key={i.variante_id} className="flex items-center gap-3.5 border-t border-border py-2.5 first:border-0">
               <FotoPeca foto={miniatura(i.foto)} categoria={i.categoria} alt="" className="h-16 w-13 shrink-0 rounded-sm" tamanhoIlustracao={36} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-semibold">{i.nome}</span>
-                <span className="text-[13px] text-muted">{ehUnico(i.tamanho) ? "" : `Tam. ${i.tamanho} · `}Cód. {i.codigo}</span>
+                <span className="text-[13px] text-muted-foreground">{ehUnico(i.tamanho) ? "" : `Tam. ${i.tamanho} · `}Cód. {i.codigo}</span>
               </span>
-              <span className="flex items-center gap-1 rounded-full bg-soft p-1">
+              <span className="flex items-center gap-1 rounded-full bg-muted p-1">
                 <button
                   aria-label="Diminuir"
                   onClick={() =>
                     setItens((a) => a.flatMap((x) => (x.variante_id !== i.variante_id ? [x] : x.quantidade > 1 ? [{ ...x, quantidade: x.quantidade - 1 }] : [])))
                   }
-                  className="size-8 rounded-full bg-white font-bold text-deep"
+                  className="size-8 rounded-full bg-card font-bold text-primary"
                 >
                   −
                 </button>
@@ -248,7 +251,7 @@ export function CaixaVenda({
                   aria-label="Aumentar"
                   disabled={i.quantidade >= i.estoque}
                   onClick={() => setItens((a) => a.map((x) => (x.variante_id === i.variante_id ? { ...x, quantidade: x.quantidade + 1 } : x)))}
-                  className="size-8 rounded-full bg-white font-bold text-deep disabled:opacity-40"
+                  className="size-8 rounded-full bg-card font-bold text-primary disabled:opacity-40"
                 >
                   +
                 </button>
@@ -257,7 +260,7 @@ export function CaixaVenda({
               <button
                 aria-label={`Remover ${i.nome}`}
                 onClick={() => setItens((a) => a.filter((x) => x.variante_id !== i.variante_id))}
-                className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-soft"
+                className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
               >
                 <IconeX tamanho={16} />
               </button>
@@ -266,7 +269,7 @@ export function CaixaVenda({
         </section>
 
         <section className="cartao flex flex-col gap-3.5">
-          <h2 className="text-[13px] font-bold tracking-widest text-muted uppercase">Pagamento</h2>
+          <h2 className="text-[13px] font-bold tracking-widest text-muted-foreground uppercase">Pagamento</h2>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
             {FORMAS.map((f) => (
               <button
@@ -275,7 +278,7 @@ export function CaixaVenda({
                 aria-pressed={forma === f.id}
                 onClick={() => setForma(f.id)}
                 className={`flex h-18 flex-col items-start justify-center rounded-md border-[1.5px] px-4.5 text-left ${
-                  forma === f.id ? "border-deep bg-deep text-white" : "border-petal bg-white text-ink"
+                  forma === f.id ? "border-primary bg-primary text-white" : "border-border bg-card text-foreground"
                 }`}
               >
                 <span className="font-bold">{f.rotulo}</span>
@@ -284,15 +287,15 @@ export function CaixaVenda({
             ))}
           </div>
           {forma === "caderninho" && (
-            <div className="flex flex-col gap-4 rounded-md bg-soft p-4">
+            <div className="flex flex-col gap-4 rounded-md bg-muted p-4">
               <div className="flex flex-wrap gap-3">
                 <div className="flex flex-[1_1_200px] flex-col gap-1.5">
-                  <label htmlFor="cliente-nome" className="rotulo">Quem vai pagar</label>
-                  <input id="cliente-nome" value={clienteNome} onChange={(e) => setClienteNome(e.target.value)} className="campo" placeholder="Ex.: Juliana, do salão" autoComplete="off" />
+                  <Label htmlFor="cliente-nome">Quem vai pagar</Label>
+                  <Input id="cliente-nome" value={clienteNome} onChange={(e) => setClienteNome(e.target.value)} placeholder="Ex.: Juliana, do salão" autoComplete="off" />
                 </div>
                 <div className="flex flex-[1_1_200px] flex-col gap-1.5">
-                  <label htmlFor="cliente-whats" className="rotulo">WhatsApp dela</label>
-                  <input id="cliente-whats" value={clienteWhats} onChange={(e) => setClienteWhats(e.target.value)} inputMode="tel" className="campo" placeholder="(42) 99999-0000" autoComplete="off" />
+                  <Label htmlFor="cliente-whats">WhatsApp dela</Label>
+                  <Input id="cliente-whats" value={clienteWhats} onChange={(e) => setClienteWhats(e.target.value)} inputMode="tel" placeholder="(42) 99999-0000" autoComplete="off" />
                 </div>
               </div>
 
@@ -305,41 +308,41 @@ export function CaixaVenda({
                       type="button"
                       aria-pressed={parcelas === n}
                       onClick={() => setParcelas(n)}
-                      className={`h-11 w-12 rounded-md text-sm font-bold ${parcelas === n ? "bg-deep text-white" : "bg-white text-ink"}`}
+                      className={`h-11 w-12 rounded-md text-sm font-bold ${parcelas === n ? "bg-primary text-white" : "bg-card text-foreground"}`}
                     >
                       {n}x
                     </button>
                   ))}
                 </div>
-                {total > 0 && <span className="text-sm text-muted">{parcelas}x de {brl(total / parcelas)}</span>}
+                {total > 0 && <span className="text-sm text-muted-foreground">{parcelas}x de {brl(total / parcelas)}</span>}
               </div>
 
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-2 text-sm font-bold">Vencimento</legend>
-                <label className={`flex cursor-pointer items-center gap-3 rounded-md border-[1.5px] bg-white px-4 py-3 ${modoVenc === "data" ? "border-deep" : "border-transparent"}`}>
-                  <input type="radio" name="venc" checked={modoVenc === "data"} onChange={() => setModoVenc("data")} className="size-5 accent-[var(--deep)]" />
+                <label className={`flex cursor-pointer items-center gap-3 rounded-md border-[1.5px] bg-card px-4 py-3 ${modoVenc === "data" ? "border-primary" : "border-transparent"}`}>
+                  <input type="radio" name="venc" checked={modoVenc === "data"} onChange={() => setModoVenc("data")} className="size-5 accent-primary" />
                   <span className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold">Eu escolho a data</span>
                     {modoVenc === "data" && (
                       <span className="flex items-center gap-2 text-sm">
-                        <span className="text-muted">1ª parcela em</span>
-                        <input type="date" aria-label="Data da primeira parcela" min={hoje} value={primeiroVenc} onChange={(e) => setPrimeiroVenc(e.target.value)} className="campo h-10 w-auto px-3" />
-                        {parcelas > 1 && <span className="text-muted">e as outras a cada mês</span>}
+                        <span className="text-muted-foreground">1ª parcela em</span>
+                        <Input type="date" aria-label="Data da primeira parcela" min={hoje} value={primeiroVenc} onChange={(e) => setPrimeiroVenc(e.target.value)} className="h-10 w-auto px-3" />
+                        {parcelas > 1 && <span className="text-muted-foreground">e as outras a cada mês</span>}
                       </span>
                     )}
                   </span>
                 </label>
-                <label className={`flex items-center gap-3 rounded-md border-[1.5px] bg-white px-4 py-3 ${sacola ? "cursor-pointer" : "opacity-50"} ${modoVenc === "sacola" ? "border-deep" : "border-transparent"}`}>
-                  <input type="radio" name="venc" disabled={!sacola} checked={modoVenc === "sacola"} onChange={() => setModoVenc("sacola")} className="size-5 accent-[var(--deep)]" />
+                <label className={`flex items-center gap-3 rounded-md border-[1.5px] bg-card px-4 py-3 ${sacola ? "cursor-pointer" : "opacity-50"} ${modoVenc === "sacola" ? "border-primary" : "border-transparent"}`}>
+                  <input type="radio" name="venc" disabled={!sacola} checked={modoVenc === "sacola"} onChange={() => setModoVenc("sacola")} className="size-5 accent-primary" />
                   <span className="flex flex-col">
                     <span className="font-semibold">Até o fechamento da sacola</span>
-                    <span className="text-sm text-muted">
+                    <span className="text-sm text-muted-foreground">
                       {sacola ? `${sacola.nome}: devolver até ${curta(sacola.devolverAte)}${parcelas > 1 ? " (parcelas distribuídas até lá)" : ""}` : "Sem sacola aberta"}
                     </span>
                   </span>
                 </label>
                 {total > 0 && (
-                  <p className="text-sm text-muted">
+                  <p className="text-sm text-muted-foreground">
                     {previsaoParcelas(parcelas, modoVenc, primeiroVenc, hoje, sacola?.devolverAte ?? null)
                       .map((d, i) => `${i + 1}ª ${curta(d)}`)
                       .join(" · ")}
@@ -348,10 +351,10 @@ export function CaixaVenda({
               </fieldset>
 
               <label className="flex items-start gap-3 text-sm">
-                <input type="checkbox" checked={cobrarAuto} onChange={(e) => setCobrarAuto(e.target.checked)} className="mt-0.5 size-5 accent-[var(--deep)]" />
+                <input type="checkbox" checked={cobrarAuto} onChange={(e) => setCobrarAuto(e.target.checked)} className="mt-0.5 size-5 accent-primary" />
                 <span>
                   <strong>Cobrar automaticamente no WhatsApp</strong>
-                  <span className="block text-muted">
+                  <span className="block text-muted-foreground">
                     {clienteWhats.replace(/\D/g, "").length >= 10
                       ? "Ela recebe um lembrete nos dias que você configurou no Caderninho."
                       : "Informe o WhatsApp dela para ativar os lembretes."}
@@ -363,22 +366,22 @@ export function CaixaVenda({
         </section>
       </div>
 
-      <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-md bg-deep p-7 text-white lg:sticky lg:top-6">
+      <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-md bg-primary p-7 text-white lg:sticky lg:top-6">
         <h2 className="titulo text-2xl">Resumo</h2>
         <div className="flex justify-between"><span>{qtdPecas} {qtdPecas === 1 ? "item" : "itens"}</span><span>{brl(total)}</span></div>
         <div className="flex justify-between">
           <span>Pagamento</span>
           <span>{forma === "caderninho" ? `Caderninho ${parcelas}x de ${brl(total / parcelas)}` : FORMAS.find((f) => f.id === forma)?.rotulo}</span>
         </div>
-        <div className="h-px bg-white/25" />
+        <div className="h-px bg-card/25" />
         <div className="flex items-baseline justify-between"><span>Total</span><span className="text-4xl font-bold">{brl(total)}</span></div>
         <div className="flex justify-between text-sm opacity-90">
           <span>Seu lucro nesta venda</span>
           <span className="font-bold">{brl(lucro)}</span>
         </div>
-        <button onClick={concluir} disabled={itens.length === 0 || finalizando} className="btn h-14 bg-white text-base text-deep">
+        <Button onClick={concluir} disabled={itens.length === 0 || finalizando} className="h-14 bg-card text-base text-primary hover:bg-card/90">
           {finalizando ? "Registrando…" : "Finalizar venda"}
-        </button>
+        </Button>
       </aside>
     </div>
   );
