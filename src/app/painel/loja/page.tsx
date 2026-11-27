@@ -12,7 +12,7 @@ export default async function LojaPage() {
   return (
     <>
       <header>
-        <h1 className="titulo text-4xl">Sua loja, <span className="italic text-deep">seu jeito</span></h1>
+        <h1 className="titulo text-4xl">Sua loja, seu jeito</h1>
         <p className="text-muted">Cores, textos, seções e redes sociais. Tudo que você muda aparece na prévia ao lado.</p>
       </header>
       <Link href="/painel/divulgar" className="cartao flex items-center justify-between gap-3 lg:hidden">

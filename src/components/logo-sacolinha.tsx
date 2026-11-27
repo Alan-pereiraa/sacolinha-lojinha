@@ -1,5 +1,5 @@
 /**
- * Marca da Sacolinha: sacola com alça em coração + nome em DM Sans Extra Bold.
+ * Marca da Sacolinha: sacola de compras com alça + nome em DM Sans Extra Bold.
  * "cor" para fundos claros; "branca" para fundos na cor principal.
  */
 type Props = { variante?: "cor" | "branca"; tamanho?: number; soSimbolo?: boolean; className?: string };
@@ -8,15 +8,15 @@ export function SimboloSacolinha({ tamanho = 32, sacola, faixa }: { tamanho?: nu
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 120 120" aria-hidden="true" className="shrink-0">
       <path
-        d="M60 47 C45 37 39 29 39 22 a10.5 10.5 0 0 1 21 -4 a10.5 10.5 0 0 1 21 4 C81 29 75 37 60 47"
+        d="M43 52 V36 a17 17 0 0 1 34 0 V52"
         fill="none"
         stroke={sacola}
-        strokeWidth={tamanho < 24 ? 11 : 6.5}
+        strokeWidth={tamanho < 24 ? 11 : 8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M24 47 H96 L92 97 Q91 108 80 108 H40 Q29 108 28 97 Z" fill={sacola} />
-      <path d="M24 47 H96 L95 59 H25 Z" fill={faixa} />
+      <path d="M22 47 H98 L93 104 Q92 110 86 110 H34 Q28 110 27 104 Z" fill={sacola} />
+      <path d="M22 47 H98 L97 58 H23 Z" fill={faixa} />
     </svg>
   );
 }

@@ -5,7 +5,7 @@ import { FotoPeca } from "@/components/peca";
 import { IconeChat } from "@/components/icones";
 import { linkWhatsApp } from "@/lib/formatar";
 
-export function Galeria({ fotos, categoria, nome, formato }: { fotos: string[]; categoria: string; nome: string; formato: string }) {
+export function Galeria({ fotos, categoria, nome, formato, mini }: { fotos: string[]; categoria: string; nome: string; formato: string; mini: string }) {
   const [atual, setAtual] = useState(0);
   return (
     <section aria-label="Fotos" className="flex min-w-0 flex-[1_1_460px] gap-4">
@@ -17,7 +17,7 @@ export function Galeria({ fotos, categoria, nome, formato }: { fotos: string[]; 
               aria-label={`Foto ${i + 1}`}
               aria-pressed={i === atual}
               onClick={() => setAtual(i)}
-              className={`h-26 w-21 overflow-hidden rounded-t-full rounded-b-xl border-2 ${i === atual ? "border-deep" : "border-transparent"}`}
+              className={`h-26 w-21 overflow-hidden border-2 ${mini} ${i === atual ? "border-deep" : "border-transparent"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={f} alt="" className="h-full w-full object-cover" />
@@ -54,6 +54,7 @@ export function EscolhaPeca({
 
   return (
     <div className="flex flex-col gap-5">
+      {tamanhos.length > 0 && (
       <div className="flex flex-col gap-2.5">
         <span className="font-bold">Tamanho</span>
         <div className="flex flex-wrap gap-2.5">
@@ -63,7 +64,7 @@ export function EscolhaPeca({
               disabled={!t.disponivel}
               aria-pressed={t.tamanho === tamanho}
               onClick={() => setTamanho(t.tamanho)}
-              className={`h-13 min-w-16 rounded-2xl border-[1.5px] px-3 font-bold ${
+              className={`h-13 min-w-16 rounded-[var(--raio)] border-[1.5px] px-3 font-bold ${
                 !t.disponivel
                   ? "border-petal text-muted line-through"
                   : t.tamanho === tamanho
@@ -77,10 +78,11 @@ export function EscolhaPeca({
         </div>
         {tamanhos.some((t) => !t.disponivel) && <span className="text-[13px] text-muted">Riscado = esgotado</span>}
       </div>
+      )}
       {linkQuero && linkReserva && (
         <div className="flex flex-col gap-2.5">
           <a href={linkQuero} target="_blank" rel="noopener" className="btn-primario h-15 text-[17px]" suppressHydrationWarning>
-            <IconeChat /> Quero essa! Chamar no WhatsApp
+            <IconeChat /> Quero comprar! Chamar no WhatsApp
           </a>
           <a href={linkReserva} target="_blank" rel="noopener" className="btn-suave h-13" suppressHydrationWarning>
             Reservar por 24h

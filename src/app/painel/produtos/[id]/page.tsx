@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMinhaLoja, getSacolasAbertas } from "@/lib/loja";
-import type { Produto } from "@/lib/tipos";
+import { SEGMENTOS, categoriasDaLoja, segmentoDaLoja, type Produto } from "@/lib/tipos";
 import { excluirProduto } from "../../actions";
 import { FormProduto } from "../form-produto";
 
-export const metadata: Metadata = { title: "Editar peça" };
+export const metadata: Metadata = { title: "Editar produto" };
 
 export default async function EditarProdutoPage({ params }: PageProps<"/painel/produtos/[id]">) {
   const { id } = await params;
@@ -14,16 +15,26 @@ export default async function EditarProdutoPage({ params }: PageProps<"/painel/p
   if (!data) notFound();
   const sacolas = await getSacolasAbertas(loja.id);
   const produto = data as Produto;
-  produto.variantes?.sort((a, b) => a.tamanho.localeCompare(b.tamanho, "pt-BR", { numeric: true }));
 
   return (
     <>
-      <h1 className="titulo text-4xl">Editar <span className="italic text-deep">{produto.nome}</span></h1>
-      <FormProduto lojaId={loja.id} produto={produto} sacolas={sacolas} />
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="titulo text-4xl">Editar {produto.nome}</h1>
+        <Link href={`/painel/produtos/novo?copiar=${produto.id}`} className="btn-secundario h-11">
+          Duplicar produto
+        </Link>
+      </header>
+      <FormProduto
+        lojaId={loja.id}
+        produto={produto}
+        sacolas={sacolas}
+        categorias={categoriasDaLoja(loja)}
+        segmentoComTamanhos={SEGMENTOS[segmentoDaLoja(loja)].tamanhos}
+      />
       <details className="cartao">
-        <summary className="cursor-pointer font-bold text-deep">Excluir peça</summary>
+        <summary className="cursor-pointer font-bold">Excluir produto</summary>
         <form action={excluirProduto.bind(null, produto.id)} className="mt-3 flex flex-col items-start gap-3">
-          <p className="text-sm text-muted">Se a peça já teve vendas, ela só é escondida para manter o histórico.</p>
+          <p className="text-sm text-muted">Se o produto já teve vendas, ele só é escondido para manter o histórico.</p>
           <button className="btn-primario">Sim, excluir</button>
         </form>
       </details>

@@ -9,16 +9,16 @@ import {
   FORMATOS,
   TEMAS,
   contrasteComBranco,
-  estiloDoTema,
+  estiloDaLoja,
   type FonteId,
   type FormatoId,
   type TemaId,
 } from "@/lib/temas";
 import { SECOES_INFO, TEXTOS_PADRAO, VANTAGENS_PADRAO, conteudoDaLoja } from "@/lib/conteudo";
-import type { Loja, Produto, Secao, Vantagem } from "@/lib/tipos";
+import { SEGMENTOS, SEGMENTO_IDS, categoriasDaLoja, segmentoDaLoja, type Loja, type Produto, type Secao, type SegmentoId, type Vantagem } from "@/lib/tipos";
 import { linkWhatsApp } from "@/lib/formatar";
 import { AvisoTopo, PerfilLoja, RedesSociais, SecoesDaVitrine } from "@/components/vitrine/secoes";
-import { IconeUpload } from "@/components/icones";
+import { IconeUpload, IconeX } from "@/components/icones";
 
 const LARGURA_PREVIA = 1240;
 
@@ -40,7 +40,7 @@ const CAMPOS_TEXTO: { chave: keyof Textos; rotulo: string; max: number; multilin
   { chave: "destaque_titulo", rotulo: "Destaque · título", max: 90 },
   { chave: "destaque_texto", rotulo: "Destaque · texto", max: 240, multilinha: true },
   { chave: "destaque_botao", rotulo: "Destaque · botão", max: 30 },
-  { chave: "novidades_titulo", rotulo: "Título das peças", max: 60 },
+  { chave: "novidades_titulo", rotulo: "Título dos produtos", max: 60 },
   { chave: "sobre_titulo", rotulo: "Sobre mim · título", max: 60 },
   { chave: "sobre_texto", rotulo: "Sobre mim · texto", max: 1200, multilinha: true, dica: "A seção só aparece com texto." },
   { chave: "contato_texto", rotulo: "Faixa do WhatsApp · texto", max: 160 },
@@ -69,6 +69,33 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
   const [capa, setCapa] = useState(loja.capa_url ?? "");
   const [instagram, setInstagram] = useState(loja.instagram ?? "");
   const [tiktok, setTiktok] = useState(loja.tiktok ?? "");
+  const [segmento, setSegmento] = useState<SegmentoId>(segmentoDaLoja(loja));
+  const [categorias, setCategorias] = useState<string[]>(categoriasDaLoja(loja));
+  const [novaCategoria, setNovaCategoria] = useState("");
+  const sugeridas = SEGMENTOS[segmento].categorias;
+  const iguaisSugeridas = categorias.length === sugeridas.length && categorias.every((c, i) => c === sugeridas[i]);
+
+  function trocarSegmento(s: SegmentoId) {
+    // Se as categorias ainda eram as sugeridas, acompanham o novo segmento
+    if (iguaisSugeridas || categorias.length === 0) setCategorias(SEGMENTOS[s].categorias);
+    setSegmento(s);
+  }
+
+  function addCategoria() {
+    const c = novaCategoria.trim().slice(0, 40);
+    if (!c || categorias.some((x) => x.toLowerCase() === c.toLowerCase())) return setNovaCategoria("");
+    setCategorias((l) => [...l, c].slice(0, 30));
+    setNovaCategoria("");
+  }
+
+  const moverCategoria = (i: number, d: -1 | 1) =>
+    setCategorias((l) => {
+      const j = i + d;
+      if (j < 0 || j >= l.length) return l;
+      const n = [...l];
+      [n[i], n[j]] = [n[j], n[i]];
+      return n;
+    });
   const [textos, setTextos] = useState<Textos>({
     aviso_topo: loja.aviso_topo ?? TEXTOS_PADRAO.aviso_topo,
     destaque_etiqueta: loja.destaque_etiqueta ?? "",
@@ -144,6 +171,8 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
     ...textos,
     secoes,
     vantagens: vantagens.filter((v) => v.titulo.trim()),
+    segmento,
+    categorias,
   };
   const conteudo = conteudoDaLoja(lojaPrevia);
   const classeFonte = FONTES[fonte].classe;
@@ -158,10 +187,13 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
       <input type="hidden" name="capa_url" value={capa} />
       <input type="hidden" name="secoes" value={JSON.stringify(secoes)} />
       <input type="hidden" name="vantagens" value={JSON.stringify(vantagens)} />
+      <input type="hidden" name="segmento" value={segmento} />
+      {/* iguais às sugeridas: guarda vazio, para acompanhar o segmento */}
+      <input type="hidden" name="categorias" value={JSON.stringify(iguaisSugeridas ? [] : categorias)} />
 
       <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
-        {estado?.erro && <p role="alert" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
-        {estado?.ok && <p role="status" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.ok}</p>}
+        {estado?.erro && <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
+        {estado?.ok && <p role="status" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.ok}</p>}
 
         <Grupo titulo="Identidade" aberto>
           <div className="flex flex-col gap-2">
@@ -178,7 +210,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
               <input id="cidade" name="cidade" defaultValue={loja.cidade ?? ""} className="campo" />
             </div>
           </div>
-          <div className="flex items-center gap-2.5 rounded-2xl bg-soft px-3.5 py-3">
+          <div className="flex items-center gap-2.5 rounded-md bg-soft px-3.5 py-3">
             <span className="min-w-0 flex-1 truncate text-sm font-semibold">{link}</span>
             <button
               type="button"
@@ -194,7 +226,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {(["logo", "capa"] as const).map((tipo) => (
-              <label key={tipo} className="flex h-22 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[20px] border-[1.5px] border-dashed border-deep text-[13px] font-bold text-deep">
+              <label key={tipo} className="flex h-22 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] border-dashed border-deep text-[13px] font-bold text-deep">
                 <IconeUpload />
                 {enviando === tipo ? "Enviando…" : tipo === "logo" ? (logo ? "Trocar logo" : "Enviar logo") : capa ? "Trocar capa" : "Foto de capa"}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => subir(e.target.files?.[0], tipo)} />
@@ -208,6 +240,61 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
             </div>
           )}
           {erroFoto && <p className="text-sm font-semibold text-deep">{erroFoto}</p>}
+        </Grupo>
+
+        <Grupo titulo="O que você vende" aberto>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="segmento" className="rotulo">Segmento</label>
+            <select id="segmento" value={segmento} onChange={(e) => trocarSegmento(e.target.value as SegmentoId)} className="campo">
+              {SEGMENTO_IDS.map((id) => (
+                <option key={id} value={id}>{SEGMENTOS[id].nome} ({SEGMENTOS[id].exemplo})</option>
+              ))}
+            </select>
+            <span className="text-[12px] text-muted">
+              {SEGMENTOS[segmento].tamanhos
+                ? "Produtos novos começam com tamanhos (dá para marcar “Sem tamanho” em cada um)."
+                : "Produtos novos começam sem tamanho: só código de barras e quantidade."}
+            </span>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="rotulo">Categorias da vitrine</span>
+            <ul className="flex flex-col gap-1.5">
+              {categorias.map((c, i) => (
+                <li key={c} className="flex items-center gap-2 rounded-md border border-petal bg-white py-1 pr-1 pl-3 text-sm">
+                  <span className="min-w-0 flex-1 truncate font-semibold">{c}</span>
+                  <button type="button" aria-label={`Subir ${c}`} disabled={i === 0} onClick={() => moverCategoria(i, -1)} className="flex size-8 items-center justify-center rounded-sm font-bold hover:bg-soft disabled:opacity-30">↑</button>
+                  <button type="button" aria-label={`Descer ${c}`} disabled={i === categorias.length - 1} onClick={() => moverCategoria(i, 1)} className="flex size-8 items-center justify-center rounded-sm font-bold hover:bg-soft disabled:opacity-30">↓</button>
+                  <button type="button" aria-label={`Tirar ${c}`} onClick={() => setCategorias((l) => l.filter((x) => x !== c))} className="flex size-8 items-center justify-center rounded-sm text-muted hover:bg-soft hover:text-ink">
+                    <IconeX tamanho={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="flex gap-2">
+              <label htmlFor="nova-categoria" className="sr-only">Nova categoria</label>
+              <input
+                id="nova-categoria"
+                value={novaCategoria}
+                maxLength={40}
+                onChange={(e) => setNovaCategoria(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCategoria();
+                  }
+                }}
+                placeholder="Nova categoria, ex.: Camisas de time"
+                className="campo h-11"
+              />
+              <button type="button" onClick={addCategoria} className="btn-secundario h-11 shrink-0 px-4">Adicionar</button>
+            </div>
+            {!iguaisSugeridas && (
+              <button type="button" onClick={() => setCategorias(sugeridas)} className="self-start text-[13px] font-semibold text-muted underline">
+                Usar as sugeridas para {SEGMENTOS[segmento].nome}
+              </button>
+            )}
+            <span className="text-[12px] text-muted">Na vitrine só aparecem as categorias que têm produtos. Ao cadastrar um produto você também pode criar uma categoria nova.</span>
+          </div>
         </Grupo>
 
         <Grupo titulo="Cores e estilo" aberto>
@@ -247,7 +334,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                 <input
                   type="color"
                   aria-label="Escolher qualquer cor"
-                  value={corValida ? cor : "#a3195b"}
+                  value={corValida ? cor : "#111111"}
                   onChange={(e) => setCor(e.target.value)}
                   className="absolute inset-0 cursor-pointer opacity-0"
                 />
@@ -261,7 +348,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
               id="cor-hex"
               value={cor}
               onChange={(e) => setCor(e.target.value.startsWith("#") || !e.target.value ? e.target.value : `#${e.target.value}`)}
-              placeholder="#A3195B"
+              placeholder="#111111"
               maxLength={7}
               className="campo h-10 w-32 px-3 font-mono"
             />
@@ -273,14 +360,14 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
           )}
 
           <span className="rotulo">Estilo das letras</span>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(Object.keys(FONTES) as FonteId[]).map((f) => (
               <button
                 key={f}
                 type="button"
                 aria-pressed={f === fonte}
                 onClick={() => setFonte(f)}
-                className={`flex h-18 flex-col items-center justify-center rounded-[18px] border-[1.5px] ${f === fonte ? "border-deep bg-soft" : "border-petal bg-white"}`}
+                className={`flex h-18 flex-col items-center justify-center rounded-md border-[1.5px] ${f === fonte ? "border-ink bg-soft" : "border-petal bg-white"}`}
               >
                 <span className={`text-xl ${FONTES[f].classe}`}>Aa</span>
                 <span className="text-[12px] font-semibold text-muted">{FONTES[f].nome}</span>
@@ -288,7 +375,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
             ))}
           </div>
 
-          <span className="rotulo">Formato das fotos</span>
+          <span className="rotulo">Formato (fotos, botões e cartões)</span>
           <div className="grid grid-cols-3 gap-2">
             {(Object.keys(FORMATOS) as FormatoId[]).map((f) => (
               <button
@@ -296,9 +383,9 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                 type="button"
                 aria-pressed={f === formato}
                 onClick={() => setFormato(f)}
-                className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-[18px] border-[1.5px] text-[12px] font-semibold ${f === formato ? "border-deep bg-soft" : "border-petal bg-white"}`}
+                className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] text-[12px] font-semibold ${f === formato ? "border-ink bg-soft" : "border-petal bg-white"}`}
               >
-                <span className={`h-9 w-7 bg-petal ${FORMATOS[f].mini}`} />
+                <span className={`h-9 w-7 bg-[#BDBDBD] ${FORMATOS[f].mini}`} />
                 {FORMATOS[f].nome}
               </button>
             ))}
@@ -309,22 +396,22 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
           <p className="-mt-2 text-[13px] text-muted">Os produtos vêm logo depois do perfil. Ligue, desligue e mude a ordem do resto.</p>
           <ul className="flex flex-col gap-2">
             {secoes.map((s, i) => (
-              <li key={s.id} className={`flex items-center gap-3 rounded-2xl border-[1.5px] px-3.5 py-2.5 ${s.visivel ? "border-petal bg-white" : "border-dashed border-petal bg-blush"}`}>
+              <li key={s.id} className={`flex items-center gap-3 rounded-md border-[1.5px] px-3.5 py-2.5 ${s.visivel ? "border-petal bg-white" : "border-dashed border-petal bg-blush"}`}>
                 <input
                   type="checkbox"
                   aria-label={`Mostrar ${SECOES_INFO[s.id].nome}`}
                   checked={s.visivel}
                   disabled={s.id === "novidades"}
                   onChange={() => setSecoes((l) => l.map((x) => (x.id === s.id ? { ...x, visivel: !x.visivel } : x)))}
-                  className="size-5 shrink-0 accent-[var(--deep)]"
+                  className="size-5 shrink-0 accent-[#111]"
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={`font-semibold ${s.visivel ? "" : "text-muted"}`}>{SECOES_INFO[s.id].nome}</span>
                   <span className="truncate text-[12px] text-muted">{SECOES_INFO[s.id].descricao}</span>
                 </span>
                 <span className="flex gap-1">
-                  <button type="button" aria-label={`Subir ${SECOES_INFO[s.id].nome}`} disabled={i <= 1} onClick={() => mover(i, -1)} className="flex size-9 items-center justify-center rounded-xl bg-soft font-bold text-deep disabled:opacity-30">↑</button>
-                  <button type="button" aria-label={`Descer ${SECOES_INFO[s.id].nome}`} disabled={i === 0 || i === secoes.length - 1} onClick={() => mover(i, 1)} className="flex size-9 items-center justify-center rounded-xl bg-soft font-bold text-deep disabled:opacity-30">↓</button>
+                  <button type="button" aria-label={`Subir ${SECOES_INFO[s.id].nome}`} disabled={i <= 1} onClick={() => mover(i, -1)} className="flex size-9 items-center justify-center rounded-sm bg-soft font-bold text-ink disabled:opacity-30">↑</button>
+                  <button type="button" aria-label={`Descer ${SECOES_INFO[s.id].nome}`} disabled={i === 0 || i === secoes.length - 1} onClick={() => mover(i, 1)} className="flex size-9 items-center justify-center rounded-sm bg-soft font-bold text-ink disabled:opacity-30">↓</button>
                 </span>
               </li>
             ))}
@@ -368,7 +455,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
         <Grupo titulo="Vantagens">
           <p className="-mt-2 text-[13px] text-muted">Até 4. Deixe o título vazio para tirar uma.</p>
           {vantagens.map((v, i) => (
-            <div key={i} className="flex flex-wrap gap-2 rounded-2xl bg-blush p-3">
+            <div key={i} className="flex flex-wrap gap-2 rounded-md bg-blush p-3">
               <label className="sr-only" htmlFor={`vant-t-${i}`}>Vantagem {i + 1}: título</label>
               <input
                 id={`vant-t-${i}`}
@@ -408,7 +495,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
       </div>
 
       {/* Prévia ao vivo: as mesmas seções da vitrine, reduzidas */}
-      <section aria-label="Prévia da vitrine" className="min-w-0 flex-[2_1_460px] overflow-hidden rounded-[28px] border border-petal bg-white lg:sticky lg:top-6">
+      <section aria-label="Prévia da vitrine" className="min-w-0 flex-[2_1_460px] overflow-hidden rounded-md border border-petal bg-white lg:sticky lg:top-6">
         <div className="flex items-center gap-2 border-b border-soft px-4 py-3">
           <span className="size-2.5 rounded-full bg-petal" />
           <span className="size-2.5 rounded-full bg-petal" />
@@ -418,7 +505,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
         <div ref={caixaPrevia} className="max-h-[78vh] overflow-y-auto">
           <div
             inert
-            style={{ ...estiloDoTema(tema, corValida ? cor : null), width: LARGURA_PREVIA, zoom }}
+            style={{ ...estiloDaLoja({ tema, cor_personalizada: corValida ? cor : null, fonte, formato }), width: LARGURA_PREVIA, zoom }}
             className="bg-blush pb-10 text-ink"
           >
             <AvisoTopo texto={conteudo.aviso_topo} />

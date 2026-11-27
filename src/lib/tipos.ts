@@ -1,16 +1,76 @@
-export type Categoria = "conjuntos" | "sutias" | "calcinhas" | "bodies" | "camisolas" | "outros";
+/** O que a loja revende: define as categorias sugeridas e se os produtos costumam ter tamanho. */
+export type SegmentoId = "lingerie" | "roupas" | "calcados" | "semijoias" | "acessorios" | "cosmeticos" | "variados";
 
-export const CATEGORIAS: { id: Categoria; nome: string }[] = [
-  { id: "conjuntos", nome: "Conjuntos" },
-  { id: "sutias", nome: "Sutiãs" },
-  { id: "calcinhas", nome: "Calcinhas" },
-  { id: "bodies", nome: "Bodies" },
-  { id: "camisolas", nome: "Camisolas" },
-  { id: "outros", nome: "Outros" },
-];
+export const SEGMENTOS: Record<SegmentoId, { nome: string; exemplo: string; tamanhos: boolean; categorias: string[] }> = {
+  roupas: {
+    nome: "Roupas",
+    exemplo: "moda, camisetas de time, fitness",
+    tamanhos: true,
+    categorias: ["Camisetas", "Camisas de time", "Blusas", "Calças", "Shorts e bermudas", "Vestidos", "Moletons e jaquetas", "Outros"],
+  },
+  calcados: {
+    nome: "Calçados",
+    exemplo: "tênis, sandálias, chinelos",
+    tamanhos: true,
+    categorias: ["Tênis", "Sandálias", "Chinelos", "Botas", "Sapatos", "Outros"],
+  },
+  lingerie: {
+    nome: "Lingerie e pijamas",
+    exemplo: "conjuntos, sutiãs, camisolas",
+    tamanhos: true,
+    categorias: ["Conjuntos", "Sutiãs", "Calcinhas", "Bodies", "Camisolas", "Pijamas", "Outros"],
+  },
+  semijoias: {
+    nome: "Semijoias e bijuterias",
+    exemplo: "anéis, brincos, colares",
+    tamanhos: false,
+    categorias: ["Anéis", "Brincos", "Colares", "Pulseiras", "Tornozeleiras", "Conjuntos", "Outros"],
+  },
+  acessorios: {
+    nome: "Acessórios",
+    exemplo: "bolsas, relógios, óculos, bonés",
+    tamanhos: false,
+    categorias: ["Bolsas", "Relógios", "Óculos", "Bonés", "Carteiras", "Outros"],
+  },
+  cosmeticos: {
+    nome: "Cosméticos e perfumes",
+    exemplo: "perfumes, maquiagem, cuidados",
+    tamanhos: false,
+    categorias: ["Perfumes", "Maquiagem", "Pele", "Cabelos", "Corpo e banho", "Outros"],
+  },
+  variados: {
+    nome: "Produtos variados",
+    exemplo: "um pouco de tudo",
+    tamanhos: false,
+    categorias: ["Moda", "Acessórios", "Beleza", "Casa", "Eletrônicos", "Outros"],
+  },
+};
 
-export function nomeCategoria(id: string) {
-  return CATEGORIAS.find((c) => c.id === id)?.nome ?? "Outros";
+export const SEGMENTO_IDS = Object.keys(SEGMENTOS) as SegmentoId[];
+
+export function segmentoDaLoja(loja: { segmento?: string | null }) {
+  return SEGMENTOS[loja.segmento as SegmentoId] ? (loja.segmento as SegmentoId) : "variados";
+}
+
+/** Categorias da loja: as que ela definiu ou as sugeridas para o segmento. */
+export function categoriasDaLoja(loja: { segmento?: string | null; categorias?: string[] | null }) {
+  const proprias = (loja.categorias ?? []).map((c) => c.trim()).filter(Boolean);
+  return proprias.length ? proprias : SEGMENTOS[segmentoDaLoja(loja)].categorias;
+}
+
+/** Nomes antigos (quando as categorias eram fixas de lingerie). */
+const CATEGORIAS_ANTIGAS: Record<string, string> = {
+  conjuntos: "Conjuntos",
+  sutias: "Sutiãs",
+  calcinhas: "Calcinhas",
+  bodies: "Bodies",
+  camisolas: "Camisolas",
+  outros: "Outros",
+};
+
+export function nomeCategoria(categoria: string | null | undefined) {
+  const c = (categoria ?? "").trim();
+  return CATEGORIAS_ANTIGAS[c] ?? (c || "Outros");
 }
 
 export type Loja = {
@@ -48,6 +108,8 @@ export type Loja = {
   secoes?: Secao[] | null;
   instagram?: string | null;
   tiktok?: string | null;
+  segmento?: string | null;
+  categorias?: string[] | null;
 };
 
 export type Parcela = {
@@ -94,7 +156,7 @@ export type Produto = {
   loja_id: string;
   sacola_id: string | null;
   nome: string;
-  categoria: Categoria;
+  categoria: string;
   descricao: string | null;
   cor: string | null;
   preco: number;
@@ -124,7 +186,7 @@ export type Venda = {
 export const COLUNAS_LOJA_PUBLICA =
   "id, dono_id, nome, slug, cidade, whatsapp, tema, fonte, formato, logo_url, capa_url, " +
   "cor_personalizada, aviso_topo, destaque_etiqueta, destaque_titulo, destaque_texto, destaque_botao, " +
-  "novidades_titulo, sobre_titulo, sobre_texto, contato_texto, vantagens, secoes, instagram, tiktok";
+  "novidades_titulo, sobre_titulo, sobre_texto, contato_texto, vantagens, secoes, instagram, tiktok, segmento, categorias";
 
 export type Fornecedora = {
   id: string;

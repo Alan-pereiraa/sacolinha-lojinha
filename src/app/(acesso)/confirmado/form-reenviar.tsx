@@ -13,7 +13,7 @@ export function FormReenviar() {
         <button disabled={enviando} className="btn-secundario shrink-0">{enviando ? "Enviando…" : "Enviar"}</button>
       </div>
       {(estado?.ok || estado?.erro) && (
-        <p role="status" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.ok ?? estado.erro}</p>
+        <p role="status" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.ok ?? estado.erro}</p>
       )}
     </form>
   );

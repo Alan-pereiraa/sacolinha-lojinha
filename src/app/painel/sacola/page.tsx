@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getEmpresas, getMinhaLoja, getSacolasAbertas } from "@/lib/loja";
 import { brl, dataCurta, diasAte } from "@/lib/formatar";
+import { ehUnico } from "@/lib/tamanhos";
 import { nomeCategoria, type Produto } from "@/lib/tipos";
 import { FotoPeca } from "@/components/peca";
-import { IconeMais } from "@/components/icones";
+import { IconeCodigo, IconeMais } from "@/components/icones";
 import { fecharSacola } from "../actions";
 import { FormNovaSacola } from "./form-nova-sacola";
 import { Empresas } from "./empresas";
@@ -42,7 +43,7 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
       .limit(5);
     return (
       <>
-        <h1 className="titulo text-4xl">Abrir uma <span className="italic text-deep">sacola nova</span></h1>
+        <h1 className="titulo text-4xl">Abrir uma sacola nova</h1>
         {sacolas.length > 0 && (
           <p className="text-sm text-muted">
             Já abertas: {sacolas.map((s) => s.fornecedoras?.nome ?? s.nome).join(", ")}. Cada empresa tem uma sacola aberta por vez.{" "}
@@ -111,13 +112,13 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
             key={s.id}
             href={`/painel/sacola?sacola=${s.id}`}
             aria-current={s.id === sacola.id ? "page" : undefined}
-            className={`flex flex-col rounded-2xl px-4 py-2.5 text-sm ${s.id === sacola.id ? "bg-deep text-white" : "bg-white"}`}
+            className={`flex flex-col rounded-md px-4 py-2.5 text-sm ${s.id === sacola.id ? "bg-deep text-white" : "bg-white"}`}
           >
             <span className="font-bold">{s.fornecedoras?.nome ?? "Sacola"}</span>
             <span className={s.id === sacola.id ? "opacity-85" : "text-muted"}>{s.nome}</span>
           </Link>
         ))}
-        <Link href="/painel/sacola?nova=1" className="flex items-center gap-1.5 rounded-2xl border-[1.5px] border-dashed border-deep px-4 py-2.5 text-sm font-bold text-deep">
+        <Link href="/painel/sacola?nova=1" className="flex items-center gap-1.5 rounded-md border-[1.5px] border-dashed border-deep px-4 py-2.5 text-sm font-bold text-deep">
           <IconeMais tamanho={16} />Sacola de outra empresa
         </Link>
       </nav>
@@ -131,12 +132,15 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
             {dias >= 0 ? `faltam ${dias} dias` : `atrasada ${-dias} dias`}
           </p>
         </div>
-        <Link href={`/painel/produtos/novo?sacola=${sacola.id}`} className="btn-primario"><IconeMais tamanho={18} />Cadastrar peça</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/painel/produtos/bipar?sacola=${sacola.id}`} className="btn-secundario"><IconeCodigo tamanho={18} />Bipar vários</Link>
+          <Link href={`/painel/produtos/novo?sacola=${sacola.id}`} className="btn-primario"><IconeMais tamanho={18} />Cadastrar produto</Link>
+        </div>
       </header>
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-4">
-        <Numero rotulo="Peças na sacola" valor={String(pecas)} />
-        <Numero rotulo="Vendidas" valor={String(vendidas)} destaque />
+        <Numero rotulo="Itens na sacola" valor={String(pecas)} />
+        <Numero rotulo="Vendidos" valor={String(vendidas)} destaque />
         <Numero rotulo="Para devolver" valor={String(devolver)} />
         <div className="flex flex-col gap-1 rounded-3xl bg-soft p-5">
           <span className="text-sm text-muted">A pagar para {sacola.fornecedoras?.nome ?? "a empresa"}</span>
@@ -144,11 +148,11 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
         </div>
       </section>
 
-      {sp.salvo && <p role="status" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">Peça salva!</p>}
+      {sp.salvo && <p role="status" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">Produto salvo!</p>}
 
       <section className="cartao flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Filtrar peças" className="flex gap-1 rounded-full bg-blush p-1">
+          <nav aria-label="Filtrar produtos" className="flex gap-1 rounded-full bg-blush p-1">
             {ABAS.map((a) => (
               <Link
                 key={a.id}
@@ -163,17 +167,17 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
           <form className="flex">
             <input type="hidden" name="aba" value={aba} />
             <input type="hidden" name="sacola" value={sacola.id} />
-            <label htmlFor="q" className="sr-only">Buscar peça</label>
+            <label htmlFor="q" className="sr-only">Buscar produto</label>
             <input id="q" name="q" defaultValue={busca} placeholder="Buscar por nome" className="campo h-11 w-56 rounded-full" />
           </form>
         </div>
 
         {filtrados.length === 0 ? (
-          <p className="rounded-[20px] border-[1.5px] border-dashed border-petal p-7 text-center text-muted">
+          <p className="rounded-md border-[1.5px] border-dashed border-petal p-7 text-center text-muted">
             {produtos.length === 0 ? (
-              <>Nenhuma peça cadastrada ainda. <Link href={`/painel/produtos/novo?sacola=${sacola.id}`} className="font-bold text-deep">Cadastrar a primeira</Link></>
+              <>Nenhum produto cadastrado ainda. <Link href={`/painel/produtos/bipar?sacola=${sacola.id}`} className="font-bold underline">Bipar a sacola inteira</Link> ou <Link href={`/painel/produtos/novo?sacola=${sacola.id}`} className="font-bold underline">cadastrar um por um</Link>.</>
             ) : (
-              "Nenhuma peça neste filtro."
+              "Nenhum produto neste filtro."
             )}
           </p>
         ) : (
@@ -185,11 +189,11 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
               return (
                 <li key={p.id} className="border-t border-soft first:border-0">
                   <Link href={`/painel/produtos/${p.id}`} className="flex items-center gap-3.5 py-3 hover:bg-blush/60">
-                    <FotoPeca foto={miniatura(p.fotos[0])} categoria={p.categoria} alt="" className="h-16 w-13 shrink-0 rounded-t-full rounded-b-lg" tamanhoIlustracao={36} />
+                    <FotoPeca foto={miniatura(p.fotos[0])} categoria={p.categoria} alt="" className="h-16 w-13 shrink-0 rounded-sm" tamanhoIlustracao={36} />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold">{p.nome}</span>
                       <span className="truncate text-[13px] text-muted">
-                        {nomeCategoria(p.categoria)} · {vs.map((v) => `${v.tamanho} (${v.estoque})`).join(" · ")}
+                        {nomeCategoria(p.categoria)} · {vs.map((v) => (ehUnico(v.tamanho) ? `${v.estoque} em estoque` : `${v.tamanho} (${v.estoque})`)).join(" · ")}
                       </span>
                     </span>
                     <span className="hidden flex-col items-end text-sm sm:flex">
@@ -207,7 +211,7 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
         {paginas > 1 && (
           <nav aria-label="Páginas" className="flex flex-wrap items-center justify-between gap-3 border-t border-soft pt-4 text-sm">
             <span className="text-muted">
-              {filtradosIds.length} peças · página {pagina} de {paginas}
+              {filtradosIds.length} produtos · página {pagina} de {paginas}
             </span>
             <span className="flex gap-2">
               {pagina > 1 && (
@@ -231,7 +235,7 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
         <summary className="cursor-pointer font-bold">Fechar sacola e gerar acerto</summary>
         <div className="mt-4 flex flex-col gap-3">
           <p className="text-sm text-muted">
-            As {devolver} peças restantes saem da vitrine e vão para a lista de devolução. Você paga {brl(aPagar)} para {sacola.fornecedoras?.nome ?? "a empresa"}.
+            Os {devolver} itens restantes saem da vitrine e vão para a lista de devolução. Você paga {brl(aPagar)} para {sacola.fornecedoras?.nome ?? "a empresa"}.
             As outras sacolas abertas continuam como estão.
           </p>
           <form action={fecharSacola.bind(null, sacola.id)}>

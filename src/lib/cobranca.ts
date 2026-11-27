@@ -2,7 +2,7 @@
 import { brl } from "@/lib/formatar";
 
 export const MENSAGEM_PADRAO =
-  "Oi, {nome}! Tudo bem? 💕 Passando para lembrar do seu caderninho na {loja}: parcela {parcela} de {valor}, que {situacao}.{pix} Qualquer dúvida é só me chamar!";
+  "Oi, {nome}! Tudo bem? Passando para lembrar do seu caderninho na {loja}: parcela {parcela} de {valor}, que {situacao}.{pix} Qualquer dúvida é só me chamar!";
 
 export const VARIAVEIS_MENSAGEM = ["{nome}", "{loja}", "{parcela}", "{valor}", "{situacao}", "{vencimento}", "{pix}"];
 

@@ -7,6 +7,7 @@ import { LeitorCodigo } from "@/components/leitor-codigo";
 import { FotoPeca } from "@/components/peca";
 import { IconeCheck, IconeCodigo, IconeX } from "@/components/icones";
 import { brl } from "@/lib/formatar";
+import { comTamanho, ehUnico } from "@/lib/tamanhos";
 import { buscarPorCodigo, finalizarVenda } from "../actions";
 
 type Item = {
@@ -105,7 +106,7 @@ export function CaixaVenda({
     const ja = itensRef.current.find((i) => i.variante_id === achado.variante_id);
     const qtd = (ja?.quantidade ?? 0) + 1;
     if (qtd > achado.estoque) {
-      avisar({ tipo: "erro", texto: `Sem estoque de ${achado.nome} (${achado.tamanho}).` });
+      avisar({ tipo: "erro", texto: `Sem estoque de ${comTamanho(achado.nome, achado.tamanho)}.` });
       return;
     }
     setItens((atual) =>
@@ -113,7 +114,7 @@ export function CaixaVenda({
         ? atual.map((i) => (i.variante_id === achado.variante_id ? { ...i, quantidade: i.quantidade + 1 } : i))
         : [...atual, { ...achado, quantidade: 1 }],
     );
-    avisar({ tipo: "ok", texto: `${achado.nome} (${achado.tamanho}) adicionada` });
+    avisar({ tipo: "ok", texto: `${comTamanho(achado.nome, achado.tamanho)} adicionado` });
   }, [avisar]);
 
   const total = itens.reduce((a, i) => a + i.preco * i.quantidade, 0);
@@ -122,7 +123,7 @@ export function CaixaVenda({
   const prazosDasPecas = itens.map((i) => i.devolverAte).filter((d): d is string => Boolean(d)).sort();
   const sacola =
     prazosDasPecas.length > 0
-      ? { nome: itens.length > 1 && new Set(prazosDasPecas).size > 1 ? "Sacola que fecha primeiro" : "Sacola das peças", devolverAte: prazosDasPecas[0] }
+      ? { nome: itens.length > 1 && new Set(prazosDasPecas).size > 1 ? "Sacola que fecha primeiro" : "Sacola dos produtos", devolverAte: prazosDasPecas[0] }
       : sacolas[0] ?? null;
   const qtdPecas = itens.reduce((a, i) => a + i.quantidade, 0);
 
@@ -158,8 +159,8 @@ export function CaixaVenda({
     return (
       <div className="cartao mx-auto flex w-full max-w-lg flex-col items-center gap-4 py-10 text-center">
         <span className="flex size-16 items-center justify-center rounded-full bg-deep text-white"><IconeCheck tamanho={30} /></span>
-        <h2 className="titulo text-3xl">Venda <span className="italic text-deep">registrada!</span></h2>
-        <p className="text-muted">{brl(concluida)} · as peças já saíram da sacola.</p>
+        <h2 className="titulo text-3xl">Venda registrada!</h2>
+        <p className="text-muted">{brl(concluida)} · os produtos já saíram da sacola.</p>
         <div className="flex flex-wrap justify-center gap-2">
           <button onClick={() => setConcluida(null)} className="btn-primario">Nova venda</button>
           <Link href="/painel" className="btn-secundario">Ver painel</Link>
@@ -171,7 +172,7 @@ export function CaixaVenda({
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[2_1_460px] flex-col gap-5">
-        <section aria-label="Leitor de código de barras" className="flex flex-col gap-4 rounded-[28px] bg-ink p-4 sm:p-5">
+        <section aria-label="Leitor de código de barras" className="flex flex-col gap-4 rounded-md bg-ink p-4 sm:p-5">
           <div className="relative">
             <LeitorCodigo onLeitura={adicionar} pausado={buscando} className="h-64 sm:h-72" />
             {aviso && (
@@ -217,20 +218,20 @@ export function CaixaVenda({
 
         <section className="cartao flex flex-col gap-1">
           <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-[13px] font-bold tracking-widest text-muted uppercase">Peças bipadas</h2>
-            <span className="text-[13px] text-muted">{qtdPecas} {qtdPecas === 1 ? "peça" : "peças"}</span>
+            <h2 className="text-[13px] font-bold tracking-widest text-muted uppercase">Produtos bipados</h2>
+            <span className="text-[13px] text-muted">{qtdPecas} {qtdPecas === 1 ? "item" : "itens"}</span>
           </div>
           {itens.length === 0 && (
-            <p className="rounded-[20px] border-[1.5px] border-dashed border-petal p-7 text-center text-muted">
-              Nenhuma peça ainda. Bipe a etiqueta para começar.
+            <p className="rounded-md border-[1.5px] border-dashed border-petal p-7 text-center text-muted">
+              Nenhum produto ainda. Bipe a etiqueta para começar.
             </p>
           )}
           {itens.map((i) => (
             <div key={i.variante_id} className="flex items-center gap-3.5 border-t border-soft py-2.5 first:border-0">
-              <FotoPeca foto={miniatura(i.foto)} categoria={i.categoria} alt="" className="h-16 w-13 shrink-0 rounded-t-full rounded-b-lg" tamanhoIlustracao={36} />
+              <FotoPeca foto={miniatura(i.foto)} categoria={i.categoria} alt="" className="h-16 w-13 shrink-0 rounded-sm" tamanhoIlustracao={36} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-semibold">{i.nome}</span>
-                <span className="text-[13px] text-muted">Tam. {i.tamanho} · Cód. {i.codigo}</span>
+                <span className="text-[13px] text-muted">{ehUnico(i.tamanho) ? "" : `Tam. ${i.tamanho} · `}Cód. {i.codigo}</span>
               </span>
               <span className="flex items-center gap-1 rounded-full bg-soft p-1">
                 <button
@@ -273,7 +274,7 @@ export function CaixaVenda({
                 type="button"
                 aria-pressed={forma === f.id}
                 onClick={() => setForma(f.id)}
-                className={`flex h-18 flex-col items-start justify-center rounded-[20px] border-[1.5px] px-4.5 text-left ${
+                className={`flex h-18 flex-col items-start justify-center rounded-md border-[1.5px] px-4.5 text-left ${
                   forma === f.id ? "border-deep bg-deep text-white" : "border-petal bg-white text-ink"
                 }`}
               >
@@ -283,7 +284,7 @@ export function CaixaVenda({
             ))}
           </div>
           {forma === "caderninho" && (
-            <div className="flex flex-col gap-4 rounded-[20px] bg-soft p-4">
+            <div className="flex flex-col gap-4 rounded-md bg-soft p-4">
               <div className="flex flex-wrap gap-3">
                 <div className="flex flex-[1_1_200px] flex-col gap-1.5">
                   <label htmlFor="cliente-nome" className="rotulo">Quem vai pagar</label>
@@ -304,7 +305,7 @@ export function CaixaVenda({
                       type="button"
                       aria-pressed={parcelas === n}
                       onClick={() => setParcelas(n)}
-                      className={`h-11 w-12 rounded-2xl text-sm font-bold ${parcelas === n ? "bg-deep text-white" : "bg-white text-ink"}`}
+                      className={`h-11 w-12 rounded-md text-sm font-bold ${parcelas === n ? "bg-deep text-white" : "bg-white text-ink"}`}
                     >
                       {n}x
                     </button>
@@ -315,7 +316,7 @@ export function CaixaVenda({
 
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-2 text-sm font-bold">Vencimento</legend>
-                <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] bg-white px-4 py-3 ${modoVenc === "data" ? "border-deep" : "border-transparent"}`}>
+                <label className={`flex cursor-pointer items-center gap-3 rounded-md border-[1.5px] bg-white px-4 py-3 ${modoVenc === "data" ? "border-deep" : "border-transparent"}`}>
                   <input type="radio" name="venc" checked={modoVenc === "data"} onChange={() => setModoVenc("data")} className="size-5 accent-[var(--deep)]" />
                   <span className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold">Eu escolho a data</span>
@@ -328,7 +329,7 @@ export function CaixaVenda({
                     )}
                   </span>
                 </label>
-                <label className={`flex items-center gap-3 rounded-2xl border-[1.5px] bg-white px-4 py-3 ${sacola ? "cursor-pointer" : "opacity-50"} ${modoVenc === "sacola" ? "border-deep" : "border-transparent"}`}>
+                <label className={`flex items-center gap-3 rounded-md border-[1.5px] bg-white px-4 py-3 ${sacola ? "cursor-pointer" : "opacity-50"} ${modoVenc === "sacola" ? "border-deep" : "border-transparent"}`}>
                   <input type="radio" name="venc" disabled={!sacola} checked={modoVenc === "sacola"} onChange={() => setModoVenc("sacola")} className="size-5 accent-[var(--deep)]" />
                   <span className="flex flex-col">
                     <span className="font-semibold">Até o fechamento da sacola</span>
@@ -362,9 +363,9 @@ export function CaixaVenda({
         </section>
       </div>
 
-      <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-[28px] bg-deep p-7 text-white lg:sticky lg:top-6">
+      <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-md bg-deep p-7 text-white lg:sticky lg:top-6">
         <h2 className="titulo text-2xl">Resumo</h2>
-        <div className="flex justify-between"><span>{qtdPecas} {qtdPecas === 1 ? "peça" : "peças"}</span><span>{brl(total)}</span></div>
+        <div className="flex justify-between"><span>{qtdPecas} {qtdPecas === 1 ? "item" : "itens"}</span><span>{brl(total)}</span></div>
         <div className="flex justify-between">
           <span>Pagamento</span>
           <span>{forma === "caderninho" ? `Caderninho ${parcelas}x de ${brl(total / parcelas)}` : FORMAS.find((f) => f.id === forma)?.rotulo}</span>

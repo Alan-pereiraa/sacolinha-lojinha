@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLojaPublica, getProdutoPublico, ordenarTamanhos } from "@/lib/vitrine";
-import { estiloDoTema, fonteDaLoja, formatoDaLoja } from "@/lib/temas";
+import { estiloDaLoja, fonteDaLoja, formatoDaLoja } from "@/lib/temas";
+import { ehUnico } from "@/lib/tamanhos";
 import { nomeCategoria } from "@/lib/tipos";
 import { brl } from "@/lib/formatar";
 import { IconeVoltar } from "@/components/icones";
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]/p/[id]">):
   const { slug, id } = await params;
   const loja = await getLojaPublica(slug);
   const produto = loja ? await getProdutoPublico(loja.id, id) : null;
-  if (!loja || !produto) return { title: "Peça não encontrada" };
+  if (!loja || !produto) return { title: "Produto não encontrado" };
   return {
     title: { absolute: `${produto.nome} · ${loja.nome}` },
     description: `${produto.nome} por ${brl(produto.preco)}. Chame no WhatsApp.`,
@@ -29,10 +30,12 @@ export default async function ProdutoPage({ params }: PageProps<"/[slug]/p/[id]"
   if (!produto) notFound();
 
   const fonte = fonteDaLoja(loja.fonte);
-  const tamanhos = ordenarTamanhos(produto.variantes ?? []).map((v) => ({ tamanho: v.tamanho, disponivel: v.estoque > 0 }));
+  // Produto sem tamanho (semijoia, perfume…): não mostra a escolha de tamanho
+  const tamanhos = ordenarTamanhos((produto.variantes ?? []).filter((v) => !ehUnico(v.tamanho))).map((v) => ({ tamanho: v.tamanho, disponivel: v.estoque > 0 }));
+  const formato = formatoDaLoja(loja.formato);
 
   return (
-    <div style={estiloDoTema(loja.tema, loja.cor_personalizada)} className="min-h-screen bg-blush text-ink">
+    <div style={estiloDaLoja(loja)} className="min-h-screen bg-blush text-ink">
       <CabecalhoLoja loja={loja}>
         <Link href={`/${loja.slug}`} className="flex items-center gap-2 py-2.5 font-semibold text-deep">
           <IconeVoltar tamanho={18} /> Voltar para a vitrine
@@ -40,7 +43,7 @@ export default async function ProdutoPage({ params }: PageProps<"/[slug]/p/[id]"
       </CabecalhoLoja>
 
       <main className="mx-auto flex max-w-[1240px] flex-wrap gap-12 px-6">
-        <Galeria fotos={produto.fotos} categoria={produto.categoria} nome={produto.nome} formato={formatoDaLoja(loja.formato).foto} />
+        <Galeria fotos={produto.fotos} categoria={produto.categoria} nome={produto.nome} formato={formato.foto} mini={formato.mini} />
 
         <section className="flex min-w-0 flex-[1_1_380px] flex-col gap-5 pt-2">
           <div className="flex flex-col gap-2">

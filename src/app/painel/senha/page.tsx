@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Nova senha" };
 export default function SenhaPage() {
   return (
     <>
-      <h1 className="titulo text-4xl">Criar <span className="italic text-deep">senha nova</span></h1>
+      <h1 className="titulo text-4xl">Criar senha nova</h1>
       <FormSenha />
     </>
   );

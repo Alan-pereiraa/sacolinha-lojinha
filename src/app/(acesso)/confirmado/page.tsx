@@ -10,7 +10,7 @@ const SITUACOES = {
   ok: {
     titulo: (
       <>
-        E-mail <span className="italic text-deep">confirmado!</span>
+        E-mail confirmado!
       </>
     ),
     texto: "Tudo certo, sua conta está ativa e sua loja já está criada. Agora é só cadastrar os produtos e compartilhar o link da vitrine.",
@@ -20,7 +20,7 @@ const SITUACOES = {
   entrar: {
     titulo: (
       <>
-        E-mail <span className="italic text-deep">confirmado!</span>
+        E-mail confirmado!
       </>
     ),
     texto: "Sua conta está ativa. Como o link foi aberto em outro aparelho ou navegador, entre com seu e-mail e senha para continuar.",
@@ -30,7 +30,7 @@ const SITUACOES = {
   expirado: {
     titulo: (
       <>
-        Esse link <span className="italic text-deep">expirou</span>
+        Esse link expirou
       </>
     ),
     texto: "O link de confirmação vale por pouco tempo e só pode ser usado uma vez. Se você já confirmou, é só entrar. Se não, peça um link novo.",
@@ -40,7 +40,7 @@ const SITUACOES = {
   "senha-expirada": {
     titulo: (
       <>
-        Esse link <span className="italic text-deep">expirou</span>
+        Esse link expirou
       </>
     ),
     texto: "O link para criar uma senha nova vale por pouco tempo e só pode ser usado uma vez. Peça outro e use o mais recente.",
@@ -50,7 +50,7 @@ const SITUACOES = {
   "senha-outro-aparelho": {
     titulo: (
       <>
-        Abra no <span className="italic text-deep">mesmo aparelho</span>
+        Abra no mesmo aparelho
       </>
     ),
     texto: "Por segurança, o link para criar uma senha nova precisa ser aberto no mesmo aparelho e navegador em que você pediu. Peça outro por lá.",

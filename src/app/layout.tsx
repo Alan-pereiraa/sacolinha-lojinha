@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/cormorant-garamond/latin-600-italic.css";
 import "./globals.css";
 import { ErroNoLink } from "@/components/erro-no-link";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   description: "Vitrine online, vendas e acerto de sacolas para quem revende: roupas, cosméticos, semijoias e o que mais você vender.",
 };
 
-export const viewport: Viewport = { themeColor: "#A3195B" };
+export const viewport: Viewport = { themeColor: "#111111" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

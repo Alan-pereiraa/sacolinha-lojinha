@@ -101,7 +101,7 @@ export function LeitorCodigo({
   }, [ligado]);
 
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden rounded-[20px] bg-[#1E0A14] ${className}`}>
+    <div className={`relative flex items-center justify-center overflow-hidden rounded-md bg-[#111111] ${className}`}>
       <video ref={video} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${estado === "lendo" ? "" : "hidden"}`} />
 
       {/* Mira */}

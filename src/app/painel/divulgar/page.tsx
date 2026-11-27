@@ -21,8 +21,8 @@ export default async function DivulgarPage() {
   return (
     <>
       <header>
-        <h1 className="titulo text-4xl">Divulgar no <span className="italic text-deep">WhatsApp</span></h1>
-        <p className="text-muted">Mande as novidades para o grupo das suas clientes, com foto, tamanhos, preço e o link da peça.</p>
+        <h1 className="titulo text-4xl">Divulgar no WhatsApp</h1>
+        <p className="text-muted">Mande as novidades para o grupo das suas clientes, com foto, tamanhos, preço e o link do produto.</p>
       </header>
       {!evolutionConfigurada ? (
         <section className="cartao flex flex-col gap-2">

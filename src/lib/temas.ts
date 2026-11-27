@@ -1,28 +1,38 @@
 import type { CSSProperties } from "react";
 
-export type TemaId = "rosa" | "lilas" | "pessego" | "salvia";
-export type FonteId = "elegante" | "romantica" | "moderna";
-export type FormatoId = "arco" | "suave" | "reto";
+export type TemaId = "neutro" | "marinho" | "vermelho" | "verde" | "rosa" | "lilas" | "pessego" | "salvia";
+export type FonteId = "esportiva" | "moderna" | "elegante" | "romantica";
+export type FormatoId = "reto" | "suave" | "arco";
 
 type Paleta = { deep: string; petal: string; soft: string; blush: string; ink: string; muted: string };
 
+/** Visual padrão da Sacolinha (painel, login e lojas novas): preto e branco, sem enfeite. */
+export const PALETA_NEUTRA: Paleta = { deep: "#111111", petal: "#E3E3E3", soft: "#F1F1F1", blush: "#F6F6F6", ink: "#111111", muted: "#5F5F5F" };
+
 export const TEMAS: Record<TemaId, { nome: string; cores: Paleta }> = {
-  rosa:    { nome: "Rosa",    cores: { deep: "#A3195B", petal: "#F9C9DA", soft: "#FCE1EB", blush: "#FFF6F9", ink: "#3B0F26", muted: "#7A3B58" } },
-  lilas:   { nome: "Lilás",   cores: { deep: "#6B3FA0", petal: "#DCCBF3", soft: "#EEE5FA", blush: "#FAF7FE", ink: "#2A1640", muted: "#5A4775" } },
-  pessego: { nome: "Pêssego", cores: { deep: "#A63F22", petal: "#F9CDB9", soft: "#FDE6DC", blush: "#FFF8F4", ink: "#3D1A10", muted: "#7A4232" } },
-  salvia:  { nome: "Sálvia",  cores: { deep: "#3F6B52", petal: "#C6DDCD", soft: "#E3F0E7", blush: "#F7FBF8", ink: "#16291E", muted: "#3F5A49" } },
+  neutro:   { nome: "Preto",    cores: PALETA_NEUTRA },
+  marinho:  { nome: "Marinho",  cores: { deep: "#1A3A8F", petal: "#D3DCF2", soft: "#E8EDF9", blush: "#F6F8FC", ink: "#0E1A38", muted: "#4A5675" } },
+  vermelho: { nome: "Vermelho", cores: { deep: "#C1121F", petal: "#F4CFCF", soft: "#FBE7E7", blush: "#FDF7F7", ink: "#2B0A0C", muted: "#6E3E40" } },
+  verde:    { nome: "Verde",    cores: { deep: "#0B6B3A", petal: "#CDE8D7", soft: "#E6F4EB", blush: "#F6FBF8", ink: "#0B2416", muted: "#3D5A48" } },
+  rosa:     { nome: "Rosa",     cores: { deep: "#A3195B", petal: "#F9C9DA", soft: "#FCE1EB", blush: "#FFF6F9", ink: "#3B0F26", muted: "#7A3B58" } },
+  lilas:    { nome: "Lilás",    cores: { deep: "#6B3FA0", petal: "#DCCBF3", soft: "#EEE5FA", blush: "#FAF7FE", ink: "#2A1640", muted: "#5A4775" } },
+  pessego:  { nome: "Pêssego",  cores: { deep: "#A63F22", petal: "#F9CDB9", soft: "#FDE6DC", blush: "#FFF8F4", ink: "#3D1A10", muted: "#7A4232" } },
+  salvia:   { nome: "Sálvia",   cores: { deep: "#3F6B52", petal: "#C6DDCD", soft: "#E3F0E7", blush: "#F7FBF8", ink: "#16291E", muted: "#3F5A49" } },
 };
 
-export const FONTES: Record<FonteId, { nome: string; classe: string }> = {
-  elegante:  { nome: "Elegante",  classe: "font-elegante italic" },
-  romantica: { nome: "Romântica", classe: "font-romantica italic font-semibold" },
-  moderna:   { nome: "Moderna",   classe: "font-sans font-bold not-italic" },
+/** caixa: botões em CAIXA ALTA (combina com letras retas) ou normais (com as letras delicadas). */
+export const FONTES: Record<FonteId, { nome: string; classe: string; caixaAlta: boolean }> = {
+  esportiva: { nome: "Esportiva", classe: "font-esportiva font-extrabold uppercase not-italic tracking-tight [font-stretch:80%]", caixaAlta: true },
+  moderna:   { nome: "Moderna",   classe: "font-sans font-bold not-italic", caixaAlta: true },
+  elegante:  { nome: "Elegante",  classe: "font-elegante italic", caixaAlta: false },
+  romantica: { nome: "Romântica", classe: "font-romantica italic font-semibold", caixaAlta: false },
 };
 
-export const FORMATOS: Record<FormatoId, { nome: string; foto: string; mini: string }> = {
-  arco:  { nome: "Arco",  foto: "rounded-t-[999px] rounded-b-3xl", mini: "rounded-t-full rounded-b-md" },
-  suave: { nome: "Suave", foto: "rounded-3xl",                    mini: "rounded-lg" },
-  reto:  { nome: "Reto",  foto: "rounded-md",                     mini: "rounded-sm" },
+/** raio: botões e campos · cartao: blocos e cards · foto: foto grande do produto. */
+export const FORMATOS: Record<FormatoId, { nome: string; foto: string; mini: string; raio: string; cartao: string }> = {
+  reto:  { nome: "Reto",  foto: "rounded-sm",                     mini: "rounded-sm",              raio: "4px",   cartao: "6px" },
+  suave: { nome: "Suave", foto: "rounded-3xl",                    mini: "rounded-lg",              raio: "14px",  cartao: "18px" },
+  arco:  { nome: "Arco",  foto: "rounded-t-[999px] rounded-b-3xl", mini: "rounded-t-full rounded-b-md", raio: "999px", cartao: "24px" },
 };
 
 // ───────── cor livre: gera a paleta inteira a partir de uma cor
@@ -90,10 +100,10 @@ export const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
 /** Cores efetivas da loja: a cor livre (se houver) ou o tema pronto. */
 export function coresDaLoja(tema: string | null | undefined, cor?: string | null): Paleta {
   if (cor && COR_VALIDA.test(cor)) return paletaDeCor(cor);
-  return (TEMAS[tema as TemaId] ?? TEMAS.rosa).cores;
+  return (TEMAS[tema as TemaId] ?? TEMAS.neutro).cores;
 }
 
-/** Variáveis CSS do tema — aplique no elemento raiz da página da loja. */
+/** Variáveis CSS das cores — aplique no elemento raiz da página da loja. */
 export function estiloDoTema(tema: string | null | undefined, cor?: string | null): CSSProperties {
   const c = coresDaLoja(tema, cor);
   return {
@@ -106,10 +116,25 @@ export function estiloDoTema(tema: string | null | undefined, cor?: string | nul
   } as CSSProperties;
 }
 
+/** Cores + cantos + caixa dos botões da vitrine, do jeito que a loja escolheu. */
+export function estiloDaLoja(loja: { tema?: string | null; cor_personalizada?: string | null; fonte?: string | null; formato?: string | null }): CSSProperties {
+  const f = formatoDaLoja(loja.formato);
+  return {
+    ...estiloDoTema(loja.tema, loja.cor_personalizada),
+    "--raio": f.raio,
+    "--raio-cartao": f.cartao,
+    "--caixa-botao": (FONTES[loja.fonte as FonteId] ?? FONTES.moderna).caixaAlta ? "uppercase" : "none",
+  } as CSSProperties;
+}
+
 export function fonteDaLoja(fonte: string | null | undefined) {
-  return (FONTES[fonte as FonteId] ?? FONTES.elegante).classe;
+  return (FONTES[fonte as FonteId] ?? FONTES.moderna).classe;
 }
 
 export function formatoDaLoja(formato: string | null | undefined) {
-  return FORMATOS[formato as FormatoId] ?? FORMATOS.arco;
+  return FORMATOS[formato as FormatoId] ?? FORMATOS.reto;
 }
+
+export const TEMA_IDS = Object.keys(TEMAS) as TemaId[];
+export const FONTE_IDS = Object.keys(FONTES) as FonteId[];
+export const FORMATO_IDS = Object.keys(FORMATOS) as FormatoId[];

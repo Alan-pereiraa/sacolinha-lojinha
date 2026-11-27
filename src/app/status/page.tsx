@@ -40,7 +40,7 @@ export default async function StatusPage() {
       <LogoSacolinha tamanho={30} />
       <h1 className="titulo text-4xl">Diagnóstico</h1>
       {PROBLEMAS_CONFIG.length > 0 && (
-        <ul className="list-disc rounded-2xl bg-[#FFF1D6] py-3 pr-4 pl-9 text-sm text-[#5C3A00]">
+        <ul className="list-disc rounded-md bg-[#FFF1D6] py-3 pr-4 pl-9 text-sm text-[#5C3A00]">
           {PROBLEMAS_CONFIG.map((p) => <li key={p}>{p}</li>)}
         </ul>
       )}

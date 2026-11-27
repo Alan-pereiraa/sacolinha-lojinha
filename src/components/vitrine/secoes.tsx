@@ -5,11 +5,11 @@
 import Link from "next/link";
 import type { Conteudo } from "@/lib/conteudo";
 import type { Loja, Produto, SecaoId } from "@/lib/tipos";
-import { CATEGORIAS } from "@/lib/tipos";
+import { categoriasDaLoja, nomeCategoria } from "@/lib/tipos";
 import { brl } from "@/lib/formatar";
 import { POR_PAGINA } from "@/lib/cache";
 import { miniatura } from "@/lib/fotos";
-import { ordenarTamanhos } from "@/lib/tamanhos";
+import { ehUnico, ordenarTamanhos } from "@/lib/tamanhos";
 import { FotoPeca } from "@/components/peca";
 import { IconeBusca, IconeCaixa, IconeChat, IconeInstagram, IconePin } from "@/components/icones";
 import { TituloLoja } from "@/components/titulo-loja";
@@ -38,7 +38,7 @@ export function PerfilLoja({
   const bio = conteudo.sobre_texto || conteudo.destaque_texto;
   return (
     <section aria-label={loja.nome} className="mx-auto max-w-[1240px] sm:px-6">
-      <div className="relative h-44 overflow-hidden bg-deep sm:h-72 sm:rounded-b-[28px] lg:h-80">
+      <div className="relative h-44 overflow-hidden bg-deep sm:h-72 sm:rounded-b-[var(--raio-cartao)] lg:h-80">
         {loja.capa_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={loja.capa_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -51,7 +51,7 @@ export function PerfilLoja({
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-4 border-b border-petal bg-white px-5 pb-5 sm:flex-row sm:items-end sm:gap-6 sm:rounded-b-[28px] sm:border-0 sm:bg-transparent sm:px-8 sm:pb-6">
+      <div className="flex flex-col items-center gap-4 border-b border-petal bg-white px-5 pb-5 sm:flex-row sm:items-end sm:gap-6 sm:rounded-b-[var(--raio-cartao)] sm:border-0 sm:bg-transparent sm:px-8 sm:pb-6">
         <div className="relative z-10 -mt-16 shrink-0 rounded-full bg-white p-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.08)] sm:-mt-20">
           {loja.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -105,7 +105,7 @@ export function PerfilLoja({
 function SecaoDestaque({ loja, conteudo, fonte }: Base) {
   return (
     <section className="mx-auto max-w-[1240px] px-3 sm:px-6">
-      <div className="relative flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-2xl bg-soft px-6 py-6 sm:px-10 sm:py-8">
+      <div className="relative flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-[var(--raio-cartao)] bg-soft px-6 py-6 sm:px-10 sm:py-8">
         <div className="relative flex min-w-0 flex-[1_1_320px] flex-col gap-2">
           {conteudo.destaque_etiqueta && <span className="text-xs font-bold tracking-[0.16em] text-deep uppercase">{conteudo.destaque_etiqueta}</span>}
           <h2 className={`text-2xl leading-tight not-italic sm:text-3xl ${fonte}`}>
@@ -126,7 +126,7 @@ function SecaoVantagens({ conteudo }: Base) {
     <section aria-label="Vantagens" className="mx-auto max-w-[1240px] px-3 sm:px-6">
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] sm:gap-3">
         {conteudo.vantagens.map((v) => (
-          <li key={v.titulo} className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-3">
+          <li key={v.titulo} className="flex items-center gap-3 rounded-[var(--raio-cartao)] bg-white px-3.5 py-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft text-deep">
               <IconeCaixa tamanho={18} />
             </span>
@@ -144,17 +144,18 @@ function SecaoVantagens({ conteudo }: Base) {
 function CardProduto({ p, novo }: { p: Produto; novo: boolean }) {
   const disponiveis = ordenarTamanhos((p.variantes ?? []).filter((v) => v.estoque > 0));
   const estoque = disponiveis.reduce((a, v) => a + v.estoque, 0);
+  const tamanhos = disponiveis.filter((v) => !ehUnico(v.tamanho)).map((v) => v.tamanho);
   return (
     <>
       <div className="relative">
         <FotoPeca foto={miniatura(p.fotos[0])} categoria={p.categoria} alt={p.nome} className="aspect-square w-full" fundo="bg-soft" tamanhoIlustracao={72} />
-        {novo && <span className="absolute top-2 left-2 rounded-md bg-deep px-2 py-0.5 text-[11px] font-bold text-white">Novo</span>}
+        {novo && <span className="absolute top-2 left-2 rounded-[min(var(--raio),6px)] bg-deep px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">Novo</span>}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
         <span className="line-clamp-2 min-h-[2.5em] text-[13px] leading-[1.25] sm:text-sm">{p.nome}</span>
         <span className="text-lg leading-tight font-bold text-ink sm:text-xl">{brl(p.preco)}</span>
         <span className="mt-auto flex flex-wrap items-center gap-x-2 text-[11px] text-muted sm:text-xs">
-          <span className="truncate">Tam. {disponiveis.map((v) => v.tamanho).join(" · ")}</span>
+          {tamanhos.length > 0 && <span className="truncate">Tam. {tamanhos.join(" · ")}</span>}
           {estoque === 1 && <span className="font-semibold text-deep">Última unidade</span>}
         </span>
       </div>
@@ -165,7 +166,7 @@ function CardProduto({ p, novo }: { p: Produto; novo: boolean }) {
 type ItemResumo = { id: string; categoria: string; criado_em?: string | null };
 
 function ItemPagina({ url, children, rotulo }: { url: string | null; children: React.ReactNode; rotulo?: string }) {
-  const classe = "flex h-10 min-w-10 items-center justify-center rounded-full bg-white px-3 text-sm font-semibold";
+  const classe = "flex h-10 min-w-10 items-center justify-center rounded-[var(--raio)] bg-white px-3 text-sm font-semibold";
   return url ? (
     <Link href={url} aria-label={rotulo} className={`${classe} hover:bg-soft`}>
       {children}
@@ -191,7 +192,7 @@ function Paginacao({ pagina, paginas, href, ativo }: { pagina: number; paginas: 
         <span key={n} className="flex items-center gap-1.5">
           {i > 0 && n - numeros[i - 1] > 1 && <span className="px-1 text-muted">…</span>}
           {n === pagina ? (
-            <span aria-current="page" className="flex h-10 min-w-10 items-center justify-center rounded-full bg-deep px-3 text-sm font-bold text-white">
+            <span aria-current="page" className="flex h-10 min-w-10 items-center justify-center rounded-[var(--raio)] bg-deep px-3 text-sm font-bold text-white">
               {n}
             </span>
           ) : (
@@ -223,7 +224,12 @@ function SecaoNovidades({
   linkProduto,
 }: Base & { produtos: Produto[]; resumo: ItemResumo[]; total: number; pagina: number; categoria: string | null; busca: string; linkProduto: boolean }) {
   const todos = resumo;
-  const categoriasComPecas = CATEGORIAS.filter((c) => todos.some((p) => p.categoria === c.id));
+  // Categorias que têm produtos: primeiro na ordem que a loja definiu, depois as demais
+  const ordem = categoriasDaLoja(loja);
+  const pos = (c: string) => (ordem.indexOf(c) >= 0 ? ordem.indexOf(c) : ordem.length);
+  const categoriasComPecas = [...new Set(todos.map((p) => p.categoria))]
+    .sort((a, b) => pos(a) - pos(b) || nomeCategoria(a).localeCompare(nomeCategoria(b), "pt-BR"))
+    .map((c) => ({ id: c as string | null, nome: nomeCategoria(c) }));
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   // "Novo": chegou até 7 dias antes da peça mais recente (só marca se nem todas forem novas)
   const semanaPassada = Date.parse(todos[0]?.criado_em ?? "") - 7 * 86_400_000;
@@ -254,14 +260,14 @@ function SecaoNovidades({
               name="q"
               defaultValue={busca}
               placeholder="Buscar nesta loja"
-              className="h-11 w-full rounded-full border border-petal bg-white pr-12 pl-4 text-[15px] outline-none focus:border-deep"
+              className="h-11 w-full rounded-[var(--raio)] border border-petal bg-white pr-12 pl-4 text-[15px] outline-none focus:border-deep"
             />
-            <button aria-label="Buscar" className="absolute top-1 right-1 flex size-9 items-center justify-center rounded-full bg-deep text-white">
+            <button aria-label="Buscar" className="absolute top-1 right-1 flex size-9 items-center justify-center rounded-[var(--raio)] bg-deep text-white">
               <IconeBusca tamanho={18} />
             </button>
           </form>
         ) : (
-          <div className="flex h-11 w-full items-center rounded-full border border-petal bg-white pl-4 text-[15px] text-muted sm:w-80">Buscar nesta loja</div>
+          <div className="flex h-11 w-full items-center rounded-[var(--raio)] border border-petal bg-white pl-4 text-[15px] text-muted sm:w-80">Buscar nesta loja</div>
         )}
       </div>
 
@@ -275,7 +281,7 @@ function SecaoNovidades({
                 href={href(c.id)}
                 scroll={false}
                 aria-current={on ? "page" : undefined}
-                className={`flex h-9 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${on ? "border-deep bg-deep text-white" : "border-petal bg-white"}`}
+                className={`flex h-9 shrink-0 items-center rounded-[var(--raio)] border px-4 text-sm font-semibold ${on ? "border-deep bg-deep text-white" : "border-petal bg-white"}`}
               >
                 {c.nome}
               </Link>
@@ -304,7 +310,7 @@ function SecaoNovidades({
       </p>
 
       {produtos.length === 0 ? (
-        <p className="rounded-2xl border-[1.5px] border-dashed border-petal bg-white p-10 text-center text-muted">
+        <p className="rounded-[var(--raio-cartao)] border-[1.5px] border-dashed border-petal bg-white p-10 text-center text-muted">
           {busca
             ? "Nada encontrado com esse nome. Tente outra palavra ou me chama no WhatsApp."
             : "Os produtos novos chegam em breve. Me chama no WhatsApp para saber antes!"}
@@ -314,7 +320,7 @@ function SecaoNovidades({
           {produtos.map((p) => {
             const novo = marcarNovos && ehNovo(p);
             const classe =
-              "flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.10)]";
+              "flex h-full flex-col overflow-hidden rounded-[var(--raio-cartao)] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.10)]";
             return (
               <li key={p.id}>
                 {linkProduto ? (
@@ -341,7 +347,7 @@ function SecaoSobre({ loja, conteudo, fonte }: Base) {
   if (!conteudo.sobre_texto) return null;
   return (
     <section className="mx-auto max-w-[1240px] px-3 sm:px-6">
-      <div className="flex flex-wrap items-center gap-8 rounded-2xl bg-white p-6 sm:p-10">
+      <div className="flex flex-wrap items-center gap-8 rounded-[var(--raio-cartao)] bg-white p-6 sm:p-10">
         {loja.logo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={loja.logo_url} alt="" className="size-32 shrink-0 rounded-full object-cover" />
@@ -365,7 +371,7 @@ function SecaoContato({ conteudo, fonte, whats }: Base) {
   if (!whats) return null;
   return (
     <section className="mx-auto max-w-[1240px] px-3 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-deep p-7 text-white sm:p-10">
+      <div className="flex flex-wrap items-center justify-between gap-6 rounded-[var(--raio-cartao)] bg-deep p-7 text-white sm:p-10">
         <p className={`flex-[1_1_380px] text-2xl leading-tight not-italic sm:text-3xl ${fonte}`}>
           <TituloLoja texto={conteudo.contato_texto} classeDestaque="italic" />
         </p>

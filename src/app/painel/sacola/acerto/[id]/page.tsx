@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMinhaLoja } from "@/lib/loja";
 import { brl, dataCurta } from "@/lib/formatar";
+import { ehUnico } from "@/lib/tamanhos";
 import type { Produto, Sacola } from "@/lib/tipos";
 import { BotaoImprimir } from "./imprimir";
 
@@ -28,7 +29,7 @@ export default async function AcertoPage({ params }: PageProps<"/painel/sacola/a
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="titulo text-4xl">Acerto · <span className="italic text-deep">{sacola.nome}</span></h1>
+          <h1 className="titulo text-4xl">Acerto · {sacola.nome}</h1>
           <p className="text-sm text-muted">
             {loja.nome} · {empresa} · recebida {dataCurta(sacola.recebida_em)}
             {sacola.status === "fechada" ? " · fechada" : " · ainda aberta"}
@@ -43,11 +44,11 @@ export default async function AcertoPage({ params }: PageProps<"/painel/sacola/a
       <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
         <div className="cartao"><p className="text-sm text-muted">Total vendido</p><p className="text-2xl font-bold">{brl(totalVendido)}</p></div>
         <div className="cartao"><p className="text-sm text-muted">Seu lucro ({Number(sacola.percentual_lucro)}%)</p><p className="text-2xl font-bold">{brl(lucro)}</p></div>
-        <div className="rounded-[28px] bg-deep p-6 text-white"><p className="text-sm opacity-85">Pagar para {empresa}</p><p className="text-2xl font-bold">{brl(totalVendido - lucro)}</p></div>
+        <div className="rounded-md bg-deep p-6 text-white"><p className="text-sm opacity-85">Pagar para {empresa}</p><p className="text-2xl font-bold">{brl(totalVendido - lucro)}</p></div>
       </section>
 
-      <Tabela titulo={`Devolver (${devolver.reduce((a, l) => a + l.v.estoque, 0)} peças)`} linhas={devolver.map((l) => [l.p.nome, l.v.tamanho, l.v.codigo_barras ?? "—", String(l.v.estoque)])} cabecalho={["Peça", "Tam.", "Código", "Qtd."]} />
-      <Tabela titulo={`Vendidas (${vendidas.reduce((a, l) => a + l.v.vendidos, 0)} peças)`} linhas={vendidas.map((l) => [l.p.nome, l.v.tamanho, String(l.v.vendidos), brl(l.v.vendidos * Number(l.p.preco))])} cabecalho={["Peça", "Tam.", "Qtd.", "Valor"]} />
+      <Tabela titulo={`Devolver (${devolver.reduce((a, l) => a + l.v.estoque, 0)} itens)`} linhas={devolver.map((l) => [l.p.nome, ehUnico(l.v.tamanho) ? "—" : l.v.tamanho, l.v.codigo_barras ?? "—", String(l.v.estoque)])} cabecalho={["Produto", "Tam.", "Código", "Qtd."]} />
+      <Tabela titulo={`Vendidas (${vendidas.reduce((a, l) => a + l.v.vendidos, 0)} itens)`} linhas={vendidas.map((l) => [l.p.nome, ehUnico(l.v.tamanho) ? "—" : l.v.tamanho, String(l.v.vendidos), brl(l.v.vendidos * Number(l.p.preco))])} cabecalho={["Produto", "Tam.", "Qtd.", "Valor"]} />
     </>
   );
 }

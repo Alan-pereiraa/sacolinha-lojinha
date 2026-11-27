@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { cadastrar, checarSlug } from "../actions";
 import { slugify } from "@/lib/formatar";
-import { TEMAS, type TemaId } from "@/lib/temas";
+import { SEGMENTOS, SEGMENTO_IDS, type SegmentoId } from "@/lib/tipos";
 import { IconeCheck } from "@/components/icones";
 import { AvisoConfig } from "@/components/aviso-config";
 
 const PASSOS = [
   { titulo: "Seus dados", sub: "Nome, contato e senha" },
-  { titulo: "Sua loja", sub: "Nome, endereço e cor" },
+  { titulo: "Sua loja", sub: "Nome, endereço e o que você vende" },
   { titulo: "Sua sacola", sub: "Prazo e lucro" },
 ];
 
@@ -21,7 +21,8 @@ export function WizardCadastro() {
   const [slug, setSlug] = useState("");
   const [slugEditado, setSlugEditado] = useState(false);
   const [slugStatus, setSlugStatus] = useState<{ ok: boolean; motivo?: string } | null>(null);
-  const [tema, setTema] = useState<TemaId>("rosa");
+  const [segmento, setSegmento] = useState<SegmentoId | "">("");
+  const [faltaSegmento, setFaltaSegmento] = useState(false);
   const etapas = useRef<(HTMLFieldSetElement | null)[]>([]);
 
   const hoje = new Date().toISOString().slice(0, 10);
@@ -43,6 +44,11 @@ export function WizardCadastro() {
       }
     }
     if (passo === 1 && slugStatus && !slugStatus.ok) return;
+    if (passo === 1 && !segmento) {
+      document.getElementById("segmento-titulo")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      setFaltaSegmento(true);
+      return;
+    }
     setPasso((p) => Math.min(2, p + 1));
   }
 
@@ -52,7 +58,7 @@ export function WizardCadastro() {
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-deep text-white">
           <IconeCheck tamanho={30} />
         </span>
-        <h2 className="titulo text-4xl">Confira seu <span className="italic text-deep">e-mail</span></h2>
+        <h2 className="titulo text-4xl">Confira seu e-mail</h2>
         <p className="text-muted">{estado.ok}</p>
         <Link href="/login" className="font-bold text-deep">Ir para o login</Link>
       </div>
@@ -74,15 +80,15 @@ export function WizardCadastro() {
 
       <AvisoConfig />
       {estado?.erro && (
-        <p role="alert" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>
+        <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>
       )}
 
       {/* Passo 1 */}
       <fieldset ref={(el) => { etapas.current[0] = el; }} className={passo === 0 ? "flex flex-col gap-4" : "hidden"}>
-        <legend className="titulo mb-4 text-4xl">Primeiro, <span className="italic text-deep">você</span></legend>
+        <legend className="titulo mb-4 text-4xl">Primeiro, você</legend>
         <div className="flex flex-col gap-2">
           <label htmlFor="nome" className="rotulo">Seu nome</label>
-          <input id="nome" name="nome" required minLength={2} className="campo" placeholder="Como suas clientes te chamam" autoComplete="name" />
+          <input id="nome" name="nome" required minLength={2} className="campo" placeholder="Como seus clientes te chamam" autoComplete="name" />
         </div>
         <div className="flex flex-wrap gap-4">
           <div className="flex flex-[1_1_220px] flex-col gap-2">
@@ -103,7 +109,7 @@ export function WizardCadastro() {
 
       {/* Passo 2 */}
       <fieldset ref={(el) => { etapas.current[1] = el; }} className={passo === 1 ? "flex flex-col gap-4" : "hidden"}>
-        <legend className="titulo mb-4 text-4xl">Agora, a sua <span className="italic text-deep">loja</span></legend>
+        <legend className="titulo mb-4 text-4xl">Agora, a sua loja</legend>
         <div className="flex flex-col gap-2">
           <label htmlFor="loja_nome" className="rotulo">Nome da loja</label>
           <input
@@ -118,12 +124,12 @@ export function WizardCadastro() {
               if (!slugEditado) setSlug(slugify(e.target.value));
             }}
             onBlur={() => !slugEditado && verificarSlug(slugify(nomeLoja))}
-            placeholder="Ex.: Boutique Rosé"
+            placeholder="Ex.: Mania Store"
           />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="loja_slug" className="rotulo">Endereço da sua vitrine</label>
-          <div className="flex h-13 items-center rounded-2xl border border-petal bg-white px-4 focus-within:border-deep">
+          <div className="flex h-13 items-center rounded-md border border-petal bg-white px-4 focus-within:border-deep">
             <span className="text-muted">sacolinha.app/</span>
             <input
               id="loja_slug"
@@ -149,34 +155,43 @@ export function WizardCadastro() {
           <input id="cidade" name="cidade" className="campo" placeholder="Ex.: Guarapuava, PR" />
         </div>
         <div className="flex flex-col gap-2">
-          <span className="rotulo">Cor da loja</span>
-          <input type="hidden" name="tema" value={tema} />
-          <div className="flex gap-3">
-            {(Object.keys(TEMAS) as TemaId[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-label={TEMAS[t].nome}
-                aria-pressed={t === tema}
-                onClick={() => setTema(t)}
-                className="size-12 rounded-full transition"
-                style={{
-                  background: TEMAS[t].cores.deep,
-                  boxShadow: t === tema ? `0 0 0 3px #fff, 0 0 0 5px ${TEMAS[t].cores.deep}` : "none",
-                }}
-              />
-            ))}
+          <span id="segmento-titulo" className="rotulo">O que você revende?</span>
+          <input type="hidden" name="segmento" value={segmento} />
+          <div role="radiogroup" aria-labelledby="segmento-titulo" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {SEGMENTO_IDS.map((id) => {
+              const on = segmento === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => {
+                    setSegmento(id);
+                    setFaltaSegmento(false);
+                  }}
+                  className={`flex flex-col items-start rounded-md border px-3.5 py-2.5 text-left transition ${
+                    on ? "border-ink bg-ink text-white" : "border-petal bg-white hover:border-ink"
+                  }`}
+                >
+                  <span className="text-[15px] font-bold">{SEGMENTOS[id].nome}</span>
+                  <span className={`text-xs ${on ? "text-white/75" : "text-muted"}`}>{SEGMENTOS[id].exemplo}</span>
+                </button>
+              );
+            })}
           </div>
+          {faltaSegmento && <p role="alert" className="text-sm font-semibold text-[#C1121F]">Escolha o que você revende.</p>}
+          <p className="text-sm text-muted">Serve para sugerir categorias e saber se os produtos têm tamanho. Dá para mudar depois.</p>
         </div>
       </fieldset>
 
       {/* Passo 3 */}
       <fieldset ref={(el) => { etapas.current[2] = el; }} className={passo === 2 ? "flex flex-col gap-4" : "hidden"}>
-        <legend className="titulo mb-2 text-4xl">E a sua <span className="italic text-deep">sacola</span></legend>
+        <legend className="titulo mb-2 text-4xl">E a sua sacola</legend>
         <p className="text-muted">Com isso a gente calcula seu lucro e te avisa antes do prazo de devolução. Revende para mais de uma empresa? Depois você abre uma sacola para cada uma.</p>
         <div className="flex flex-col gap-2">
           <label htmlFor="empresa_nome" className="rotulo">Empresa que te passou a sacola</label>
-          <input id="empresa_nome" name="empresa_nome" required minLength={2} maxLength={60} className="campo" placeholder="Ex.: Bella Modas" />
+          <input id="empresa_nome" name="empresa_nome" required minLength={2} maxLength={60} className="campo" placeholder="Ex.: Distribuidora Center" />
         </div>
         <div className="flex flex-wrap gap-4">
           <div className="flex flex-[1_1_220px] flex-col gap-2">
@@ -197,7 +212,7 @@ export function WizardCadastro() {
           <input id="percentual_lucro" name="percentual_lucro" type="number" min={0} max={100} step="0.5" required defaultValue={30} className="campo" />
         </div>
         <label className="flex items-start gap-3 text-sm leading-relaxed">
-          <input type="checkbox" name="termos" required className="mt-0.5 size-5 accent-[var(--deep)]" />
+          <input type="checkbox" name="termos" required className="mt-0.5 size-5 accent-[#111]" />
           <span>Li e aceito os termos de uso e a política de privacidade</span>
         </label>
       </fieldset>

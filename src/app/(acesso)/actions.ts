@@ -71,7 +71,7 @@ const cadastroSchema = z.object({
     .refine((v) => v.length >= 3, "O endereço precisa ter pelo menos 3 letras.")
     .refine((v) => !SLUGS_RESERVADOS.includes(v), "Esse endereço é reservado. Escolha outro."),
   cidade: z.string().trim().optional(),
-  tema: z.enum(["rosa", "lilas", "pessego", "salvia"]).default("rosa"),
+  segmento: z.enum(["lingerie", "roupas", "calcados", "semijoias", "acessorios", "cosmeticos", "variados"], { error: "Escolha o que você revende." }),
   empresa_nome: z.string().trim().min(2, "Diga o nome da empresa que te passa a sacola.").max(60),
   sacola_recebida_em: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Informe quando recebeu a sacola."),
   sacola_dias: z.coerce.number().int().min(7).max(180),
@@ -102,7 +102,8 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
         loja_nome: d.loja_nome,
         loja_slug: d.loja_slug,
         cidade: d.cidade ?? "",
-        tema: d.tema,
+        tema: "neutro",
+        segmento: d.segmento,
         empresa_nome: d.empresa_nome,
         sacola_recebida_em: d.sacola_recebida_em,
         sacola_dias: String(d.sacola_dias),

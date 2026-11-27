@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLojaPublica, getResumoVitrine, getVitrinePagina } from "@/lib/vitrine";
-import { estiloDoTema, fonteDaLoja, formatoDaLoja } from "@/lib/temas";
-import { CATEGORIAS } from "@/lib/tipos";
+import { estiloDaLoja, fonteDaLoja, formatoDaLoja } from "@/lib/temas";
 import { conteudoDaLoja } from "@/lib/conteudo";
 import { AvisoTopo, PerfilLoja, SecoesDaVitrine } from "@/components/vitrine/secoes";
 import { linkWhatsApp } from "@/lib/formatar";
@@ -25,7 +24,7 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
   const loja = await getLojaPublica(slug);
   if (!loja) notFound();
 
-  const categoria = typeof cat === "string" && CATEGORIAS.some((c) => c.id === cat) ? cat : null;
+  const categoria = typeof cat === "string" && cat.trim() && cat.length <= 40 ? cat.trim() : null;
   const busca = typeof q === "string" ? q.trim().slice(0, 60) : "";
   const pedida = Math.max(1, Math.min(500, Number.parseInt(typeof pag === "string" ? pag : "1", 10) || 1));
   const [resumo, { produtos, total }] = await Promise.all([
@@ -35,10 +34,10 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
   const fonte = fonteDaLoja(loja.fonte);
   const formato = formatoDaLoja(loja.formato);
   const conteudo = conteudoDaLoja(loja);
-  const whats = linkWhatsApp(loja.whatsapp, `Oi! Vi a vitrine da ${loja.nome} e queria saber mais 💕`);
+  const whats = linkWhatsApp(loja.whatsapp, `Oi! Vi a vitrine da ${loja.nome} e queria saber mais.`);
 
   return (
-    <div style={estiloDoTema(loja.tema, loja.cor_personalizada)} className="min-h-screen bg-blush text-ink">
+    <div style={estiloDaLoja(loja)} className="min-h-screen bg-blush text-ink">
       <AvisoTopo texto={conteudo.aviso_topo} />
 
       <PerfilLoja loja={loja} conteudo={conteudo} fonte={fonte} whats={whats} totalPecas={resumo.length} />

@@ -5,6 +5,8 @@ import { tagLoja, tagProdutos } from "@/lib/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getMinhaLoja, getSacolasAbertas } from "@/lib/loja";
+import { categoriasDaLoja } from "@/lib/tipos";
+import { TAMANHO_UNICO, ehUnico } from "@/lib/tamanhos";
 import { hojeBrasil, montarMensagem } from "@/lib/cobranca";
 import * as evo from "@/lib/evolution";
 
@@ -12,7 +14,7 @@ export type Estado = { erro?: string; ok?: string } | undefined;
 
 function erroAmigavel(msg: string) {
   if (/variantes_loja_id_codigo_barras_key|duplicate key/i.test(msg))
-    return "Esse código de barras já está cadastrado em outra peça.";
+    return "Esse código de barras já está cadastrado em outro produto.";
   if (/Sem estoque/i.test(msg)) return msg.replace(/^.*Sem estoque/, "Sem estoque");
   if (/sacolas_uma_aberta_por_empresa/i.test(msg)) return "Essa empresa já tem uma sacola aberta. Feche a atual antes de abrir outra dela.";
   if (/sacolas_uma_aberta/i.test(msg)) return "O banco ainda só aceita uma sacola aberta por vez. Falta rodar o ajuste do README (Várias empresas).";
@@ -38,7 +40,7 @@ const vendaSchema = z.object({
 
 export async function finalizarVenda(entrada: z.input<typeof vendaSchema>) {
   const parsed = vendaSchema.safeParse(entrada);
-  if (!parsed.success) return { erro: "Confira as peças e o pagamento." };
+  if (!parsed.success) return { erro: "Confira os produtos e o pagamento." };
   const { supabase, loja } = await getMinhaLoja();
   const d = parsed.data;
   if (d.forma === "caderninho") {
@@ -189,15 +191,16 @@ export async function salvarCobranca(_: Estado, form: FormData): Promise<Estado>
 
 const varianteSchema = z.object({
   id: z.string().optional(),
-  tamanho: z.string().trim().min(1, "Informe o tamanho de cada variação."),
+  // vazio = produto sem tamanho (fica "Único", que o app não mostra)
+  tamanho: z.string().trim().max(20, "Tamanho muito longo.").optional().default(""),
   codigo_barras: z.string().trim().max(64).optional(),
   estoque: z.coerce.number().int().min(0).max(999),
 });
 
 const produtoSchema = z.object({
   id: z.string().optional(),
-  nome: z.string().trim().min(2, "Dê um nome para a peça."),
-  categoria: z.enum(["conjuntos", "sutias", "calcinhas", "bodies", "camisolas", "outros"]),
+  nome: z.string().trim().min(2, "Dê um nome para o produto."),
+  categoria: z.string().trim().min(1, "Escolha a categoria.").max(40, "Nome de categoria muito longo."),
   preco: z
     .string()
     .transform((v) => Number(v.replace(/\./g, "").replace(",", ".")))
@@ -207,8 +210,26 @@ const produtoSchema = z.object({
   visivel: z.boolean(),
   sacola_id: z.string().optional(),
   fotos: z.array(z.url()).max(6),
-  variantes: z.array(varianteSchema).min(1, "Adicione pelo menos um tamanho."),
+  variantes: z.array(varianteSchema).min(1, "Informe o estoque do produto.").max(60),
+  depois: z.enum(["lista", "outro"]).default("lista"),
 });
+
+/** Categorias novas entram na lista da loja (antes de "Outros"). */
+async function guardarCategorias(
+  supabase: Awaited<ReturnType<typeof getMinhaLoja>>["supabase"],
+  loja: Awaited<ReturnType<typeof getMinhaLoja>>["loja"],
+  novas: string[],
+) {
+  const atuais = categoriasDaLoja(loja);
+  const faltam = [...new Set(novas.map((c) => c.trim()).filter(Boolean))].filter(
+    (c) => !atuais.some((a) => a.toLowerCase() === c.toLowerCase()),
+  );
+  if (faltam.length === 0) return;
+  const iOutros = atuais.findIndex((c) => c.toLowerCase() === "outros");
+  const lista = iOutros >= 0 ? [...atuais.slice(0, iOutros), ...faltam, ...atuais.slice(iOutros)] : [...atuais, ...faltam];
+  await supabase.from("lojas").update({ categorias: lista.slice(0, 30) }).eq("id", loja.id);
+  updateTag(tagLoja(loja.slug));
+}
 
 export async function salvarProduto(_: Estado, form: FormData): Promise<Estado> {
   const { supabase, loja } = await getMinhaLoja();
@@ -230,12 +251,18 @@ export async function salvarProduto(_: Estado, form: FormData): Promise<Estado> 
     sacola_id: String(form.get("sacola_id") ?? "") || undefined,
     fotos: form.getAll("fotos").map(String).filter(Boolean),
     variantes: variantesBrutas,
+    depois: form.get("depois") || undefined,
   });
   if (!parsed.success) return { erro: parsed.error.issues[0]?.message ?? "Confira os dados." };
   const d = parsed.data;
 
   const codigos = d.variantes.map((v) => v.codigo_barras).filter(Boolean);
   if (new Set(codigos).size !== codigos.length) return { erro: "Há códigos de barras repetidos entre os tamanhos." };
+  if (d.variantes.length > 1) {
+    if (d.variantes.some((v) => ehUnico(v.tamanho))) return { erro: "Informe o tamanho de cada linha (ou marque “Sem tamanho”)." };
+    const tams = d.variantes.map((v) => v.tamanho.toUpperCase());
+    if (new Set(tams).size !== tams.length) return { erro: "Há tamanhos repetidos." };
+  }
 
   const dadosProduto = {
     nome: d.nome,
@@ -260,7 +287,7 @@ export async function salvarProduto(_: Estado, form: FormData): Promise<Estado> 
       .eq("loja_id", loja.id);
     if (error) return { erro: erroAmigavel(error.message) };
   } else {
-    if (abertas.length > 1 && !sacolaEscolhida) return { erro: "Escolha de qual sacola é esta peça." };
+    if (abertas.length > 1 && !sacolaEscolhida) return { erro: "Escolha de qual sacola é este produto." };
     const { data, error } = await supabase
       .from("produtos")
       .insert({ ...dadosProduto, loja_id: loja.id, sacola_id: sacolaEscolhida ?? abertas[0]?.id ?? null })
@@ -280,7 +307,7 @@ export async function salvarProduto(_: Estado, form: FormData): Promise<Estado> 
   }
   for (const v of d.variantes) {
     const linha = {
-      tamanho: v.tamanho,
+      tamanho: ehUnico(v.tamanho) ? TAMANHO_UNICO : v.tamanho,
       codigo_barras: v.codigo_barras || null,
       estoque: v.estoque,
     };
@@ -290,10 +317,24 @@ export async function salvarProduto(_: Estado, form: FormData): Promise<Estado> 
     if (error) return { erro: erroAmigavel(error.message) };
   }
 
+  await guardarCategorias(supabase, loja, [d.categoria]);
   updateTag(tagProdutos(loja.id));
   revalidatePath("/painel", "layout");
   revalidatePath(`/${loja.slug}`, "layout");
   const { data: salvo } = await supabase.from("produtos").select("sacola_id").eq("id", produtoId).maybeSingle();
+
+  if (d.depois === "outro") {
+    // Próximo cadastro já vem com a mesma sacola, categoria, preço e tipo (com ou sem tamanho)
+    const q = new URLSearchParams({
+      ...(salvo?.sacola_id ? { sacola: salvo.sacola_id } : {}),
+      categoria: d.categoria,
+      preco: d.preco.toFixed(2).replace(".", ","),
+      tam: d.variantes.some((v) => !ehUnico(v.tamanho)) ? "1" : "0",
+      salvo: d.nome,
+      n: String(Date.now()),
+    });
+    redirect(`/painel/produtos/novo?${q.toString()}`);
+  }
   redirect(`/painel/sacola?salvo=1${salvo?.sacola_id ? `&sacola=${salvo.sacola_id}` : ""}`);
 }
 
@@ -315,6 +356,162 @@ export async function excluirProduto(produtoId: string) {
   updateTag(tagProdutos(loja.id));
   revalidatePath("/painel", "layout");
   redirect("/painel/sacola");
+}
+
+// ───────────────────────── cadastro em lote (bipar a sacola inteira)
+
+export type SituacaoCodigo =
+  | { codigo: string; tipo: "novo" }
+  | { codigo: string; tipo: "existente"; variante_id: string; nome: string; tamanho: string; estoque: number; sacolaAberta: boolean; sacola: string | null };
+
+/** Diz, para cada código bipado, se já está cadastrado (e onde) ou se é novo. */
+export async function consultarCodigos(codigos: string[]): Promise<SituacaoCodigo[]> {
+  const lista = [...new Set(codigos.map((c) => String(c).trim()).filter((c) => c && c.length <= 64))].slice(0, 300);
+  if (lista.length === 0) return [];
+  const { supabase, loja } = await getMinhaLoja();
+  const { data } = await supabase
+    .from("variantes")
+    .select("id, tamanho, estoque, codigo_barras, produtos!inner(nome, sacola_id, sacolas(nome, status))")
+    .eq("loja_id", loja.id)
+    .in("codigo_barras", lista);
+  type Linha = {
+    id: string;
+    tamanho: string;
+    estoque: number;
+    codigo_barras: string;
+    produtos: { nome: string; sacolas: { nome: string; status: string } | { nome: string; status: string }[] | null } | { nome: string; sacolas: unknown }[];
+  };
+  const umDe = <T,>(v: T | T[] | null | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
+  const achados = new Map(((data ?? []) as unknown as Linha[]).map((l) => [l.codigo_barras, l]));
+  return lista.map((codigo) => {
+    const l = achados.get(codigo);
+    if (!l) return { codigo, tipo: "novo" as const };
+    const p = umDe(l.produtos as { nome: string; sacolas: { nome: string; status: string } | { nome: string; status: string }[] | null }[]);
+    const sacola = umDe(p?.sacolas ?? null);
+    return {
+      codigo,
+      tipo: "existente" as const,
+      variante_id: l.id,
+      nome: p?.nome ?? "Produto",
+      tamanho: l.tamanho,
+      estoque: l.estoque,
+      // produto sem sacola (cadastro antigo) conta como aberto
+      sacolaAberta: !sacola || sacola.status === "aberta",
+      sacola: sacola?.nome ?? null,
+    };
+  });
+}
+
+const precoTexto = z
+  .union([z.string(), z.number()])
+  .transform((v) => (typeof v === "number" ? v : Number(String(v).replace(/\./g, "").replace(",", "."))))
+  .refine((v) => Number.isFinite(v) && v >= 0 && v < 1_000_000, "Preço inválido.");
+
+const bipagemSchema = z.object({
+  sacola_id: z.string().optional(),
+  visivel: z.boolean(),
+  novos: z
+    .array(
+      z.object({
+        codigo: z.string().trim().min(1).max(64),
+        quantidade: z.number().int().min(1).max(999),
+        nome: z.string().trim().min(2, "Dê nome a todos os produtos.").max(80),
+        preco: precoTexto,
+        categoria: z.string().trim().min(1).max(40),
+        tamanho: z.string().trim().max(20).optional().default(""),
+      }),
+    )
+    .max(300),
+  somar: z.array(z.object({ variante_id: z.uuid(), quantidade: z.number().int().min(1).max(999) })).max(300),
+});
+
+/**
+ * Grava de uma vez o que foi bipado:
+ *  • códigos novos viram produtos (mesmo nome + preço + categoria com tamanhos diferentes = um produto com vários tamanhos);
+ *  • códigos que já existem em sacola aberta ganham a quantidade bipada no estoque.
+ */
+export async function salvarBipagem(entrada: z.input<typeof bipagemSchema>) {
+  const parsed = bipagemSchema.safeParse(entrada);
+  if (!parsed.success) return { erro: parsed.error.issues[0]?.message ?? "Confira os produtos." };
+  const d = parsed.data;
+  const { supabase, loja } = await getMinhaLoja();
+
+  const abertas = await getSacolasAbertas(loja.id);
+  const sacolaId = abertas.find((s) => s.id === d.sacola_id)?.id ?? (abertas.length === 1 ? abertas[0].id : null);
+  if (d.novos.length && abertas.length > 1 && !sacolaId) return { erro: "Escolha de qual sacola são os produtos." };
+
+  // Códigos repetidos ou já cadastrados
+  const codigos = d.novos.map((n) => n.codigo);
+  if (new Set(codigos).size !== codigos.length) return { erro: "Há códigos repetidos na lista." };
+  if (codigos.length) {
+    const { data: ja } = await supabase.from("variantes").select("codigo_barras").eq("loja_id", loja.id).in("codigo_barras", codigos);
+    const lista = ((ja ?? []) as { codigo_barras: string }[]).map((x) => x.codigo_barras);
+    if (lista.length) return { erro: `Já cadastrado: ${lista.slice(0, 3).join(", ")}${lista.length > 3 ? "…" : ""}. Bipe de novo para somar ao estoque.` };
+  }
+
+  // Agrupa os tamanhos do mesmo produto
+  const grupos = new Map<string, typeof d.novos>();
+  d.novos.forEach((n, i) => {
+    const chave = ehUnico(n.tamanho)
+      ? `linha-${i}`
+      : `${n.nome.toLowerCase().replace(/\s+/g, " ")}|${n.preco}|${n.categoria.toLowerCase()}`;
+    grupos.set(chave, [...(grupos.get(chave) ?? []), n]);
+  });
+  for (const itens of grupos.values()) {
+    const tams = itens.map((n) => n.tamanho.toUpperCase());
+    if (new Set(tams).size !== tams.length) return { erro: `“${itens[0].nome}” tem o mesmo tamanho em duas etiquetas. Confira os tamanhos.` };
+  }
+
+  const produtos: Record<string, unknown>[] = [];
+  const variantes: Record<string, unknown>[] = [];
+  for (const itens of grupos.values()) {
+    const id = crypto.randomUUID();
+    const p = itens[0];
+    produtos.push({ id, loja_id: loja.id, sacola_id: sacolaId, nome: p.nome, categoria: p.categoria, preco: p.preco, visivel: d.visivel, fotos: [] });
+    for (const n of itens) {
+      variantes.push({
+        produto_id: id,
+        loja_id: loja.id,
+        tamanho: ehUnico(n.tamanho) ? TAMANHO_UNICO : n.tamanho.toUpperCase(),
+        codigo_barras: n.codigo,
+        estoque: n.quantidade,
+      });
+    }
+  }
+  if (produtos.length) {
+    const { error } = await supabase.from("produtos").insert(produtos);
+    if (error) return { erro: erroAmigavel(error.message) };
+    const { error: errV } = await supabase.from("variantes").insert(variantes);
+    if (errV) {
+      await supabase.from("produtos").delete().in("id", produtos.map((p) => p.id as string)).eq("loja_id", loja.id);
+      return { erro: erroAmigavel(errV.message) };
+    }
+    await guardarCategorias(supabase, loja, d.novos.map((n) => n.categoria));
+  }
+
+  // Soma ao estoque (só em produtos de sacola aberta)
+  let somados = 0;
+  if (d.somar.length) {
+    const { data: vs } = await supabase
+      .from("variantes")
+      .select("id, estoque, produtos!inner(sacola_id, sacolas(status))")
+      .eq("loja_id", loja.id)
+      .in("id", d.somar.map((x) => x.variante_id));
+    type V = { id: string; estoque: number; produtos: { sacolas: { status: string } | { status: string }[] | null } | { sacolas: unknown }[] };
+    for (const v of (vs ?? []) as unknown as V[]) {
+      const prod = (Array.isArray(v.produtos) ? v.produtos[0] : v.produtos) as { sacolas: { status: string } | { status: string }[] | null } | undefined;
+      const sac = Array.isArray(prod?.sacolas) ? prod?.sacolas[0] : prod?.sacolas;
+      if (sac && sac.status !== "aberta") continue;
+      const qtd = d.somar.find((x) => x.variante_id === v.id)?.quantidade ?? 0;
+      const { error } = await supabase.from("variantes").update({ estoque: Math.min(999, v.estoque + qtd) }).eq("id", v.id).eq("loja_id", loja.id);
+      if (!error) somados += qtd;
+    }
+  }
+
+  updateTag(tagProdutos(loja.id));
+  revalidatePath("/painel", "layout");
+  revalidatePath(`/${loja.slug}`, "layout");
+  return { ok: true as const, produtos: produtos.length, unidades: d.novos.reduce((a, n) => a + n.quantidade, 0), somados, sacolaId };
 }
 
 // ───────────────────────── sacolas
@@ -415,10 +612,11 @@ const lojaSchema = z.object({
   nome: z.string().trim().min(2, "Dê um nome para a loja.").max(60),
   cidade: z.string().trim().max(60).optional(),
   whatsapp: z.string().transform((v) => v.replace(/\D/g, "")).refine((v) => v.length >= 10 && v.length <= 13, "WhatsApp inválido."),
-  tema: z.enum(["rosa", "lilas", "pessego", "salvia"]),
+  tema: z.enum(["neutro", "marinho", "vermelho", "verde", "rosa", "lilas", "pessego", "salvia"]),
   cor_personalizada: z.union([z.string().regex(/^#[0-9a-fA-F]{6}$/), z.literal("")]).optional().default(""),
-  fonte: z.enum(["elegante", "romantica", "moderna"]),
-  formato: z.enum(["arco", "suave", "reto"]),
+  fonte: z.enum(["esportiva", "moderna", "elegante", "romantica"]),
+  formato: z.enum(["reto", "suave", "arco"]),
+  segmento: z.enum(["lingerie", "roupas", "calcados", "semijoias", "acessorios", "cosmeticos", "variados"]),
   logo_url: z.union([z.url(), z.literal("")]).optional(),
   capa_url: z.union([z.url(), z.literal("")]).optional(),
   aviso_topo: textoOpcional(140),
@@ -437,6 +635,10 @@ const lojaSchema = z.object({
 const secoesSchema = z
   .array(z.object({ id: z.enum(["destaque", "vantagens", "novidades", "sobre", "contato"]), visivel: z.boolean() }))
   .max(10);
+const categoriasSchema = z
+  .array(z.string().trim().min(1).max(40))
+  .max(30, "No máximo 30 categorias.")
+  .transform((l) => l.filter((c, i) => l.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i));
 const vantagensSchema = z
   .array(z.object({ titulo: z.string().trim().max(40), texto: z.string().trim().max(80) }))
   .max(4);
@@ -447,11 +649,13 @@ export async function salvarLoja(_: Estado, form: FormData): Promise<Estado> {
   if (!parsed.success) return { erro: parsed.error.issues[0]?.message ?? "Confira os dados." };
   let secoes: z.infer<typeof secoesSchema>;
   let vantagens: z.infer<typeof vantagensSchema>;
+  let categorias: z.infer<typeof categoriasSchema>;
   try {
+    categorias = categoriasSchema.parse(JSON.parse(String(form.get("categorias") ?? "[]")));
     secoes = secoesSchema.parse(JSON.parse(String(form.get("secoes") ?? "[]")));
     vantagens = vantagensSchema.parse(JSON.parse(String(form.get("vantagens") ?? "[]"))).filter((v) => v.titulo);
   } catch {
-    return { erro: "Confira as seções e as vantagens." };
+    return { erro: "Confira as categorias, as seções e as vantagens." };
   }
   const d = parsed.data;
   const whatsapp = d.whatsapp.startsWith("55") && d.whatsapp.length >= 12 ? d.whatsapp : `55${d.whatsapp}`;
@@ -466,6 +670,9 @@ export async function salvarLoja(_: Estado, form: FormData): Promise<Estado> {
       cor_personalizada: ouNulo(d.cor_personalizada),
       fonte: d.fonte,
       formato: d.formato,
+      segmento: d.segmento,
+      // vazia = usar as sugeridas para o segmento
+      categorias: categorias.length ? categorias : null,
       logo_url: ouNulo(d.logo_url),
       capa_url: ouNulo(d.capa_url),
       // aviso do topo vazio = sem faixa (string vazia é diferente de "usar o padrão")

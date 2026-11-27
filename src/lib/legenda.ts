@@ -1,16 +1,16 @@
 import { brl } from "@/lib/formatar";
-import { ordenarTamanhos } from "@/lib/tamanhos";
+import { ehUnico, ordenarTamanhos } from "@/lib/tamanhos";
 import type { Produto } from "@/lib/tipos";
 
-/** Texto que acompanha a foto da peça no grupo do WhatsApp. */
+/** Texto que acompanha a foto do produto no grupo do WhatsApp. */
 export function legendaDaPeca(p: Pick<Produto, "nome" | "preco" | "variantes">, nomeLoja: string, link: string) {
-  const tamanhos = ordenarTamanhos((p.variantes ?? []).filter((v) => v.estoque > 0)).map((v) => v.tamanho);
+  const tamanhos = ordenarTamanhos((p.variantes ?? []).filter((v) => v.estoque > 0 && !ehUnico(v.tamanho))).map((v) => v.tamanho);
   return [
     `✨ *Novidade na ${nomeLoja}*`,
     ``,
     `*${p.nome}*`,
     tamanhos.length ? `Tamanhos: ${tamanhos.join(" · ")}` : null,
-    `💕 ${brl(p.preco)}`,
+    `💰 ${brl(p.preco)}`,
     ``,
     `Quer a sua? Me chama no privado ou veja aqui: ${link}`,
   ]

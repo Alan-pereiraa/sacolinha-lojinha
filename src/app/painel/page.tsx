@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getMinhaLoja, getSacolasAbertas } from "@/lib/loja";
 import { brl, dataCurta, diasAte, FORMAS_PAGAMENTO, iniciais } from "@/lib/formatar";
+import { comTamanho } from "@/lib/tamanhos";
 import type { Parcela, Venda } from "@/lib/tipos";
 import { hojeBrasil, statusDaParcela } from "@/lib/cobranca";
 import { IconeCodigo, IconeMais } from "@/components/icones";
@@ -76,11 +77,11 @@ export default async function PainelPage() {
             {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
           <h1 className="titulo text-4xl">
-            Oi{primeiroNome ? "," : ""} <span className="italic text-deep">{primeiroNome || "você"}</span>
+            Oi{primeiroNome ? "," : ""} {primeiroNome || "você"}
           </h1>
         </div>
-        <div className="flex gap-2.5">
-          <Link href="/painel/produtos/novo" className="btn-secundario"><IconeMais tamanho={18} />Cadastrar peça</Link>
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/painel/produtos/bipar" className="btn-secundario"><IconeMais tamanho={18} />Cadastrar produtos</Link>
           <Link href="/painel/vender" className="btn-primario"><IconeCodigo tamanho={18} />Bipar e vender</Link>
         </div>
       </header>
@@ -90,19 +91,18 @@ export default async function PainelPage() {
           <Link
             key={sac.id}
             href={`/painel/sacola?sacola=${sac.id}`}
-            className="relative flex flex-col gap-4 overflow-hidden rounded-[28px] bg-deep p-6 text-white"
+            className="relative flex flex-col gap-4 overflow-hidden rounded-md bg-deep p-6 text-white"
           >
-            <div aria-hidden="true" className="absolute -top-12 -right-12 size-44 rounded-full border-[1.5px] border-white/25" />
             <div className="relative flex flex-col gap-1">
               <span className="text-xs font-bold tracking-[0.14em] uppercase opacity-85">{sac.fornecedoras?.nome ?? "Sacola atual"}</span>
-              <span className="font-elegante text-2xl">{sac.nome}</span>
+              <span className="titulo text-[26px]">{sac.nome}</span>
               <span className="text-sm opacity-85">
                 Devolver até {dataCurta(sac.devolver_ate)} · {dias >= 0 ? `faltam ${dias} dias` : `atrasada ${-dias} dias`}
               </span>
             </div>
             <div className="flex flex-col gap-2">
               <div className="flex justify-between text-sm">
-                <span>{vendidas} de {pecas} peças vendidas</span>
+                <span>{vendidas} de {pecas} produtos vendidos</span>
                 <span className="font-bold">{pct}%</span>
               </div>
               <div className="h-2.5 rounded-full bg-white/20">
@@ -112,17 +112,17 @@ export default async function PainelPage() {
           </Link>
         ))}
         {sacolas.length === 0 && (
-          <div className="flex flex-col gap-3 rounded-[28px] bg-deep p-6 text-white">
-            <span className="font-elegante text-2xl">Nenhuma sacola aberta</span>
+          <div className="flex flex-col gap-3 rounded-md bg-deep p-6 text-white">
+            <span className="titulo text-[26px]">Nenhuma sacola aberta</span>
             <Link href="/painel/sacola?nova=1" className="btn self-start bg-white text-deep">Abrir sacola</Link>
           </div>
         )}
         <div className="cartao flex flex-col gap-1.5">
           <span className="text-sm text-muted">Vendido {sacolas.length > 1 ? `nas ${sacolas.length} sacolas` : "na sacola"}</span>
           <span className="text-3xl font-bold">{brl(totalVendido)}</span>
-          <span className="text-[13px] text-muted">{resumo.reduce((a, r) => a + r.vendidas, 0)} peças vendidas</span>
+          <span className="text-[13px] text-muted">{resumo.reduce((a, r) => a + r.vendidas, 0)} produtos vendidos</span>
         </div>
-        <div className="flex flex-col gap-1.5 rounded-[28px] bg-soft p-6">
+        <div className="flex flex-col gap-1.5 rounded-md bg-soft p-6">
           <span className="text-sm text-muted">Seu lucro</span>
           <span className="text-3xl font-bold text-deep">{brl(lucro)}</span>
           <span className="text-[13px] text-muted">
@@ -133,9 +133,9 @@ export default async function PainelPage() {
 
       <section className="flex flex-wrap gap-4">
         <div className="cartao flex min-w-0 flex-[2_1_480px] flex-col gap-4">
-          <h2 className="titulo text-2xl">Últimas <span className="italic text-deep">vendas</span></h2>
+          <h2 className="titulo text-2xl">Últimas vendas</h2>
           {listaVendas.length === 0 ? (
-            <p className="rounded-2xl border-[1.5px] border-dashed border-petal p-6 text-center text-muted">
+            <p className="rounded-md border-[1.5px] border-dashed border-petal p-6 text-center text-muted">
               Nenhuma venda nesta sacola ainda. <Link href="/painel/vender" className="font-bold text-deep">Fazer a primeira</Link>
             </p>
           ) : (
@@ -147,7 +147,7 @@ export default async function PainelPage() {
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">
-                      {v.venda_itens?.map((i) => `${i.produto_nome} (${i.tamanho})`).join(", ")}
+                      {v.venda_itens?.map((i) => comTamanho(i.produto_nome, i.tamanho)).join(", ")}
                     </span>
                     <span className="text-xs text-muted">
                       {dataCurta(v.criado_em)}{v.cliente_nome ? ` · ${v.cliente_nome}` : ""}
@@ -200,8 +200,8 @@ export default async function PainelPage() {
             })}
             <Link href="/painel/caderninho" className="btn-secundario h-11 text-sm">Abrir o caderninho</Link>
           </div>
-          <div className="flex flex-col gap-3 rounded-[28px] bg-soft p-6">
-            <h2 className="text-[17px] font-bold">Mais vendidas</h2>
+          <div className="flex flex-col gap-3 rounded-md bg-soft p-6">
+            <h2 className="text-[17px] font-bold">Mais vendidos</h2>
             {maisVendidas.length === 0 && <p className="text-sm text-muted">Aparece aqui depois das primeiras vendas.</p>}
             {maisVendidas.map(([nome, qtd]) => (
               <div key={nome} className="flex justify-between gap-3 text-sm">

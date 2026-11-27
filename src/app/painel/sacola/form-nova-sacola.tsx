@@ -28,7 +28,7 @@ export function FormNovaSacola({ empresas }: { empresas: Fornecedora[] }) {
 
   return (
     <form action={acao} className="cartao flex max-w-2xl flex-col gap-4">
-      {estado?.erro && <p role="alert" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
+      {estado?.erro && <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="rotulo mb-2">De qual empresa é a sacola?</legend>

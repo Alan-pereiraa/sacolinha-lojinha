@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getMinhaLoja } from "@/lib/loja";
 import { brl, iniciais } from "@/lib/formatar";
+import { comTamanho } from "@/lib/tamanhos";
 import { hojeBrasil, linkCobranca, montarMensagem, statusDaParcela } from "@/lib/cobranca";
 import { evolutionConfigurada } from "@/lib/evolution";
 import type { Parcela } from "@/lib/tipos";
@@ -59,7 +60,7 @@ export default async function CaderninhoPage({ searchParams }: PageProps<"/paine
         <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           <div className="cartao"><p className="text-sm text-muted">A receber</p><p className="text-3xl font-bold text-deep">{brl(totalAberto)}</p></div>
           <div className="cartao"><p className="text-sm text-muted">Vence nos próximos 7 dias</p><p className="text-3xl font-bold">{brl(seteDias)}</p></div>
-          <div className={`rounded-[28px] p-6 ${atrasado > 0 ? "bg-[#FFF1D6]" : "bg-white"}`}>
+          <div className={`rounded-md p-6 ${atrasado > 0 ? "bg-[#FFF1D6]" : "bg-white"}`}>
             <p className="text-sm text-muted">Atrasado</p>
             <p className={`text-3xl font-bold ${atrasado > 0 ? "text-[#9A3412]" : ""}`}>{brl(atrasado)}</p>
           </div>
@@ -81,14 +82,14 @@ export default async function CaderninhoPage({ searchParams }: PageProps<"/paine
 
           {grupos.size === 0 && (
             <p className="cartao text-center text-muted">
-              {verRecebidas ? "Nada recebido nos últimos 30 dias." : "Ninguém devendo. Que beleza! 💕"}
+              {verRecebidas ? "Nada recebido nos últimos 30 dias." : "Ninguém devendo. Que beleza!"}
             </p>
           )}
 
           {[...grupos.entries()].map(([vendaId, { venda, parcelas: ps }]) => {
             const nome = venda?.cliente_nome ?? "Sem nome";
             const devendo = ps.filter((p) => !p.pago_em).reduce((a, p) => a + Number(p.valor), 0);
-            const pecas = venda?.venda_itens?.map((i) => `${i.produto_nome} (${i.tamanho})`).join(", ");
+            const pecas = venda?.venda_itens?.map((i) => comTamanho(i.produto_nome, i.tamanho)).join(", ");
             return (
               <article key={vendaId} className="cartao flex flex-col gap-3">
                 <div className="flex items-start gap-3">
@@ -104,7 +105,7 @@ export default async function CaderninhoPage({ searchParams }: PageProps<"/paine
                 </div>
 
                 {!verRecebidas && venda?.cliente_whatsapp && (
-                  <form action={ligarCobrancaDaVenda.bind(null, vendaId, !venda.cobranca_automatica)} className="flex items-center justify-between gap-3 rounded-2xl bg-blush px-3.5 py-2.5 text-sm">
+                  <form action={ligarCobrancaDaVenda.bind(null, vendaId, !venda.cobranca_automatica)} className="flex items-center justify-between gap-3 rounded-md bg-blush px-3.5 py-2.5 text-sm">
                     <span>Lembretes automáticos: <strong>{venda.cobranca_automatica ? "ligados" : "desligados"}</strong></span>
                     <button className="font-bold text-deep">{venda.cobranca_automatica ? "Desligar" : "Ligar"}</button>
                   </form>

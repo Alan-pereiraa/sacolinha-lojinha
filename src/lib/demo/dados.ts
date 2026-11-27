@@ -26,25 +26,26 @@ export function dadosIniciais(): Record<string, Linha[]> {
   const agora = new Date();
   const diasAtras = (d: number) => new Date(agora.getTime() - d * 86_400_000).toISOString();
 
-  const produtos: [string, string, number, string, [string, number, number][]][] = [
-    ["Conjunto Renda Rosé", "conjuntos", 89.9, "Renda macia, bojo leve sem aro e calcinha com cós em renda.", [["40", 1, 1], ["42", 1, 2], ["44", 0, 1], ["46", 2, 0]]],
-    ["Sutiã Push-up Delicate", "sutias", 59.9, "Bojo com efeito push-up e alças reguláveis.", [["40", 2, 0], ["42", 1, 1], ["44", 1, 1]]],
-    ["Calcinha Fio Renda", "calcinhas", 24.9, "Renda delicada e elástico que não marca.", [["P", 3, 2], ["M", 2, 4], ["G", 2, 2], ["GG", 0, 1]]],
-    ["Body Rendado Noite", "bodies", 99.9, "Body todo em renda com fechamento em colchetes.", [["P", 1, 0], ["M", 0, 1]]],
-    ["Camisola Cetim Blush", "camisolas", 79.9, "Cetim leve com alças finas e acabamento em renda.", [["M", 1, 1], ["G", 1, 0]]],
-    ["Calcinha Cintura Alta", "calcinhas", 29.9, "Microfibra com cintura alta e toque gelado.", [["M", 2, 1], ["G", 2, 0], ["GG", 1, 1]]],
-    ["Conjunto Tule Bordado", "conjuntos", 109.9, "Tule transparente com bordado floral.", [["42", 1, 0], ["44", 1, 1]]],
-    ["Body Cavado Liso", "bodies", 84.9, "Liso, cavado e confortável para o dia a dia.", [["P", 1, 0], ["M", 1, 0], ["G", 1, 0]]],
+  // [nome, categoria, preço, descrição, cor, [tamanho, estoque, vendidos][]] — "Único" = sem tamanho
+  const produtos: [string, string, number, string, string, [string, number, number][]][] = [
+    ["Camisa Brasil Torcedor 2026", "Camisas de time", 149.9, "Tecido leve com tecnologia que seca rápido. Escudo bordado.", "Amarela", [["P", 1, 1], ["M", 1, 2], ["G", 0, 1], ["GG", 2, 0]]],
+    ["Anel Solitário Prata 925", "Semijoias", 59.9, "Prata 925 com zircônia. Acompanha saquinho para presente.", "Prata", [["Único", 3, 2]]],
+    ["Brinco Argola Dourada", "Semijoias", 39.9, "Banho de ouro 18k, antialérgico. Argola média de 3 cm.", "Dourado", [["Único", 4, 3]]],
+    ["Perfume Amadeirado 100 ml", "Perfumes", 129.9, "Notas de cedro, âmbar e baunilha. Fixação longa.", "", [["Único", 2, 1]]],
+    ["Tênis Corrida Leve", "Tênis", 299.9, "Solado com amortecimento e cabedal respirável.", "Preto", [["38", 1, 0], ["39", 1, 1], ["40", 0, 1], ["41", 1, 0]]],
+    ["Camiseta Dry Fit Treino", "Camisetas", 69.9, "Tecido dry fit que não amassa. Ótima para treino.", "Preta", [["M", 2, 1], ["G", 2, 0], ["GG", 1, 1]]],
+    ["Colar Ponto de Luz", "Semijoias", 49.9, "Corrente veneziana 45 cm com pingente de zircônia.", "Dourado", [["Único", 2, 1]]],
+    ["Camisa Flamengo Home", "Camisas de time", 159.9, "Versão torcedor, gola V, escudo emborrachado.", "Vermelha e preta", [["M", 1, 0], ["G", 1, 0], ["GG", 1, 0]]],
   ];
 
   const linhasProdutos: Linha[] = [];
   const linhasVariantes: Linha[] = [];
   let n = 100;
-  produtos.forEach(([nome, categoria, preco, descricao, tams], i) => {
+  produtos.forEach(([nome, categoria, preco, descricao, cor, tams], i) => {
     const pid = id(10 + i);
     linhasProdutos.push({
-      id: pid, loja_id: LOJA_ID, sacola_id: i >= 6 ? SACOLA2_ID : SACOLA_ID, nome, categoria, preco, descricao,
-      cor: "Rosé", fotos: [], visivel: true, novidade_enviada_em: i < 3 ? diasAtras(5) : null,
+      id: pid, loja_id: LOJA_ID, sacola_id: categoria === "Semijoias" ? SACOLA2_ID : SACOLA_ID, nome, categoria, preco, descricao,
+      cor: cor || null, fotos: [], visivel: true, novidade_enviada_em: i < 3 ? diasAtras(5) : null,
       criado_em: diasAtras(14 - i),
     });
     tams.forEach(([tamanho, estoque, vendidos]) => {
@@ -75,30 +76,31 @@ export function dadosIniciais(): Record<string, Linha[]> {
     })),
   });
   const vendas = [
-    venda(1, 0, "pix", 89.9, [["Conjunto Renda Rosé", "42"]]),
-    venda(2, 1, "cartao", 74.7, [["Calcinha Fio Renda", "M"], ["Calcinha Fio Renda", "M"], ["Calcinha Fio Renda", "P"]]),
-    venda(3, 2, "fiado", 99.9, [["Body Rendado Noite", "M"]], "Juliana Costa", "5542999991111", [-3, 28, 58]),
-    venda(4, 3, "dinheiro", 79.9, [["Camisola Cetim Blush", "M"]]),
-    venda(5, 4, "fiado", 59.9, [["Sutiã Push-up Delicate", "44"]], "Patrícia do salão", "5542999992222", [1]),
-    venda(6, 6, "pix", 119.6, [["Calcinha Cintura Alta", "M"], ["Calcinha Fio Renda", "G"], ["Sutiã Push-up Delicate", "42"]]),
-    venda(7, 9, "fiado", 109.9, [["Conjunto Tule Bordado", "44"]], "Larissa Ramos", null, [12, 46]),
+    venda(1, 0, "pix", 149.9, [["Camisa Brasil Torcedor 2026", "M"]]),
+    venda(2, 1, "cartao", 119.7, [["Brinco Argola Dourada", "Único"], ["Brinco Argola Dourada", "Único"], ["Brinco Argola Dourada", "Único"]]),
+    venda(3, 2, "fiado", 299.9, [["Tênis Corrida Leve", "40"]], "Juliana Costa", "5542999991111", [-3, 28, 58]),
+    venda(4, 3, "dinheiro", 129.9, [["Perfume Amadeirado 100 ml", "Único"]]),
+    venda(5, 4, "fiado", 59.9, [["Anel Solitário Prata 925", "Único"]], "Carlos da oficina", "5542999992222", [1]),
+    venda(6, 6, "pix", 189.7, [["Camiseta Dry Fit Treino", "M"], ["Colar Ponto de Luz", "Único"], ["Camiseta Dry Fit Treino", "GG"]]),
+    venda(7, 9, "fiado", 149.9, [["Camisa Brasil Torcedor 2026", "P"]], "Larissa Ramos", null, [12, 46]),
   ];
 
   return {
     lojas: [{
-      id: LOJA_ID, dono_id: DEMO_USER.id, nome: "Boutique Rosé", slug: "boutique-rose", cidade: "Guarapuava, PR",
-      whatsapp: "5542999990000", tema: "rosa", fonte: "elegante", formato: "arco", logo_url: null, capa_url: null,
+      id: LOJA_ID, dono_id: DEMO_USER.id, nome: "Mania Store", slug: "mania-store", cidade: "Guarapuava, PR",
+      whatsapp: "5542999990000", tema: "neutro", fonte: "esportiva", formato: "reto",
+      segmento: "variados", categorias: ["Camisas de time", "Camisetas", "Tênis", "Semijoias", "Perfumes", "Outros"], logo_url: null, capa_url: null,
       wa_instancia: null, wa_grupo_id: null, wa_grupo_nome: null, criado_em: diasAtras(20),
       cobranca_ativa: true, cobranca_dias_antes: 1, cobranca_repetir_dias: 3, cobranca_max_atraso: 3,
-      cobranca_mensagem: null, chave_pix: "boutiquerose@email.com",
+      cobranca_mensagem: null, chave_pix: "maniastore@email.com",
       cor_personalizada: null, aviso_topo: null, destaque_etiqueta: null, destaque_titulo: null, destaque_texto: null,
       destaque_botao: null, novidades_titulo: null, sobre_titulo: null,
-      sobre_texto: "Revendo lingerie há 3 anos aqui em Guarapuava. Atendo pelo WhatsApp, separo as peças e entrego em casa.",
-      contato_texto: null, vantagens: null, secoes: null, instagram: "boutiquerose", tiktok: null,
+      sobre_texto: "Revendo camisas de time, tênis, semijoias e perfumes aqui em Guarapuava. Atendo pelo WhatsApp e entrego em casa.",
+      contato_texto: null, vantagens: null, secoes: null, instagram: "maniastore", tiktok: null,
     }],
     fornecedoras: [
-      { id: EMPRESA1, loja_id: LOJA_ID, nome: "Lingerie Bella", percentual_lucro: 30, prazo_dias: 60, criado_em: diasAtras(20) },
-      { id: EMPRESA2, loja_id: LOJA_ID, nome: "Flor de Renda", percentual_lucro: 35, prazo_dias: 45, criado_em: diasAtras(8) },
+      { id: EMPRESA1, loja_id: LOJA_ID, nome: "Distribuidora Center", percentual_lucro: 30, prazo_dias: 60, criado_em: diasAtras(20) },
+      { id: EMPRESA2, loja_id: LOJA_ID, nome: "Brilho Semijoias", percentual_lucro: 35, prazo_dias: 45, criado_em: diasAtras(8) },
     ],
     sacolas: [{
       id: SACOLA2_ID, loja_id: LOJA_ID, fornecedora_id: EMPRESA2, nome: "Sacola de Novembro", recebida_em: diasAtras(8).slice(0, 10),

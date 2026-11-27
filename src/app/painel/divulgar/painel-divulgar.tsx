@@ -33,7 +33,7 @@ export function PainelDivulgar({
   const [selecionados, setSelecionados] = useState<string[]>(
     produtos.filter((p) => !p.novidade_enviada_em).slice(0, 8).map((p) => p.id),
   );
-  const [abertura, setAbertura] = useState(`Oii, gente! 💕 Chegou sacola nova na ${lojaNome}. Olha só as novidades:`);
+  const [abertura, setAbertura] = useState(`Olá, pessoal! Chegou novidade na ${lojaNome}. Confira:`);
   const [pendente, iniciar] = useTransition();
 
   // Estado inicial e, enquanto houver QR na tela, consulta a cada 3s se já conectou
@@ -88,8 +88,8 @@ export function PainelDivulgar({
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[2_1_460px] flex-col gap-5">
-        {erro && <p role="alert" className="rounded-2xl bg-[#FFF1D6] px-4 py-3 text-sm font-semibold text-[#7A4A00]">{erro}</p>}
-        {aviso && <p role="status" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">{aviso}</p>}
+        {erro && <p role="alert" className="rounded-md bg-[#FFF1D6] px-4 py-3 text-sm font-semibold text-[#7A4A00]">{erro}</p>}
+        {aviso && <p role="status" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">{aviso}</p>}
 
         {/* 1. Conexão */}
         <section className="cartao flex flex-col gap-4">
@@ -112,7 +112,7 @@ export function PainelDivulgar({
           {qr && !conectado && (
             <div className="flex flex-wrap items-center gap-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qr} alt="QR code para conectar o WhatsApp" className="size-56 rounded-2xl border border-petal bg-white p-2" />
+              <img src={qr} alt="QR code para conectar o WhatsApp" className="size-56 rounded-md border border-petal bg-white p-2" />
               <ol className="flex max-w-xs list-decimal flex-col gap-1.5 pl-5 text-sm">
                 <li>Abra o WhatsApp no celular</li>
                 <li>Toque em <strong>Aparelhos conectados</strong></li>
@@ -132,7 +132,7 @@ export function PainelDivulgar({
         <section className={`cartao flex flex-col gap-3 ${conectado ? "" : "opacity-50"}`}>
           <h2 className="font-bold">2 · Grupo das clientes</h2>
           {grupo && !grupos && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-soft px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-soft px-4 py-3">
               <span className="flex items-center gap-2 font-semibold"><IconeCheck tamanho={18} className="text-deep" /> {grupo.nome}</span>
               <button onClick={carregarGrupos} disabled={!conectado || pendente} className="text-sm font-bold text-deep">Trocar</button>
             </div>
@@ -168,7 +168,7 @@ export function PainelDivulgar({
           </div>
           <label htmlFor="abertura" className="rotulo">Mensagem de abertura (opcional)</label>
           <textarea id="abertura" rows={2} value={abertura} onChange={(e) => setAbertura(e.target.value)} className="campo h-auto py-3" />
-          {produtos.length === 0 && <p className="text-sm text-muted">Cadastre peças com estoque para divulgar.</p>}
+          {produtos.length === 0 && <p className="text-sm text-muted">Cadastre produtos com estoque para divulgar.</p>}
           <ul className="flex flex-col">
             {produtos.map((p) => {
               const on = selecionados.includes(p.id);
@@ -181,7 +181,7 @@ export function PainelDivulgar({
                       onChange={() => setSelecionados((s) => (on ? s.filter((x) => x !== p.id) : [...s, p.id]))}
                       className="size-5 accent-[var(--deep)]"
                     />
-                    <FotoPeca foto={miniatura(p.fotos[0])} categoria={p.categoria} alt="" className="h-14 w-11 shrink-0 rounded-t-full rounded-b-md" tamanhoIlustracao={30} />
+                    <FotoPeca foto={miniatura(p.fotos[0])} categoria={p.categoria} alt="" className="h-14 w-11 shrink-0 rounded-sm" tamanhoIlustracao={30} />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold">{p.nome}</span>
                       <span className="text-xs text-muted">
@@ -197,24 +197,24 @@ export function PainelDivulgar({
       </div>
 
       <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 lg:sticky lg:top-6">
-        <section className="flex flex-col gap-3 rounded-[28px] bg-[#E7DDD3] p-5">
+        <section className="flex flex-col gap-3 rounded-md bg-[#E7DDD3] p-5">
           <span className="text-xs font-bold tracking-widest text-[#5C4A3D] uppercase">Prévia no grupo</span>
           {exemplo ? (
-            <div className="flex max-w-[300px] flex-col gap-2 self-end rounded-2xl rounded-tr-sm bg-[#D9FDD3] p-1.5 text-[14px] text-[#111B21] shadow-sm">
+            <div className="flex max-w-[300px] flex-col gap-2 self-end rounded-md rounded-tr-sm bg-[#D9FDD3] p-1.5 text-[14px] text-[#111B21] shadow-sm">
               <FotoPeca foto={exemplo.fotos[0]} categoria={exemplo.categoria} alt="" className="aspect-square w-full rounded-xl" tamanhoIlustracao={90} />
               <p className="px-1.5 pb-1 whitespace-pre-line">
                 {legendaDaPeca(exemplo, lojaNome, `${site || ""}/${lojaSlug}/p/…`).replace(/\*/g, "")}
               </p>
             </div>
           ) : (
-            <p className="text-sm text-[#5C4A3D]">Escolha uma peça para ver como fica.</p>
+            <p className="text-sm text-[#5C4A3D]">Escolha um produto para ver como fica.</p>
           )}
         </section>
         <button onClick={enviar} disabled={!conectado || !grupo || selecionados.length === 0 || pendente} className="btn-primario h-14 text-base">
-          {pendente ? "Enviando… (leva alguns segundos por peça)" : `Enviar ${selecionados.length} para o grupo`}
+          {pendente ? "Enviando… (leva alguns segundos por produto)" : `Enviar ${selecionados.length} para o grupo`}
         </button>
         <p className="text-xs leading-relaxed text-muted">
-          As peças vão uma por vez, com intervalo, para parecer envio normal. Evite mandar muitas vezes por dia: a conexão não é oficial do WhatsApp e excesso pode bloquear o número.
+          Os produtos vão um por vez, com intervalo, para parecer envio normal. Evite mandar muitas vezes por dia: a conexão não é oficial do WhatsApp e excesso pode bloquear o número.
         </p>
       </aside>
     </div>

@@ -31,20 +31,20 @@ export function FormCobranca({ loja, whatsConectado, hoje }: { loja: Config; wha
   return (
     <form action={acao} className="cartao flex flex-col gap-4">
       <div>
-        <h2 className="titulo text-2xl">Lembretes no <span className="italic text-deep">WhatsApp</span></h2>
+        <h2 className="titulo text-2xl">Lembretes no WhatsApp</h2>
         <p className="text-sm text-muted">Saem todo dia por volta das 9h, só para vendas com WhatsApp e lembretes ligados.</p>
       </div>
 
       {!whatsConectado && (
-        <p className="rounded-2xl bg-[#FFF1D6] px-3.5 py-3 text-[13px] text-[#5C3A00]">
+        <p className="rounded-md bg-[#FFF1D6] px-3.5 py-3 text-[13px] text-[#5C3A00]">
           O WhatsApp da loja ainda não está conectado, então os lembretes automáticos não saem. Enquanto isso, use “Abrir no WhatsApp” em cada parcela.{" "}
           <Link href="/painel/divulgar" className="font-bold underline">Conectar</Link>
         </p>
       )}
-      {estado?.erro && <p role="alert" className="rounded-2xl bg-soft px-3.5 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
-      {estado?.ok && <p role="status" className="rounded-2xl bg-soft px-3.5 py-3 text-sm font-semibold text-deep">{estado.ok}</p>}
+      {estado?.erro && <p role="alert" className="rounded-md bg-soft px-3.5 py-3 text-sm font-semibold text-deep">{estado.erro}</p>}
+      {estado?.ok && <p role="status" className="rounded-md bg-soft px-3.5 py-3 text-sm font-semibold text-deep">{estado.ok}</p>}
 
-      <label className="flex items-center justify-between gap-3 rounded-2xl bg-blush px-4 py-3">
+      <label className="flex items-center justify-between gap-3 rounded-md bg-blush px-4 py-3">
         <span className="font-semibold">Cobrança automática</span>
         <input type="checkbox" name="cobranca_ativa" defaultChecked={loja.cobranca_ativa} className="size-6 accent-[var(--deep)]" />
       </label>
@@ -86,9 +86,9 @@ export function FormCobranca({ loja, whatsConectado, hoje }: { loja: Config; wha
         </p>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-[20px] bg-[#E7DDD3] p-3">
+      <div className="flex flex-col gap-2 rounded-md bg-[#E7DDD3] p-3">
         <span className="text-[11px] font-bold tracking-widest text-[#5C4A3D] uppercase">Prévia</span>
-        <p className="self-end rounded-2xl rounded-tr-sm bg-[#D9FDD3] px-3 py-2 text-[14px] whitespace-pre-line text-[#111B21] shadow-sm">{previa}</p>
+        <p className="self-end rounded-md rounded-tr-sm bg-[#D9FDD3] px-3 py-2 text-[14px] whitespace-pre-line text-[#111B21] shadow-sm">{previa}</p>
       </div>
 
       <button disabled={salvando} className="btn-primario">{salvando ? "Salvando…" : "Salvar lembretes"}</button>

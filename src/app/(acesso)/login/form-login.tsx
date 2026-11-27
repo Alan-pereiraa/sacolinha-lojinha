@@ -13,24 +13,24 @@ export function FormLogin({ voltar, erroLink, demo }: { voltar: string; erroLink
     <form action={acao} className="flex w-full max-w-md flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <h1 className="titulo text-[28px] leading-tight text-balance sm:text-[30px]">
-          Que bom te ver <span className="italic text-deep">de novo</span>
+          Que bom te ver de novo
         </h1>
         <p className="text-muted">Entre para cuidar da sua loja.</p>
       </div>
 
       <AvisoConfig />
       {demo && (
-        <p className="rounded-2xl bg-soft px-4 py-3 text-sm text-ink">
+        <p className="rounded-md bg-soft px-4 py-3 text-sm text-ink">
           <strong>Demonstração:</strong> digite qualquer e-mail e senha para entrar no painel de exemplo.
         </p>
       )}
       {erroLink && !estado?.erro && (
-        <p role="alert" className="rounded-2xl bg-soft px-4 py-3 text-sm text-ink">
+        <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm text-ink">
           O link expirou ou já foi usado. Entre com sua senha ou peça um link novo.
         </p>
       )}
       {estado?.erro && (
-        <p role="alert" className="rounded-2xl bg-soft px-4 py-3 text-sm font-semibold text-deep">
+        <p role="alert" className="rounded-md bg-soft px-4 py-3 text-sm font-semibold text-deep">
           {estado.erro}
         </p>
       )}
@@ -45,7 +45,7 @@ export function FormLogin({ voltar, erroLink, demo }: { voltar: string; erroLink
           <label htmlFor="senha" className="rotulo">Senha</label>
           <Link href="/esqueci" className="text-sm font-semibold text-deep">Esqueci minha senha</Link>
         </div>
-        <div className="flex h-13 items-center rounded-2xl border border-petal bg-white pr-1.5 pl-4 focus-within:border-deep">
+        <div className="flex h-13 items-center rounded-md border border-petal bg-white pr-1.5 pl-4 focus-within:border-deep">
           <input
             id="senha"
             name="senha"

@@ -77,8 +77,8 @@ export async function desconectarWhatsApp() {
 export async function enviarNovidades(produtoIds: string[], mensagemAbertura: string) {
   const { supabase, loja } = await getMinhaLoja();
   if (!loja.wa_instancia || !loja.wa_grupo_id) return { erro: "Conecte o WhatsApp e escolha o grupo." };
-  if (produtoIds.length === 0) return { erro: "Escolha pelo menos uma peça." };
-  if (produtoIds.length > 15) return { erro: "Envie no máximo 15 peças por vez, para não parecer spam." };
+  if (produtoIds.length === 0) return { erro: "Escolha pelo menos um produto." };
+  if (produtoIds.length > 15) return { erro: "Envie no máximo 15 produtos por vez, para não parecer spam." };
 
   const { data } = await supabase
     .from("produtos")
