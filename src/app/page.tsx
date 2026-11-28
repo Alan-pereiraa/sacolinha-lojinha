@@ -61,7 +61,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 ].map((c) => (
                   <div key={c.n} className="flex flex-col overflow-hidden rounded-2xl bg-background">
                     <div className="flex aspect-square items-center justify-center bg-muted">
-                      <SimboloSacolinha tamanho={48} sacola="var(--deep)" faixa="var(--petal)" />
+                      <SimboloSacolinha tamanho={48} />
                     </div>
                     <div className="flex flex-col gap-0.5 p-3">
                       <span className="text-[13px]">{c.n}</span>
