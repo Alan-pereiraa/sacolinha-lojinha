@@ -93,7 +93,7 @@ export function FormCobranca({ loja, whatsConectado, hoje }: { loja: Config; wha
       </div>
 
       <div className="flex flex-col gap-2 rounded-md bg-[#E7DDD3] p-3">
-        <span className="text-[11px] font-bold tracking-widest text-[#5C4A3D] uppercase">Prévia</span>
+        <span className="text-[11px] font-bold text-[#5C4A3D]">Prévia</span>
         <p className="self-end rounded-md rounded-tr-sm bg-[#D9FDD3] px-3 py-2 text-[14px] whitespace-pre-line text-[#111B21] shadow-sm">{previa}</p>
       </div>
 

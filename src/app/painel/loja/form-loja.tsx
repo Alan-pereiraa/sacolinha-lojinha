@@ -340,7 +340,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
                 <input
                   type="color"
                   aria-label="Escolher qualquer cor"
-                  value={corValida ? cor : "#2563eb"}
+                  value={corValida ? cor : "#7c3aed"}
                   onChange={(e) => setCor(e.target.value)}
                   className="absolute inset-0 cursor-pointer opacity-0"
                 />
@@ -354,7 +354,7 @@ export function FormLoja({ loja, produtos }: { loja: Loja; produtos: Produto[] }
               id="cor-hex"
               value={cor}
               onChange={(e) => setCor(e.target.value.startsWith("#") || !e.target.value ? e.target.value : `#${e.target.value}`)}
-              placeholder="#2563EB"
+              placeholder="#7C3AED"
               maxLength={7}
               className="h-10 w-32 px-3 font-mono"
             />

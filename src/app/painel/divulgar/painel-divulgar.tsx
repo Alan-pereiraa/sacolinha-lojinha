@@ -202,7 +202,7 @@ export function PainelDivulgar({
 
       <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 lg:sticky lg:top-6">
         <section className="flex flex-col gap-3 rounded-md bg-[#E7DDD3] p-5">
-          <span className="text-xs font-bold tracking-widest text-[#5C4A3D] uppercase">Prévia no grupo</span>
+          <span className="text-xs font-bold text-[#5C4A3D]">Prévia no grupo</span>
           {exemplo ? (
             <div className="flex max-w-[300px] flex-col gap-2 self-end rounded-md rounded-tr-sm bg-[#D9FDD3] p-1.5 text-[14px] text-[#111B21] shadow-sm">
               <FotoPeca foto={exemplo.fotos[0]} categoria={exemplo.categoria} alt="" className="aspect-square w-full rounded-xl" tamanhoIlustracao={90} />

@@ -7,8 +7,8 @@
 /*
  * Design system: shadcn/ui (estilo radix-nova, base neutra).
  *
- * Visual padrão da Sacolinha (painel, login e página inicial): azul e branco, limpo,
- * cantos discretos e títulos fortes, no espírito das lojas de esporte e marketplaces.
+ * Visual padrão da Sacolinha (painel, login e página inicial): roxo e branco, leve e arredondado,
+ * com títulos em letra normal (Geist), como um app moderno.
  *
  * A paleta da loja (--deep, --petal, --soft, --blush, --ink, --muted-foreground) alimenta os
  * tokens do shadcn (--primary, --border, --muted…). A vitrine troca só a paleta e o --radius
@@ -16,12 +16,12 @@
  */
 :root {
   /* paleta da Sacolinha (a vitrine sobrescreve) */
-  --deep: #2563eb;
-  --petal: #e2e8f0;
-  --soft: #eef2f7;
-  --blush: #f5f7fa;
-  --ink: #0f172a;
-  --muted-foreground: #5b6474;
+  --deep: #7c3aed;
+  --petal: #e7e3f1;
+  --soft: #f3f0fa;
+  --blush: #f8f7fc;
+  --ink: #1e1b2e;
+  --muted-foreground: #635e73;
 
   /* tokens do shadcn/ui, derivados da paleta */
   --background: var(--blush);
@@ -46,7 +46,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.375rem;
+  --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--deep);
@@ -56,8 +56,8 @@
   --sidebar-border: var(--petal);
   --sidebar-ring: var(--deep);
 
-  /* botões em CAIXA ALTA no visual padrão (a vitrine pode trocar) */
-  --caixa-botao: uppercase;
+  /* botões em letra normal no visual padrão (a vitrine pode usar CAIXA ALTA) */
+  --caixa-botao: none;
 }
 
 @theme inline {
@@ -68,7 +68,7 @@
   --color-ink: var(--ink);
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Archivo Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-esportiva: "Archivo Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-elegante: "Fraunces Variable", ui-serif, Georgia, serif;
   --font-romantica: "Cormorant Garamond", ui-serif, Georgia, serif;
@@ -143,14 +143,14 @@
   @apply text-sm font-semibold;
 }
 @utility btn {
-  @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent px-5 text-[13px] font-bold tracking-[0.04em] whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/30 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
+  @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent px-5 text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/30 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
   text-transform: var(--caixa-botao);
 }
 @utility btn-primario {
   @apply btn bg-primary text-primary-foreground hover:bg-primary/85;
 }
 @utility btn-secundario {
-  @apply btn border-foreground bg-card text-foreground hover:bg-muted;
+  @apply btn border-border bg-card text-foreground hover:bg-muted;
 }
 @utility btn-suave {
   @apply btn bg-secondary text-secondary-foreground hover:bg-border;
@@ -158,9 +158,8 @@
 @utility cartao {
   @apply rounded-xl bg-card p-6 text-card-foreground ring-1 ring-foreground/10;
 }
-/* Títulos do painel e das telas da Sacolinha: largos, em caixa alta e apertados */
+/* Títulos do painel e das telas da Sacolinha */
 @utility titulo {
-  @apply font-heading font-extrabold tracking-[-0.01em] uppercase not-italic;
-  font-stretch: 80%;
-  line-height: 1;
+  @apply font-heading font-bold tracking-[-0.025em] not-italic;
+  line-height: 1.1;
 }

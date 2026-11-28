@@ -88,7 +88,7 @@ export function dadosIniciais(): Record<string, Linha[]> {
   return {
     lojas: [{
       id: LOJA_ID, dono_id: DEMO_USER.id, nome: "Mania Store", slug: "mania-store", cidade: "Guarapuava, PR",
-      whatsapp: "5542999990000", tema: "azul", fonte: "esportiva", formato: "reto",
+      whatsapp: "5542999990000", tema: "roxo", fonte: "moderna", formato: "suave",
       segmento: "variados", categorias: ["Camisas de time", "Camisetas", "Tênis", "Semijoias", "Perfumes", "Outros"], logo_url: null, capa_url: null,
       wa_instancia: null, wa_grupo_id: null, wa_grupo_nome: null, criado_em: diasAtras(20),
       cobranca_ativa: true, cobranca_dias_antes: 1, cobranca_repetir_dias: 3, cobranca_max_atraso: 3,

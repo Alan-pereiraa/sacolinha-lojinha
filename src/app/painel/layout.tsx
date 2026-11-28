@@ -29,7 +29,7 @@ export default async function PainelLayout({ children }: LayoutProps<"/painel">)
         <MenuLateral />
         <div className="mt-auto flex flex-col gap-2">
           <Link href={`/${loja.slug}`} target="_blank" className="flex flex-col gap-1 rounded-lg border p-3.5 transition-colors hover:border-foreground">
-            <span className="text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">Sua vitrine</span>
+            <span className="text-xs font-medium text-muted-foreground">Sua vitrine</span>
             <span className="truncate text-sm font-bold">sacolinha.app/{loja.slug} ↗</span>
           </Link>
           <form action={sair}>

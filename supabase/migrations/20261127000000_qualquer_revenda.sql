@@ -1,7 +1,7 @@
 -- Sacolinha para qualquer revenda (joias, roupas, cosméticos, camisetas de time…)
 --  • a loja diz o que revende (segmento) e tem as próprias categorias
 --  • a categoria do produto passa a ser texto livre (o nome que aparece na vitrine)
---  • novos temas para a vitrine; lojas novas começam no tema azul
+--  • novos temas para a vitrine; lojas novas começam no tema roxo
 --  • produto sem tamanho: a variante fica com tamanho "Único" (o app esconde)
 
 -- ─────────────────────────────────────────── segmento e categorias da loja
@@ -46,14 +46,14 @@ alter table public.lojas
 
 alter table public.lojas
   add constraint lojas_tema_check
-    check (tema in ('azul','neutro','marinho','vermelho','verde','rosa','lilas','pessego','salvia')),
+    check (tema in ('roxo','azul','neutro','marinho','vermelho','verde','rosa','lilas','pessego','salvia')),
   add constraint lojas_fonte_check
     check (fonte in ('esportiva','moderna','elegante','romantica')),
   add constraint lojas_formato_check
     check (formato in ('reto','suave','arco')),
-  alter column tema    set default 'azul',
+  alter column tema    set default 'roxo',
   alter column fonte   set default 'moderna',
-  alter column formato set default 'reto';
+  alter column formato set default 'suave';
 
 -- ─────────────────────────────────────────── tamanho: "Único" quando o produto não tem
 
@@ -87,7 +87,7 @@ begin
       lower(m->>'loja_slug'),
       nullif(m->>'cidade',''),
       nullif(regexp_replace(coalesce(m->>'whatsapp',''), '\D', '', 'g'), ''),
-      coalesce(nullif(m->>'tema',''), 'azul'),
+      coalesce(nullif(m->>'tema',''), 'roxo'),
       v_segmento
     )
     returning id into v_loja;

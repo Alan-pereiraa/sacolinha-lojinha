@@ -221,7 +221,7 @@ export function CaixaVenda({
 
         <section className="cartao flex flex-col gap-1">
           <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-[13px] font-bold tracking-widest text-muted-foreground uppercase">Produtos bipados</h2>
+            <h2 className="text-sm font-semibold text-muted-foreground">Produtos bipados</h2>
             <span className="text-[13px] text-muted-foreground">{qtdPecas} {qtdPecas === 1 ? "item" : "itens"}</span>
           </div>
           {itens.length === 0 && (
@@ -269,7 +269,7 @@ export function CaixaVenda({
         </section>
 
         <section className="cartao flex flex-col gap-3.5">
-          <h2 className="text-[13px] font-bold tracking-widest text-muted-foreground uppercase">Pagamento</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground">Pagamento</h2>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
             {FORMAS.map((f) => (
               <button

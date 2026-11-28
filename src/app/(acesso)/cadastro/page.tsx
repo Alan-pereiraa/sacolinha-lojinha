@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Criar conta" };
 export default function CadastroPage() {
   return (
     <div className="flex min-h-screen flex-wrap">
-      <aside className="flex flex-[1_1_380px] flex-col gap-10 bg-primary p-8 text-white sm:p-12">
+      <aside className="flex flex-[1_1_380px] flex-col gap-10 bg-gradient-to-br from-primary to-[#4C1D95] p-8 text-white sm:p-12">
         <Link href="/login" aria-label="Sacolinha, entrar" className="self-start"><LogoSacolinha variante="branca" tamanho={28} /></Link>
         <div className="flex flex-col gap-3">
           <h1 className="titulo text-4xl leading-[1.05] sm:text-5xl">

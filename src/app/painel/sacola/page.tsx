@@ -128,7 +128,7 @@ export default async function SacolaPage({ searchParams }: PageProps<"/painel/sa
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          {sacola.fornecedoras?.nome && <p className="text-xs font-bold tracking-[0.14em] text-primary uppercase">{sacola.fornecedoras.nome}</p>}
+          {sacola.fornecedoras?.nome && <p className="text-xs font-bold text-primary">{sacola.fornecedoras.nome}</p>}
           <h1 className="titulo text-4xl">{sacola.nome}</h1>
           <p className="text-sm text-muted-foreground">
             Recebida {dataCurta(sacola.recebida_em)} · devolver até {dataCurta(sacola.devolver_ate)} ·{" "}

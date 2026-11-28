@@ -32,7 +32,7 @@ export function MenuLateral() {
             href={href}
             aria-current={on ? "page" : undefined}
             className={`flex h-11 items-center gap-3 rounded-lg px-3.5 text-[15px] transition-colors ${
-              on ? "bg-sidebar-primary font-bold text-sidebar-primary-foreground" : "font-medium hover:bg-sidebar-accent"
+              on ? "bg-primary/10 font-semibold text-primary" : "font-medium text-foreground/80 hover:bg-sidebar-accent hover:text-foreground"
             }`}
           >
             <Icone />
@@ -70,7 +70,7 @@ export function MenuInferior() {
             key={href}
             href={href}
             aria-current={on ? "page" : undefined}
-            className={`flex min-w-14 flex-col items-center gap-0.5 py-1 text-[11px] ${on ? "font-bold text-foreground" : "font-semibold text-muted-foreground"}`}
+            className={`flex min-w-14 flex-col items-center gap-0.5 py-1 text-[11px] ${on ? "font-bold text-primary" : "font-semibold text-muted-foreground"}`}
           >
             <Icone tamanho={22} />
             {rotulo}

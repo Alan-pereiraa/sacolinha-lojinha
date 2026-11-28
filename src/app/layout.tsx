@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Vitrine online, vendas e acerto de sacolas para quem revende: roupas, cosméticos, semijoias e o que mais você vender.",
 };
 
-export const viewport: Viewport = { themeColor: "#2563EB" };
+export const viewport: Viewport = { themeColor: "#7C3AED" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

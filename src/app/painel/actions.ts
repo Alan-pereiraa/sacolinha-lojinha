@@ -612,7 +612,7 @@ const lojaSchema = z.object({
   nome: z.string().trim().min(2, "Dê um nome para a loja.").max(60),
   cidade: z.string().trim().max(60).optional(),
   whatsapp: z.string().transform((v) => v.replace(/\D/g, "")).refine((v) => v.length >= 10 && v.length <= 13, "WhatsApp inválido."),
-  tema: z.enum(["azul", "neutro", "marinho", "vermelho", "verde", "rosa", "lilas", "pessego", "salvia"]),
+  tema: z.enum(["roxo", "azul", "neutro", "marinho", "vermelho", "verde", "rosa", "lilas", "pessego", "salvia"]),
   cor_personalizada: z.union([z.string().regex(/^#[0-9a-fA-F]{6}$/), z.literal("")]).optional().default(""),
   fonte: z.enum(["esportiva", "moderna", "elegante", "romantica"]),
   formato: z.enum(["reto", "suave", "arco"]),

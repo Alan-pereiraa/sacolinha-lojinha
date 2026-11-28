@@ -1,16 +1,17 @@
 import type { CSSProperties } from "react";
 
-export type TemaId = "azul" | "neutro" | "marinho" | "vermelho" | "verde" | "rosa" | "lilas" | "pessego" | "salvia";
+export type TemaId = "roxo" | "azul" | "neutro" | "marinho" | "vermelho" | "verde" | "rosa" | "lilas" | "pessego" | "salvia";
 export type FonteId = "esportiva" | "moderna" | "elegante" | "romantica";
 export type FormatoId = "reto" | "suave" | "arco";
 
 type Paleta = { deep: string; petal: string; soft: string; blush: string; ink: string; muted: string };
 
-/** Visual padrão da Sacolinha (painel, login e lojas novas): azul e branco. */
-export const PALETA_PADRAO: Paleta = { deep: "#2563EB", petal: "#E2E8F0", soft: "#EEF2F7", blush: "#F5F7FA", ink: "#0F172A", muted: "#5B6474" };
+/** Visual padrão da Sacolinha (painel, login e lojas novas): roxo e branco. */
+export const PALETA_PADRAO: Paleta = { deep: "#7C3AED", petal: "#E7E3F1", soft: "#F3F0FA", blush: "#F8F7FC", ink: "#1E1B2E", muted: "#635E73" };
 
 export const TEMAS: Record<TemaId, { nome: string; cores: Paleta }> = {
-  azul:     { nome: "Azul",     cores: PALETA_PADRAO },
+  roxo:     { nome: "Roxo",     cores: PALETA_PADRAO },
+  azul:     { nome: "Azul",     cores: { deep: "#2563EB", petal: "#E2E8F0", soft: "#EEF2F7", blush: "#F5F7FA", ink: "#0F172A", muted: "#5B6474" } },
   neutro:   { nome: "Preto",    cores: { deep: "#111111", petal: "#E3E3E3", soft: "#F1F1F1", blush: "#F6F6F6", ink: "#111111", muted: "#5F5F5F" } },
   marinho:  { nome: "Marinho",  cores: { deep: "#1A3A8F", petal: "#D3DCF2", soft: "#E8EDF9", blush: "#F6F8FC", ink: "#0E1A38", muted: "#4A5675" } },
   vermelho: { nome: "Vermelho", cores: { deep: "#C1121F", petal: "#F4CFCF", soft: "#FBE7E7", blush: "#FDF7F7", ink: "#2B0A0C", muted: "#6E3E40" } },
@@ -24,7 +25,7 @@ export const TEMAS: Record<TemaId, { nome: string; cores: Paleta }> = {
 /** caixa: botões em CAIXA ALTA (combina com letras retas) ou normais (com as letras delicadas). */
 export const FONTES: Record<FonteId, { nome: string; classe: string; caixaAlta: boolean }> = {
   esportiva: { nome: "Esportiva", classe: "font-esportiva font-extrabold uppercase not-italic tracking-tight [font-stretch:80%]", caixaAlta: true },
-  moderna:   { nome: "Moderna",   classe: "font-sans font-bold not-italic", caixaAlta: true },
+  moderna:   { nome: "Moderna",   classe: "font-sans font-bold not-italic tracking-tight", caixaAlta: false },
   elegante:  { nome: "Elegante",  classe: "font-elegante italic", caixaAlta: false },
   romantica: { nome: "Romântica", classe: "font-romantica italic font-semibold", caixaAlta: false },
 };
@@ -101,7 +102,7 @@ export const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
 /** Cores efetivas da loja: a cor livre (se houver) ou o tema pronto. */
 export function coresDaLoja(tema: string | null | undefined, cor?: string | null): Paleta {
   if (cor && COR_VALIDA.test(cor)) return paletaDeCor(cor);
-  return (TEMAS[tema as TemaId] ?? TEMAS.azul).cores;
+  return (TEMAS[tema as TemaId] ?? TEMAS.roxo).cores;
 }
 
 /**
@@ -149,7 +150,7 @@ export function fonteDaLoja(fonte: string | null | undefined) {
 }
 
 export function formatoDaLoja(formato: string | null | undefined) {
-  return FORMATOS[formato as FormatoId] ?? FORMATOS.reto;
+  return FORMATOS[formato as FormatoId] ?? FORMATOS.suave;
 }
 
 export const TEMA_IDS = Object.keys(TEMAS) as TemaId[];

@@ -292,7 +292,7 @@ export function Bipagem({
 
         <Card size="sm">
           <CardHeader>
-            <CardTitle className="text-sm font-bold uppercase">Valores para os próximos</CardTitle>
+            <CardTitle className="text-base font-semibold">Valores para os próximos</CardTitle>
             <CardDescription>Cada etiqueta nova já entra com esses valores.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -325,8 +325,8 @@ export function Bipagem({
           ].map((n) => (
             <Card key={n.r} size="sm">
               <CardContent className="flex flex-col">
-                <span className="text-xs font-semibold text-muted-foreground uppercase">{n.r}</span>
-                <span className="font-heading text-3xl font-extrabold">{n.v}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{n.r}</span>
+                <span className="font-heading text-3xl font-bold tracking-tight">{n.v}</span>
               </CardContent>
             </Card>
           ))}
@@ -359,7 +359,7 @@ export function Bipagem({
             {novos.length > 0 && (
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-sm font-bold uppercase">Novos · complete nome e preço</h2>
+                  <h2 className="text-base font-semibold">Novos · complete nome e preço</h2>
                   <Badge variant="secondary">{prontos.length} de {novos.length} prontos</Badge>
                 </div>
                 <ul className="flex flex-col gap-2">{novos.map((i, idx) => linhaNova(i, idx, novos))}</ul>
@@ -368,7 +368,7 @@ export function Bipagem({
 
             {existentes.length > 0 && (
               <div className="flex flex-col gap-2">
-                <h2 className="text-sm font-bold uppercase">Já cadastrados · somar ao estoque</h2>
+                <h2 className="text-base font-semibold">Já cadastrados · somar ao estoque</h2>
                 <ul className="flex flex-col gap-1.5">
                   {existentes.map((i) => {
                     const e = existente(i)!;

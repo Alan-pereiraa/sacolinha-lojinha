@@ -95,7 +95,7 @@ export default async function PainelPage() {
             className="relative flex flex-col gap-4 overflow-hidden rounded-md bg-primary p-6 text-white"
           >
             <div className="relative flex flex-col gap-1">
-              <span className="text-xs font-bold tracking-[0.14em] uppercase opacity-85">{sac.fornecedoras?.nome ?? "Sacola atual"}</span>
+              <span className="text-xs font-medium opacity-85">{sac.fornecedoras?.nome ?? "Sacola atual"}</span>
               <span className="titulo text-[26px]">{sac.nome}</span>
               <span className="text-sm opacity-85">
                 Devolver até {dataCurta(sac.devolver_ate)} · {dias >= 0 ? `faltam ${dias} dias` : `atrasada ${-dias} dias`}

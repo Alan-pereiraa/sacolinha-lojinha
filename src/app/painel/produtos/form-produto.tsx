@@ -295,7 +295,7 @@ export function FormProduto({
             ) : (
               <>
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-semibold text-muted-foreground uppercase">Grades prontas</span>
+                  <span className="text-xs font-semibold text-muted-foreground">Grades prontas</span>
                   <div className="flex flex-wrap gap-1.5">
                     {GRADES.map((g) => (
                       <Button key={g.nome} type="button" variant="outline" size="sm" className="border-border normal-case" onClick={() => aplicarGrade(g.tamanhos)}>
