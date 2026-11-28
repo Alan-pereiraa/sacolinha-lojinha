@@ -102,7 +102,7 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
         loja_nome: d.loja_nome,
         loja_slug: d.loja_slug,
         cidade: d.cidade ?? "",
-        tema: "neutro",
+        tema: "azul",
         segmento: d.segmento,
         empresa_nome: d.empresa_nome,
         sacola_recebida_em: d.sacola_recebida_em,

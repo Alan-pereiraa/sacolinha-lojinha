@@ -1,16 +1,17 @@
 import type { CSSProperties } from "react";
 
-export type TemaId = "neutro" | "marinho" | "vermelho" | "verde" | "rosa" | "lilas" | "pessego" | "salvia";
+export type TemaId = "azul" | "neutro" | "marinho" | "vermelho" | "verde" | "rosa" | "lilas" | "pessego" | "salvia";
 export type FonteId = "esportiva" | "moderna" | "elegante" | "romantica";
 export type FormatoId = "reto" | "suave" | "arco";
 
 type Paleta = { deep: string; petal: string; soft: string; blush: string; ink: string; muted: string };
 
-/** Visual padrão da Sacolinha (painel, login e lojas novas): preto e branco, sem enfeite. */
-export const PALETA_NEUTRA: Paleta = { deep: "#111111", petal: "#E3E3E3", soft: "#F1F1F1", blush: "#F6F6F6", ink: "#111111", muted: "#5F5F5F" };
+/** Visual padrão da Sacolinha (painel, login e lojas novas): azul e branco. */
+export const PALETA_PADRAO: Paleta = { deep: "#2563EB", petal: "#E2E8F0", soft: "#EEF2F7", blush: "#F5F7FA", ink: "#0F172A", muted: "#5B6474" };
 
 export const TEMAS: Record<TemaId, { nome: string; cores: Paleta }> = {
-  neutro:   { nome: "Preto",    cores: PALETA_NEUTRA },
+  azul:     { nome: "Azul",     cores: PALETA_PADRAO },
+  neutro:   { nome: "Preto",    cores: { deep: "#111111", petal: "#E3E3E3", soft: "#F1F1F1", blush: "#F6F6F6", ink: "#111111", muted: "#5F5F5F" } },
   marinho:  { nome: "Marinho",  cores: { deep: "#1A3A8F", petal: "#D3DCF2", soft: "#E8EDF9", blush: "#F6F8FC", ink: "#0E1A38", muted: "#4A5675" } },
   vermelho: { nome: "Vermelho", cores: { deep: "#C1121F", petal: "#F4CFCF", soft: "#FBE7E7", blush: "#FDF7F7", ink: "#2B0A0C", muted: "#6E3E40" } },
   verde:    { nome: "Verde",    cores: { deep: "#0B6B3A", petal: "#CDE8D7", soft: "#E6F4EB", blush: "#F6FBF8", ink: "#0B2416", muted: "#3D5A48" } },
@@ -100,7 +101,7 @@ export const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
 /** Cores efetivas da loja: a cor livre (se houver) ou o tema pronto. */
 export function coresDaLoja(tema: string | null | undefined, cor?: string | null): Paleta {
   if (cor && COR_VALIDA.test(cor)) return paletaDeCor(cor);
-  return (TEMAS[tema as TemaId] ?? TEMAS.neutro).cores;
+  return (TEMAS[tema as TemaId] ?? TEMAS.azul).cores;
 }
 
 /**

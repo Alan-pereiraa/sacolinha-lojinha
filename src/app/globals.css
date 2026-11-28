@@ -7,7 +7,7 @@
 /*
  * Design system: shadcn/ui (estilo radix-nova, base neutra).
  *
- * Visual padrão da Sacolinha (painel, login e página inicial): neutro, preto e branco,
+ * Visual padrão da Sacolinha (painel, login e página inicial): azul e branco, limpo,
  * cantos discretos e títulos fortes, no espírito das lojas de esporte e marketplaces.
  *
  * A paleta da loja (--deep, --petal, --soft, --blush, --ink, --muted-foreground) alimenta os
@@ -16,12 +16,12 @@
  */
 :root {
   /* paleta da Sacolinha (a vitrine sobrescreve) */
-  --deep: #111111;
-  --petal: #e3e3e3;
-  --soft: #f1f1f1;
-  --blush: #f6f6f6;
-  --ink: #111111;
-  --muted-foreground: #5f5f5f;
+  --deep: #2563eb;
+  --petal: #e2e8f0;
+  --soft: #eef2f7;
+  --blush: #f5f7fa;
+  --ink: #0f172a;
+  --muted-foreground: #5b6474;
 
   /* tokens do shadcn/ui, derivados da paleta */
   --background: var(--blush);
