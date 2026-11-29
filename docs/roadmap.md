@@ -7,8 +7,10 @@
 ### 1. Test setup
 - Add Vitest, `npm test` script, CI check on PRs (GitHub Actions: lint, build, test).
 
-### 2. English refactor (ADR 0001)
-Done in small PRs, each one green and deployable:
+### 2. English refactor (ADR 0001) — done, except tests and generated types
+Steps 2 to 5 were done on 2026-11-29 (migration `20261129000000_english_names.sql`, `lib/data`,
+`lib/domain`, actions split per feature, demo client). Still open: Vitest for `lib/domain` (step 1),
+generated Supabase types (step 3) and the README translation (step 6). Original plan:
 
 1. **Extract domain rules** into `src/lib/domain` with tests, in English: installment schedule,
    commission, settlement totals, reminder message, slug validation, formatting.

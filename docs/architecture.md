@@ -1,7 +1,7 @@
 # Architecture
 
-> Draft. Describes the target architecture. Where today's code differs, the difference is listed
-> under "Current gaps".
+> Describes the architecture the code follows. Where today's code still differs, the difference is
+> listed under "Current gaps".
 
 ## Overview
 
@@ -53,7 +53,7 @@ flowchart LR
 | Hosting | Vercel (region `gru1`), Vercel Cron |
 | Tests | Vitest |
 
-## Folder structure (target)
+## Folder structure
 
 ```
 src/
@@ -70,9 +70,13 @@ src/
   lib/
     domain/                pure business rules, no I/O, 100% unit tested
     data/                  data access functions (Supabase queries), one file per entity
-    supabase/              clients: server, browser, public (anon), proxy
-    demo/                  in-memory implementation used in demo mode
+    supabase/              clients: server, browser, public (anon), proxy; browser photo upload
+    demo/                  in-memory fake Supabase client used in demo mode
     whatsapp/              Evolution API client
+    types.ts               domain types in camelCase (Store, Bag, Product, Sale, Installment…)
+    errors.ts              database error → Portuguese message
+    cache-tags.ts          storefront cache tags
+    config.ts              environment variables and demo-mode detection
   proxy.ts
 supabase/
   migrations/              one SQL file per change, never edit an applied migration
@@ -98,6 +102,48 @@ supabase/
    (sale finalization, sign-up trigger, reminder queries). They are `security definer` with
    `set search_path = ''` and check `my_store_id()` themselves.
 6. **Route Handlers** only for things that are not UI actions: auth email callbacks and cron.
+
+## Data flow
+
+```mermaid
+sequenceDiagram
+  participant UI as Client component
+  participant SA as Server Action (app/painel/<feature>/actions.ts)
+  participant RSC as Page (Server Component)
+  participant D as lib/data
+  participant DOM as lib/domain
+  participant SB as Supabase (Postgres + RLS)
+
+  RSC->>D: getMyStore(), listOpenBags(), …
+  D->>SB: select … (snake_case)
+  SB-->>D: rows
+  D-->>RSC: camelCase objects
+  RSC->>DOM: totals, statuses, labels
+  RSC-->>UI: plain props
+  UI->>SA: form / call
+  SA->>SA: zod validation
+  SA->>D: saveProduct(), finalizeSale(), …
+  D->>SB: insert / update / rpc
+  SA->>SA: friendlyError(), updateTag(), revalidatePath()
+  SA-->>UI: { error } | { ok } | redirect
+```
+
+How Supabase is queried:
+
+- `lib/data/*` is the only place that calls `supabase.from(...)` or `supabase.rpc(...)`. Each function creates
+  the client it needs:
+  - `createClient()` from `lib/supabase/server` for the signed-in reseller (cookies, RLS as the user);
+  - `createPublicClient()` from `lib/supabase/public` for the storefront and the cron job (anon key, no
+    cookies, so results can be cached with `unstable_cache`);
+  - `createClient()` from `lib/supabase/client` only for photo uploads from the browser.
+- Rows come back in `snake_case` and are converted with `toCamel` (`lib/data/rows.ts`) or a small mapper.
+  Nested relations (`bags(suppliers(name))`) are flattened in the same file.
+- Writes return `{ error: string | null }` with the raw database message; actions turn it into Portuguese with
+  `friendlyError` (`lib/errors.ts`).
+- `getMyStore()` is wrapped in React `cache`, so a page and its layout share one auth check and one store query
+  per request.
+- In demo mode every client factory returns the fake in `lib/demo/client.ts`, which understands the same table
+  names, filters, relations and RPCs.
 
 ## Data model
 
@@ -132,7 +178,7 @@ Conventions:
 - RLS on every table. Owner policy: `store_id = public.my_store_id()`.
 - Public reads (storefront) use column-level grants for `anon`: only public columns of `stores`,
   only `visible` products.
-- Storage: public `photos` bucket, writes only under `<my_store_id>/`.
+- Storage: public bucket `fotos` (id kept for existing photo URLs), writes only under `<my_store_id>/`.
 - Only the anon/publishable key is used by the app. No service role key anywhere.
 - Cron endpoints require `Authorization: Bearer CRON_SECRET`; the database compares a SHA-256
   hash.
@@ -174,10 +220,8 @@ query or RPC must be supported by the demo client, or the feature must be hidden
 
 ## Current gaps
 
-- Code, tables and columns are in Portuguese (see ADR 0001 and roadmap).
-- Pages and actions call Supabase directly; there is no `lib/data` layer yet.
-- Business rules are mixed into actions and components (e.g. installment preview in
-  `caixa.tsx` duplicates the SQL rule).
-- Two versions of `finalizar_venda` exist in the database.
-- `src/app/painel/actions.ts` holds actions for every feature; split per feature.
-- No tests.
+- No tests yet (Vitest for `lib/domain` is the next roadmap item).
+- Supabase types are not generated; `lib/data` casts rows by hand.
+- The installment schedule exists twice: in `finalize_sale` (SQL) and in `lib/domain/installments.ts` (preview
+  and demo mode). Keep both in sync until tests cover them.
+- User metadata of accounts created before the English migration uses the key `nome`; `getMyStore` reads both.

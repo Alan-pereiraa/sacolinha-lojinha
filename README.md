@@ -19,25 +19,31 @@ enviadas para o grupo de clientes no WhatsApp.
 
 ## Estrutura
 
+O código segue a arquitetura descrita em [`docs/architecture.md`](docs/architecture.md): identificadores em inglês,
+textos da tela e URLs em português.
+
 ```
 src/
-  app/
+  app/                          só rotas: page, layout, loading, route handlers e actions
     page.tsx                    página inicial da Sacolinha
-    (acesso)/                   login, cadastro em 3 passos, esqueci a senha
+    (auth)/                     login, cadastro em 3 passos, esqueci a senha, confirmação de e-mail
     auth/confirm/route.ts       destino dos links de e-mail
+    api/cron/reminders/         lembretes diários do caderninho (Vercel Cron)
     [slug]/                     vitrine pública da loja  →  /mania-store
-    [slug]/p/[id]/              página da peça (botão "Quero essa!" abre o WhatsApp)
-    painel/                     área da vendedora (protegida pelo proxy)
-      page.tsx                  início: sacola, vendas, a receber, mais vendidas
-      sacola/                   produtos da sacola, fechar sacola, acerto
-      produtos/bipar/           cadastro em lote: bipar a sacola inteira e completar numa lista
-      produtos/                 cadastrar e editar peça (fotos + tamanhos + código)
-      vender/                   caixa: bipar etiqueta → pagamento → finalizar
-      divulgar/                 conectar WhatsApp, escolher grupo, enviar novidades
-      loja/                     personalização white label com prévia ao vivo
-  components/leitor-codigo.tsx  leitor de código de barras pela câmera
-  lib/supabase/                 clientes do Supabase (servidor, navegador, proxy)
-  lib/evolution.ts              cliente da Evolution API
+    [slug]/p/[id]/              página do produto (botão "Quero comprar!" abre o WhatsApp)
+    painel/                     área da revendedora (protegida pelo proxy)
+      <funcionalidade>/
+        page.tsx                Server Component: busca os dados em lib/data e desenha a tela
+        actions.ts              Server Actions da funcionalidade (validação com zod)
+        *.tsx                   componentes de cliente usados só ali
+  components/                   componentes usados por mais de uma tela (ui/ = shadcn)
+  lib/
+    domain/                     regras de negócio puras, sem I/O (parcelas, acerto, temas, tamanhos…)
+    data/                       acesso ao Supabase, um arquivo por entidade; devolve tipos em camelCase
+    supabase/                   clientes do Supabase (servidor, navegador, público, proxy) e envio de fotos
+    demo/                       cliente falso em memória usado no modo demonstração
+    whatsapp/                   cliente da Evolution API
+    types.ts                    tipos do domínio (Store, Bag, Product, Sale, Installment…)
   proxy.ts                      renova a sessão e protege /painel
 supabase/migrations/            esquema do banco, regras de acesso (RLS) e Storage
 docker/evolution/               docker-compose da Evolution API
@@ -65,20 +71,20 @@ adicione as variáveis em *Project → Settings → Environment Variables* e fa�
 ### 1. Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com) (o plano grátis serve para começar).
-2. Rode a migração `supabase/migrations/20261115000000_init.sql`, por um destes caminhos:
-   - **SQL Editor** do painel: cole o arquivo inteiro e clique em *Run*; ou
-   - **CLI**: `npx supabase link --project-ref SEU_REF` e depois `npx supabase db push`.
+2. Rode todas as migrações de `supabase/migrations/`, em ordem, por um destes caminhos:
+   - **CLI** (recomendado): `npx supabase link --project-ref SEU_REF` e depois `npx supabase db push`; ou
+   - **SQL Editor** do painel: cole cada arquivo, do mais antigo para o mais novo, e clique em *Run*.
 3. Em **Authentication → URL Configuration**:
    - *Site URL*: `http://localhost:3000` (em produção, o domínio do site)
    - *Redirect URLs*: adicione `http://localhost:3000/auth/confirm` e `https://SEU-DOMINIO/auth/confirm`
 4. Em **Authentication → Providers → Email**, deixe *Confirm email* ligado. Para testar sem
    e-mail, dá para desligar: o cadastro então entra direto no painel.
 
-A migração cria:
+As migrações criam:
 
-- **Tabelas:** `lojas`, `sacolas`, `produtos`, `variantes` (tamanho + código de barras + estoque), `vendas` e `venda_itens`.
-- **Gatilho de cadastro:** cria a loja e a primeira sacola assim que a conta é criada.
-- **Função `finalizar_venda`:** baixa o estoque e registra a venda numa única transação, sem risco de vender a mesma peça duas vezes.
+- **Tabelas:** `stores`, `suppliers`, `bags`, `products`, `variants` (tamanho + código de barras + estoque), `sales`, `sale_items` e `installments`.
+- **Gatilho de cadastro:** cria a loja, a empresa e a primeira sacola assim que a conta é criada.
+- **Função `finalize_sale`:** baixa o estoque e registra a venda numa única transação, sem risco de vender a mesma peça duas vezes.
 - **Regras de acesso (RLS):** a vitrine pública lê só peças visíveis; cada vendedora só enxerga e altera os próprios dados.
 - **Fotos:** bucket público `fotos`, em que cada loja só grava na própria pasta.
 
@@ -159,9 +165,9 @@ chave Pix e o texto da mensagem (com `{nome}`, `{valor}`, `{situacao}`…).
 1. Gere um segredo longo e coloque na Vercel como `CRON_SECRET` (tipo *Secret*).
 2. Guarde no banco só o hash dele (SQL Editor do Supabase):
    ```sql
-   insert into privado.config (chave, valor)
+   insert into private.config (key, value)
    values ('cron_hash', encode(extensions.digest('SEU_CRON_SECRET', 'sha256'), 'hex'))
-   on conflict (chave) do update set valor = excluded.valor;
+   on conflict (key) do update set value = excluded.value;
    ```
 3. Conecte o WhatsApp da loja em **Divulgar** (precisa da Evolution API no ar).
 
@@ -189,6 +195,17 @@ No plano Hobby a Vercel roda o agendamento uma vez por dia, em algum momento den
 - **Visual**: painel, login e página inicial com o tema neutro do shadcn/ui. A vitrine continua personalizável (cores, letras e formato); a paleta da loja alimenta os tokens do shadcn (`--primary`, `--border`, `--radius`…), então os componentes seguem a cara de cada loja.
 - Migração: `supabase/migrations/20261127000000_qualquer_revenda.sql`.
 
+## Nomes em inglês no banco e no código
+
+A migração `supabase/migrations/20261129000000_english_names.sql` renomeia tabelas, colunas, funções, gatilhos,
+índices e políticas para inglês (veja `docs/glossary.md`) e traduz os valores guardados (status da sacola,
+forma de pagamento, tema, letra, formato, segmento e seções da vitrine). O bucket de fotos continua `fotos`,
+porque as URLs das fotos já salvas apontam para ele.
+
+> **Ordem do deploy:** o código novo só funciona com o banco migrado, e o código antigo para de funcionar
+> depois da migração. Rode a migração e publique o código na Vercel em seguida, no mesmo momento.
+> Teste antes numa branch do Supabase, se possível.
+
 ### Componentes (shadcn/ui)
 
 Para adicionar um componente: `npx shadcn@latest add <nome>`. O CLI baixa de `ui.shadcn.com` e às vezes adiciona o pacote `cn` e importa `cn` de `"cn"`; neste projeto o `cn` fica em `@/lib/utils` (clsx + tailwind-merge), então troque o import e remova o pacote.
@@ -203,7 +220,7 @@ Para adicionar um componente: `npx shadcn@latest add <nome>`. O CLI baixa de `ui
 
 1. **Cadastro:** a vendedora informa quando recebeu a sacola, o prazo para devolver e o % de lucro.
 2. **Peças:** cada peça cadastrada entra na sacola aberta. Cada tamanho tem o código de barras da etiqueta e a quantidade.
-3. **Venda:** bipar a etiqueta adiciona a peça. Na hora de finalizar, a função `finalizar_venda` confere e baixa o estoque.
+3. **Venda:** bipar a etiqueta adiciona a peça. Na hora de finalizar, a função `finalize_sale` confere e baixa o estoque.
 4. **Fiado:** fica em "A receber" até ela marcar *Recebi*.
 5. **Fechar a sacola:**
    - as peças restantes saem da vitrine;

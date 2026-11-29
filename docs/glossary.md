@@ -5,7 +5,8 @@ is the only name allowed in TypeScript, SQL, routes that are not user-facing, an
 The **Current** column is the name in the code today; it disappears in the English refactor
 (see ADR 0001).
 
-> Draft: the English names are proposals. Mark the ones you want changed.
+> The English names below are the ones used in code and in the database since migration
+> `20261129000000_english_names.sql`.
 
 ## People
 
@@ -90,3 +91,17 @@ The **Current** column is the name in the code today; it disappears in the Engli
 - Routes visible to users (`/painel`, `/cadastro`, `/login`) are user-facing text: keep them in
   Portuguese? Suggested: yes, they are part of the UI.
 - `tab` vs `credit` for "Caderninho": `tab` reads closer to the original meaning.
+
+## Stored values
+
+| Column | Values |
+| --- | --- |
+| `bags.status` | `open`, `closed` |
+| `sales.payment_method` | `pix`, `card`, `cash`, `tab` |
+| `stores.theme` | `purple`, `blue`, `neutral`, `navy`, `red`, `green`, `pink`, `lilac`, `peach`, `sage` |
+| `stores.font` | `sporty`, `modern`, `elegant`, `romantic` |
+| `stores.photo_shape` | `square`, `soft`, `arch` |
+| `stores.segment` | `lingerie`, `clothing`, `shoes`, `jewelry`, `accessories`, `cosmetics`, `assorted` |
+| `stores.sections[].id` | `hero`, `perks`, `new_arrivals`, `about`, `contact` |
+| `due_reminders().kind` | `before`, `due_today`, `overdue` |
+| `variants.size` for products without size | `Único` (never shown in the UI) |
