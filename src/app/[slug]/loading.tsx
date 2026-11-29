@@ -1,5 +1,4 @@
-/** Esqueleto da vitrine (perfil + grade) enquanto a loja carrega. */
-export default function CarregandoVitrine() {
+export default function StorefrontLoading() {
   return (
     <div role="status" aria-label="Carregando a loja" className="min-h-screen animate-pulse bg-neutral-50">
       <div className="mx-auto max-w-[1240px] sm:px-6">

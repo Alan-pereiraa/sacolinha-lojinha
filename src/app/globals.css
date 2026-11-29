@@ -4,27 +4,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Design system: shadcn/ui (estilo radix-nova, base neutra).
- *
- * Visual padrão da Sacolinha (painel, login e página inicial): roxo e branco, leve e arredondado,
- * com títulos em letra normal (Geist), como um app moderno.
- *
- * A paleta da loja (--deep, --petal, --soft, --blush, --ink, --muted-foreground) alimenta os
- * tokens do shadcn (--primary, --border, --muted…). A vitrine troca só a paleta e o --radius
- * (veja estiloDaLoja em lib/temas.ts) e todos os componentes acompanham.
- */
 :root {
-  /* paleta da Sacolinha (a vitrine sobrescreve) */
-  --deep: #7c3aed;
+    --deep: #7c3aed;
   --petal: #e7e3f1;
   --soft: #f3f0fa;
   --blush: #f8f7fc;
   --ink: #1e1b2e;
   --muted-foreground: #635e73;
 
-  /* tokens do shadcn/ui, derivados da paleta */
-  --background: var(--blush);
+    --background: var(--blush);
   --foreground: var(--ink);
   --card: #ffffff;
   --card-foreground: var(--ink);
@@ -56,8 +44,7 @@
   --sidebar-border: var(--petal);
   --sidebar-ring: var(--deep);
 
-  /* botões em letra normal no visual padrão (a vitrine pode usar CAIXA ALTA) */
-  --caixa-botao: none;
+    --button-case: none;
 }
 
 @theme inline {
@@ -69,9 +56,9 @@
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-esportiva: "Archivo Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-elegante: "Fraunces Variable", ui-serif, Georgia, serif;
-  --font-romantica: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sporty: "Archivo Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-elegant: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-romantic: "Cormorant Garamond", ui-serif, Georgia, serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -132,34 +119,13 @@
   }
 }
 
-/*
- * Atalhos com o mesmo visual dos componentes do shadcn, para links e labels que
- * agem como botão ou campo. Em componentes novos, prefira <Button>, <Input>, <Card>…
- */
-@utility campo {
-  @apply h-12 w-full min-w-0 rounded-lg border border-input bg-card px-3.5 text-[15px] text-foreground transition-[color,box-shadow] outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:opacity-50;
-}
-@utility rotulo {
+@utility field-label {
   @apply text-sm font-semibold;
 }
-@utility btn {
-  @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent px-5 text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/30 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
-  text-transform: var(--caixa-botao);
-}
-@utility btn-primario {
-  @apply btn bg-primary text-primary-foreground hover:bg-primary/85;
-}
-@utility btn-secundario {
-  @apply btn border-border bg-card text-foreground hover:bg-muted;
-}
-@utility btn-suave {
-  @apply btn bg-secondary text-secondary-foreground hover:bg-border;
-}
-@utility cartao {
+@utility panel {
   @apply rounded-xl bg-card p-6 text-card-foreground ring-1 ring-foreground/10;
 }
-/* Títulos do painel e das telas da Sacolinha */
-@utility titulo {
+@utility heading {
   @apply font-heading font-bold tracking-[-0.025em] not-italic;
   line-height: 1.1;
 }

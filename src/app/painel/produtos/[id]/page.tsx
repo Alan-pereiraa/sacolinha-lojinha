@@ -1,42 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMinhaLoja, getSacolasAbertas } from "@/lib/loja";
-import { SEGMENTOS, categoriasDaLoja, segmentoDaLoja, type Produto } from "@/lib/tipos";
-import { excluirProduto } from "../../actions";
-import { FormProduto } from "../form-produto";
+import { getMyStore } from "@/lib/data/stores";
+import { listOpenBags } from "@/lib/data/bags";
+import { getProduct } from "@/lib/data/products";
+import { SEGMENTS, storeCategories, storeSegment } from "@/lib/domain/segments";
 import { Button } from "@/components/ui/button";
+import { deleteProductAction } from "../actions";
+import { ProductForm } from "../product-form";
 
 export const metadata: Metadata = { title: "Editar produto" };
 
-export default async function EditarProdutoPage({ params }: PageProps<"/painel/produtos/[id]">) {
+export default async function EditProductPage({ params }: PageProps<"/painel/produtos/[id]">) {
   const { id } = await params;
-  const { supabase, loja } = await getMinhaLoja();
-  const { data } = await supabase.from("produtos").select("*, variantes(*)").eq("id", id).eq("loja_id", loja.id).maybeSingle();
-  if (!data) notFound();
-  const sacolas = await getSacolasAbertas(loja.id);
-  const produto = data as Produto;
+  const { store } = await getMyStore();
+  const product = await getProduct(store.id, id);
+  if (!product) notFound();
+  const openBags = await listOpenBags(store.id);
 
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="titulo text-4xl">Editar {produto.nome}</h1>
-        <Button asChild variant="outline" className="h-11"><Link href={`/painel/produtos/novo?copiar=${produto.id}`}>
-          Duplicar produto
-        </Link></Button>
+        <h1 className="heading text-4xl">Editar {product.name}</h1>
+        <Button asChild variant="outline" className="h-11">
+          <Link href={`/painel/produtos/novo?copiar=${product.id}`}>Duplicar produto</Link>
+        </Button>
       </header>
-      <FormProduto
-        lojaId={loja.id}
-        produto={produto}
-        sacolas={sacolas}
-        categorias={categoriasDaLoja(loja)}
-        segmentoComTamanhos={SEGMENTOS[segmentoDaLoja(loja)].tamanhos}
+      <ProductForm
+        storeId={store.id}
+        product={product}
+        openBags={openBags}
+        categories={storeCategories(store)}
+        segmentHasSizes={SEGMENTS[storeSegment(store)].hasSizes}
       />
-      <details className="cartao">
+      <details className="panel">
         <summary className="cursor-pointer font-bold">Excluir produto</summary>
-        <form action={excluirProduto.bind(null, produto.id)} className="mt-3 flex flex-col items-start gap-3">
+        <form action={deleteProductAction.bind(null, product.id)} className="mt-3 flex flex-col items-start gap-3">
           <p className="text-sm text-muted-foreground">Se o produto já teve vendas, ele só é escondido para manter o histórico.</p>
-          <Button >Sim, excluir</Button>
+          <Button>Sim, excluir</Button>
         </form>
       </details>
     </>

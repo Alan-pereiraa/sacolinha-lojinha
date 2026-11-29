@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-// Fontes servidas pelo próprio site (sem depender do Google Fonts no build)
 import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/geist/index.css";
 import "@fontsource/cormorant-garamond/latin-600-italic.css";
 import "./globals.css";
-import { ErroNoLink } from "@/components/erro-no-link";
+import { LinkErrorRedirect } from "@/components/link-error-redirect";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
@@ -20,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pt-BR">
       <body className="min-h-screen font-sans antialiased">
-        <ErroNoLink />
+        <LinkErrorRedirect />
         {children}
         <Toaster position="top-center" richColors />
       </body>

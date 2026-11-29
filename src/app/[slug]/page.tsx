@@ -1,63 +1,67 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getLojaPublica, getResumoVitrine, getVitrinePagina } from "@/lib/vitrine";
-import { estiloDaLoja, fonteDaLoja, formatoDaLoja } from "@/lib/temas";
-import { conteudoDaLoja } from "@/lib/conteudo";
-import { AvisoTopo, PerfilLoja, SecoesDaVitrine } from "@/components/vitrine/secoes";
-import { linkWhatsApp } from "@/lib/formatar";
-import { RodapeLoja } from "./cabecalho";
+import { getPublicStore } from "@/lib/data/stores";
+import { getStorefrontPage, getStorefrontSummary } from "@/lib/data/storefront";
+import { fontClassOf, photoShapeOf, storeStyle } from "@/lib/domain/themes";
+import { storefrontContent } from "@/lib/domain/storefront-content";
+import { whatsappLink } from "@/lib/domain/format";
+import { AnnouncementBar, StoreProfile, StorefrontSections } from "@/components/storefront/sections";
+import { StoreFooter } from "./store-header";
+
+const MAX_PAGE = 500;
+const MAX_SEARCH_LENGTH = 60;
+const MAX_CATEGORY_LENGTH = 40;
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const loja = await getLojaPublica(slug);
-  if (!loja) return { title: "Loja não encontrada" };
+  const store = await getPublicStore(slug);
+  if (!store) return { title: "Loja não encontrada" };
   return {
-    title: { absolute: loja.nome },
-    description: `Veja as novidades da ${loja.nome} e chame no WhatsApp.`,
-    openGraph: { title: loja.nome, images: loja.capa_url ? [loja.capa_url] : loja.logo_url ? [loja.logo_url] : [] },
+    title: { absolute: store.name },
+    description: `Veja as novidades da ${store.name} e chame no WhatsApp.`,
+    openGraph: { title: store.name, images: store.coverUrl ? [store.coverUrl] : store.logoUrl ? [store.logoUrl] : [] },
   };
 }
 
-export default async function VitrinePage({ params, searchParams }: PageProps<"/[slug]">) {
+export default async function StorefrontPage({ params, searchParams }: PageProps<"/[slug]">) {
   const { slug } = await params;
-  const { cat, q, pagina: pag } = await searchParams;
-  const loja = await getLojaPublica(slug);
-  if (!loja) notFound();
+  const { cat, q, pagina } = await searchParams;
+  const store = await getPublicStore(slug);
+  if (!store) notFound();
 
-  const categoria = typeof cat === "string" && cat.trim() && cat.length <= 40 ? cat.trim() : null;
-  const busca = typeof q === "string" ? q.trim().slice(0, 60) : "";
-  const pedida = Math.max(1, Math.min(500, Number.parseInt(typeof pag === "string" ? pag : "1", 10) || 1));
-  const [resumo, { produtos, total }] = await Promise.all([
-    getResumoVitrine(loja.id),
-    getVitrinePagina(loja.id, categoria, busca, pedida),
+  const category = typeof cat === "string" && cat.trim() && cat.length <= MAX_CATEGORY_LENGTH ? cat.trim() : null;
+  const search = typeof q === "string" ? q.trim().slice(0, MAX_SEARCH_LENGTH) : "";
+  const page = Math.max(1, Math.min(MAX_PAGE, Number.parseInt(typeof pagina === "string" ? pagina : "1", 10) || 1));
+  const [summary, { products, total }] = await Promise.all([
+    getStorefrontSummary(store.id),
+    getStorefrontPage(store.id, category, search, page),
   ]);
-  const fonte = fonteDaLoja(loja.fonte);
-  const formato = formatoDaLoja(loja.formato);
-  const conteudo = conteudoDaLoja(loja);
-  const whats = linkWhatsApp(loja.whatsapp, `Oi! Vi a vitrine da ${loja.nome} e queria saber mais.`);
+  const fontClass = fontClassOf(store.font);
+  const content = storefrontContent(store);
+  const whatsappUrl = whatsappLink(store.whatsapp, `Oi! Vi a vitrine da ${store.name} e queria saber mais.`);
 
   return (
-    <div style={estiloDaLoja(loja)} className="min-h-screen bg-background text-foreground">
-      <AvisoTopo texto={conteudo.aviso_topo} />
+    <div style={storeStyle(store)} className="min-h-screen bg-background text-foreground">
+      <AnnouncementBar text={content.announcement} />
 
-      <PerfilLoja loja={loja} conteudo={conteudo} fonte={fonte} whats={whats} totalPecas={resumo.length} />
+      <StoreProfile store={store} content={content} fontClass={fontClass} whatsappUrl={whatsappUrl} productCount={summary.length} />
 
       <div className="h-5 sm:h-6" />
-      <SecoesDaVitrine
-        loja={loja}
-        conteudo={conteudo}
-        fonte={fonte}
-        formatoFoto={formato.foto}
-        whats={whats}
-        produtos={produtos}
-        resumo={resumo}
+      <StorefrontSections
+        store={store}
+        content={content}
+        fontClass={fontClass}
+        photoShape={photoShapeOf(store.photoShape).photo}
+        whatsappUrl={whatsappUrl}
+        products={products}
+        summary={summary}
         total={total}
-        pagina={pedida}
-        categoria={categoria}
-        busca={busca}
+        page={page}
+        category={category}
+        search={search}
       />
 
-      <RodapeLoja loja={loja} />
+      <StoreFooter store={store} />
     </div>
   );
 }

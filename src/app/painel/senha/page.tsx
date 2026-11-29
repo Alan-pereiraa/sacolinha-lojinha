@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { FormSenha } from "./form-senha";
+import { PasswordForm } from "./password-form";
 
 export const metadata: Metadata = { title: "Nova senha" };
 
-export default function SenhaPage() {
+export default function PasswordPage() {
   return (
     <>
-      <h1 className="titulo text-4xl">Criar senha nova</h1>
-      <FormSenha />
+      <h1 className="heading text-4xl">Criar senha nova</h1>
+      <PasswordForm />
     </>
   );
 }

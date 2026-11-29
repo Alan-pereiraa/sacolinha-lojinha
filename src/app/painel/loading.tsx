@@ -1,5 +1,4 @@
-/** Aparece na hora em que você toca num menu, enquanto os dados chegam. */
-export default function CarregandoPainel() {
+export default function DashboardLoading() {
   return (
     <div role="status" aria-label="Carregando" className="flex animate-pulse flex-col gap-6">
       <div className="flex flex-col gap-2">

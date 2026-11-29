@@ -1,114 +1,107 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { getMinhaLoja } from "@/lib/loja";
-import * as evo from "@/lib/evolution";
-import type { Produto } from "@/lib/tipos";
-import { legendaDaPeca } from "@/lib/legenda";
+import { getMyStore, updateStore } from "@/lib/data/stores";
+import { getProductsByIds, markBroadcast } from "@/lib/data/products";
+import {
+  MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS,
+  MAX_PRODUCTS_PER_BROADCAST,
+  MIN_DELAY_BETWEEN_MESSAGES_MS,
+  productCaption,
+} from "@/lib/domain/broadcast";
+import { siteUrl } from "@/lib/site-url";
+import * as whatsapp from "@/lib/whatsapp/evolution";
 
-const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const DELAY_AFTER_OPENING_MESSAGE_MS = 2500;
+const MAX_OPENING_MESSAGE_LENGTH = 1000;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function siteUrl() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  return `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
-}
-
-export async function conectarWhatsApp(): Promise<{ qr?: string | null; estado?: evo.EstadoConexao; erro?: string }> {
-  const { supabase, loja } = await getMinhaLoja();
+export async function connectWhatsappAction(): Promise<{ qrCode?: string | null; state?: whatsapp.ConnectionState; error?: string }> {
+  const { store } = await getMyStore();
   try {
-    let instancia = loja.wa_instancia;
-    if (!instancia || (await evo.estadoConexao(instancia)) === "inexistente") {
-      instancia = `sacolinha-${loja.slug}`;
-      const criada = await evo.criarInstancia(instancia).catch(async (e) => {
-        // Já existe no servidor (ex.: banco recriado): reaproveita
+    let instance = store.whatsappInstance;
+    if (!instance || (await whatsapp.connectionState(instance)) === "missing") {
+      instance = `sacolinha-${store.slug}`;
+      const created = await whatsapp.createInstance(instance).catch((e) => {
         if (/already in use|403/i.test((e as Error).message)) return null;
         throw e;
       });
-      await supabase.from("lojas").update({ wa_instancia: instancia }).eq("id", loja.id);
-      if (criada?.qrcode?.base64) return { qr: criada.qrcode.base64, estado: "connecting" };
+      await updateStore(store.id, { whatsappInstance: instance });
+      if (created?.qrcode?.base64) return { qrCode: created.qrcode.base64, state: "connecting" };
     }
-    const estado = await evo.estadoConexao(instancia);
-    if (estado === "open") return { estado };
-    return { qr: await evo.pedirQrCode(instancia), estado };
+    const state = await whatsapp.connectionState(instance);
+    if (state === "open") return { state };
+    return { qrCode: await whatsapp.requestQrCode(instance), state };
   } catch (e) {
-    console.error(e);
-    return { erro: "Não consegui falar com o servidor do WhatsApp. Confira se a Evolution API está no ar." };
+    console.error("[broadcast] failed to connect", e);
+    return { error: "Não consegui falar com o servidor do WhatsApp. Confira se a Evolution API está no ar." };
   }
 }
 
-export async function verEstado() {
-  const { loja } = await getMinhaLoja();
-  if (!loja.wa_instancia) return "close" as const;
+export async function connectionStateAction() {
+  const { store } = await getMyStore();
+  if (!store.whatsappInstance) return "close" as const;
   try {
-    return await evo.estadoConexao(loja.wa_instancia);
+    return await whatsapp.connectionState(store.whatsappInstance);
   } catch {
     return "close" as const;
   }
 }
 
-export async function buscarGrupos() {
-  const { loja } = await getMinhaLoja();
-  if (!loja.wa_instancia) return { erro: "Conecte o WhatsApp primeiro." };
+export async function listGroupsAction() {
+  const { store } = await getMyStore();
+  if (!store.whatsappInstance) return { error: "Conecte o WhatsApp primeiro." };
   try {
-    return { grupos: await evo.listarGrupos(loja.wa_instancia) };
+    return { groups: await whatsapp.listGroups(store.whatsappInstance) };
   } catch {
-    return { erro: "Não consegui listar os grupos agora." };
+    return { error: "Não consegui listar os grupos agora." };
   }
 }
 
-export async function escolherGrupo(id: string, nome: string) {
-  const { supabase, loja } = await getMinhaLoja();
-  if (!/@g\.us$/.test(id)) return;
-  await supabase.from("lojas").update({ wa_grupo_id: id, wa_grupo_nome: nome }).eq("id", loja.id);
+export async function chooseGroupAction(groupId: string, groupName: string) {
+  const { store } = await getMyStore();
+  if (!/@g\.us$/.test(groupId)) return;
+  await updateStore(store.id, { whatsappGroupId: groupId, whatsappGroupName: groupName });
   revalidatePath("/painel/divulgar");
 }
 
-export async function desconectarWhatsApp() {
-  const { supabase, loja } = await getMinhaLoja();
-  if (loja.wa_instancia) await evo.desconectar(loja.wa_instancia).catch(() => null);
-  await supabase.from("lojas").update({ wa_grupo_id: null, wa_grupo_nome: null }).eq("id", loja.id);
+export async function disconnectWhatsappAction() {
+  const { store } = await getMyStore();
+  if (store.whatsappInstance) await whatsapp.logout(store.whatsappInstance).catch(() => null);
+  await updateStore(store.id, { whatsappGroupId: null, whatsappGroupName: null });
   revalidatePath("/painel/divulgar");
 }
 
-/** Envia as peças escolhidas para o grupo, uma por mensagem, com intervalo entre elas. */
-export async function enviarNovidades(produtoIds: string[], mensagemAbertura: string) {
-  const { supabase, loja } = await getMinhaLoja();
-  if (!loja.wa_instancia || !loja.wa_grupo_id) return { erro: "Conecte o WhatsApp e escolha o grupo." };
-  if (produtoIds.length === 0) return { erro: "Escolha pelo menos um produto." };
-  if (produtoIds.length > 15) return { erro: "Envie no máximo 15 produtos por vez, para não parecer spam." };
+export async function broadcastAction(productIds: string[], openingMessage: string): Promise<{ error?: string; ok?: string }> {
+  const { store } = await getMyStore();
+  const instance = store.whatsappInstance;
+  const groupId = store.whatsappGroupId;
+  if (!instance || !groupId) return { error: "Conecte o WhatsApp e escolha o grupo." };
+  if (productIds.length === 0) return { error: "Escolha pelo menos um produto." };
+  if (productIds.length > MAX_PRODUCTS_PER_BROADCAST) return { error: "Envie no máximo 15 produtos por vez, para não parecer spam." };
 
-  const { data } = await supabase
-    .from("produtos")
-    .select("id, nome, preco, fotos, variantes(tamanho, estoque)")
-    .eq("loja_id", loja.id)
-    .in("id", produtoIds);
-  const produtos = (data ?? []) as unknown as Produto[];
-  const base = await siteUrl();
+  const products = await getProductsByIds(store.id, productIds);
+  const baseUrl = await siteUrl();
 
-  let enviados = 0;
+  let sent = 0;
   try {
-    if (mensagemAbertura.trim()) {
-      await evo.enviarTexto(loja.wa_instancia, loja.wa_grupo_id, mensagemAbertura.trim().slice(0, 1000));
-      await espera(2500);
+    if (openingMessage.trim()) {
+      await whatsapp.sendText(instance, groupId, openingMessage.trim().slice(0, MAX_OPENING_MESSAGE_LENGTH));
+      await wait(DELAY_AFTER_OPENING_MESSAGE_MS);
     }
-    for (const p of produtos) {
-      const link = `${base}/${loja.slug}/p/${p.id}`;
-      const legenda = legendaDaPeca(p, loja.nome, link);
-      if (p.fotos[0]) await evo.enviarImagem(loja.wa_instancia, loja.wa_grupo_id, p.fotos[0], legenda);
-      else await evo.enviarTexto(loja.wa_instancia, loja.wa_grupo_id, legenda);
-      await supabase.from("produtos").update({ novidade_enviada_em: new Date().toISOString() }).eq("id", p.id);
-      enviados++;
-      // Intervalo aleatório entre mensagens: reduz o risco de bloqueio do número
-      await espera(3000 + Math.random() * 4000);
+    for (const product of products) {
+      const caption = productCaption(product, store.name, `${baseUrl}/${store.slug}/p/${product.id}`);
+      if (product.photos[0]) await whatsapp.sendImage(instance, groupId, product.photos[0], caption);
+      else await whatsapp.sendText(instance, groupId, caption);
+      await markBroadcast(product.id);
+      sent++;
+      await wait(MIN_DELAY_BETWEEN_MESSAGES_MS + Math.random() * MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS);
     }
   } catch (e) {
-    console.error(e);
+    console.error("[broadcast] failed to send", e);
     revalidatePath("/painel/divulgar");
-    return { erro: `Enviei ${enviados} de ${produtos.length}. O WhatsApp parou de responder; tente o resto daqui a pouco.` };
+    return { error: `Enviei ${sent} de ${products.length}. O WhatsApp parou de responder; tente o resto daqui a pouco.` };
   }
   revalidatePath("/painel/divulgar");
-  return { ok: `Pronto! ${enviados} ${enviados === 1 ? "novidade enviada" : "novidades enviadas"} para ${loja.wa_grupo_nome ?? "o grupo"}.` };
+  return { ok: `Pronto! ${sent} ${sent === 1 ? "novidade enviada" : "novidades enviadas"} para ${store.whatsappGroupName ?? "o grupo"}.` };
 }
