@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "rebase:develop": "git fetch origin develop && git rebase --exec \"npm test\" origin/develop"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
