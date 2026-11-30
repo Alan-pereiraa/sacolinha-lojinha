@@ -53,7 +53,11 @@ export type StoreChanges = Partial<Omit<Store, "id" | "ownerId" | "slug">> & Par
 
 export async function updateStore(storeId: string, changes: StoreChanges) {
   const supabase = await createClient();
-  const { error } = await supabase.from("stores").update(toSnake(changes)).eq("id", storeId);
+  const { sections, ...rest } = changes;
+  const { error } = await supabase
+    .from("stores")
+    .update({ ...toSnake(rest), sections: sections ?? undefined })
+    .eq("id", storeId);
   return { error: error?.message ?? null };
 }
 

@@ -1,21 +1,10 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { one } from "@/lib/data/rows";
-import type { Bag, BagStatus } from "@/lib/types";
+import type { Tables } from "@/lib/supabase/database.types";
+import type { Bag } from "@/lib/types";
 
-type BagRow = {
-  id: string;
-  store_id: string;
-  supplier_id: string | null;
-  name: string;
-  received_on: string;
-  return_by: string;
-  commission_rate: number | string;
-  status: BagStatus;
-  closed_at: string | null;
-  suppliers?: { name: string } | { name: string }[] | null;
-};
+type BagRow = Omit<Tables<"bags">, "created_at"> & { suppliers: Pick<Tables<"suppliers">, "name"> | null };
 
 const BAG_COLUMNS = "id, store_id, supplier_id, name, received_on, return_by, commission_rate, status, closed_at, suppliers(name)";
 
@@ -28,9 +17,9 @@ function toBag(row: BagRow): Bag {
     receivedOn: row.received_on,
     returnBy: row.return_by,
     commissionRate: Number(row.commission_rate),
-    status: row.status,
+    status: row.status === "closed" ? "closed" : "open",
     closedAt: row.closed_at,
-    supplierName: one(row.suppliers)?.name ?? null,
+    supplierName: row.suppliers?.name ?? null,
   };
 }
 
@@ -46,7 +35,7 @@ export const listOpenBags = cache(async (storeId: string) => {
     .eq("store_id", storeId)
     .eq("status", "open")
     .order("return_by", { ascending: true });
-  return ((data ?? []) as BagRow[]).map(toBag);
+  return (data ?? []).map(toBag);
 });
 
 export async function listRecentClosedBags(storeId: string, limit = 5) {
@@ -58,13 +47,13 @@ export async function listRecentClosedBags(storeId: string, limit = 5) {
     .eq("status", "closed")
     .order("closed_at", { ascending: false })
     .limit(limit);
-  return ((data ?? []) as BagRow[]).map(toBag);
+  return (data ?? []).map(toBag);
 }
 
 export async function getBag(storeId: string, bagId: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("bags").select(BAG_COLUMNS).eq("id", bagId).eq("store_id", storeId).maybeSingle();
-  return data ? toBag(data as BagRow) : null;
+  return data ? toBag(data) : null;
 }
 
 export async function openBag(storeId: string, bag: { supplierId: string; name: string; receivedOn: string; returnBy: string; commissionRate: number }) {
@@ -81,7 +70,7 @@ export async function openBag(storeId: string, bag: { supplierId: string; name: 
     })
     .select("id")
     .single();
-  return { id: (data?.id as string | undefined) ?? null, error: error?.message ?? null };
+  return { id: data?.id ?? null, error: error?.message ?? null };
 }
 
 export async function closeBag(storeId: string, bagId: string) {
@@ -93,7 +82,7 @@ export async function closeBag(storeId: string, bagId: string) {
     .eq("store_id", storeId);
   if (error) return { error: error.message };
   const { data: products } = await supabase.from("products").select("id").eq("bag_id", bagId).eq("store_id", storeId);
-  const ids = ((products ?? []) as { id: string }[]).map((p) => p.id);
+  const ids = (products ?? []).map((p) => p.id);
   if (ids.length) await supabase.from("products").update({ visible: false }).in("id", ids);
   return { error: null };
 }

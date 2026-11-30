@@ -1,20 +1,24 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
-import { one, toCamel } from "@/lib/data/rows";
+import { toCamel } from "@/lib/data/rows";
+import type { Tables } from "@/lib/supabase/database.types";
 import { todayBrazil } from "@/lib/domain/installments";
 import type { Installment } from "@/lib/types";
 
 const INSTALLMENT_COLUMNS =
-  "id, sale_id, number, installment_count, amount, due_on, paid_at, reminder_count, last_reminder_on, " +
-  "sales(customer_name, customer_whatsapp, auto_reminders, created_at, sale_items(product_name, size, quantity))";
+  "id, sale_id, number, installment_count, amount, due_on, paid_at, reminder_count, last_reminder_on, sales(customer_name, customer_whatsapp, auto_reminders, created_at, sale_items(product_name, size, quantity))";
 
-type SaleRow = { customer_name: string | null; customer_whatsapp: string | null; auto_reminders: boolean; created_at: string; sale_items?: unknown[] };
+type SaleRow = Pick<Tables<"sales">, "customer_name" | "customer_whatsapp" | "auto_reminders" | "created_at"> & {
+  sale_items: Pick<Tables<"sale_items">, "product_name" | "size" | "quantity">[];
+};
+type InstallmentRow = Pick<
+  Tables<"installments">,
+  "id" | "sale_id" | "number" | "installment_count" | "amount" | "due_on" | "paid_at" | "reminder_count" | "last_reminder_on"
+> & { sales: SaleRow | null };
 
-function toInstallment(row: Record<string, unknown>): Installment {
-  const { sales, ...rest } = row as Record<string, unknown> & { sales: SaleRow | SaleRow[] | null };
+function toInstallment({ sales: sale, ...rest }: InstallmentRow): Installment {
   const installment = toCamel<Omit<Installment, "sale">>(rest);
-  const sale = one(sales);
   return {
     ...installment,
     amount: Number(installment.amount),
@@ -24,7 +28,7 @@ function toInstallment(row: Record<string, unknown>): Installment {
           customerWhatsapp: sale.customer_whatsapp,
           autoReminders: sale.auto_reminders,
           createdAt: sale.created_at,
-          items: toCamel(sale.sale_items ?? []),
+          items: sale.sale_items.map((i) => ({ productName: i.product_name, size: i.size, quantity: i.quantity })),
         }
       : null,
   };
@@ -38,7 +42,7 @@ export async function listUnpaidInstallments(storeId: string) {
     .eq("store_id", storeId)
     .is("paid_at", null)
     .order("due_on", { ascending: true });
-  return ((data ?? []) as unknown as Record<string, unknown>[]).map(toInstallment);
+  return (data ?? []).map(toInstallment);
 }
 
 export async function listRecentlyPaidInstallments(storeId: string, days = 30) {
@@ -51,7 +55,7 @@ export async function listRecentlyPaidInstallments(storeId: string, days = 30) {
     .eq("store_id", storeId)
     .gte("paid_at", since)
     .order("paid_at", { ascending: false });
-  return ((data ?? []) as unknown as Record<string, unknown>[]).map(toInstallment);
+  return (data ?? []).map(toInstallment);
 }
 
 export async function getUnpaidInstallment(storeId: string, installmentId: string) {
@@ -62,7 +66,7 @@ export async function getUnpaidInstallment(storeId: string, installmentId: strin
     .eq("id", installmentId)
     .eq("store_id", storeId)
     .maybeSingle();
-  const installment = data ? toInstallment(data as unknown as Record<string, unknown>) : null;
+  const installment = data ? toInstallment(data) : null;
   return installment && !installment.paidAt ? installment : null;
 }
 
@@ -114,7 +118,7 @@ export type DueReminder = {
 
 export async function listDueReminders(secret: string) {
   const { data, error } = await createPublicClient().rpc("due_reminders", { p_secret: secret });
-  return { reminders: toCamel<DueReminder[]>(data ?? []).map((r) => ({ ...r, amount: Number(r.amount) })), error: error?.message ?? null };
+  return { reminders: toCamel<DueReminder[]>(data ?? []), error: error?.message ?? null };
 }
 
 export async function recordReminder(secret: string, installmentId: string, kind: DueReminderKind) {

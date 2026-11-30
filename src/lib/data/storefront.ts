@@ -27,8 +27,7 @@ export const getStorefrontSummary = cache((storeId: string) =>
         .eq("visible", true)
         .gt("variants.stock", 0)
         .order("created_at", { ascending: false });
-      type Row = { id: string; category: string; created_at: string; variants: { stock: number }[] };
-      return ((data ?? []) as Row[])
+      return (data ?? [])
         .filter((row) => row.variants.some((v) => v.stock > 0))
         .map((row) => ({ id: row.id, category: row.category, createdAt: row.created_at }));
     },
@@ -52,7 +51,7 @@ export const getStorefrontPage = cache((storeId: string, category: string | null
           .eq("visible", true)
           .order("created_at", { ascending: false });
         const term = stripAccents(search);
-        const all = ((data ?? []) as unknown[])
+        const all = (data ?? [])
           .map(toProduct)
           .map((p) => ({ ...p, variants: p.variants.filter((v) => v.stock > 0) }))
           .filter((p) => p.variants.length > 0)
@@ -71,7 +70,7 @@ export const getStorefrontPage = cache((storeId: string, category: string | null
       const term = search.replace(/[,()*%"\\:]/g, " ").trim();
       if (term) query = query.or(`name.ilike.*${term}*,color.ilike.*${term}*,description.ilike.*${term}*`);
       const { data, count } = await query.order("created_at", { ascending: false }).range(start, start + STOREFRONT_PAGE_SIZE - 1);
-      return { products: ((data ?? []) as unknown[]).map(toProduct), total: count ?? 0 };
+      return { products: (data ?? []).map(toProduct), total: count ?? 0 };
     },
     ["storefront-page", storeId, category ?? "", search, String(page)],
     { tags: [productsTag(storeId)], revalidate: STOREFRONT_REVALIDATE_SECONDS },

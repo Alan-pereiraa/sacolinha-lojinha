@@ -1,13 +1,25 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { toCamel } from "@/lib/data/rows";
+import type { Tables } from "@/lib/supabase/database.types";
 import type { PaymentMethod, Sale } from "@/lib/types";
 
-type SaleRow = Record<string, unknown> & { sale_items?: unknown[] };
+const PAYMENT_METHODS: PaymentMethod[] = ["pix", "card", "cash", "tab"];
 
-function toSale(row: SaleRow): Sale {
-  const { saleItems, ...sale } = toCamel<Omit<Sale, "items"> & { saleItems?: Sale["items"] }>(row);
-  return { ...sale, total: Number(sale.total), commission: Number(sale.commission), items: saleItems ?? [] };
+type SaleRow = Omit<Tables<"sales">, "store_id" | "bag_id"> & {
+  sale_items: Pick<Tables<"sale_items">, "product_name" | "size" | "quantity">[];
+};
+
+function toPaymentMethod(value: string): PaymentMethod {
+  return PAYMENT_METHODS.find((method) => method === value) ?? "pix";
+}
+
+function toSale({ sale_items, payment_method, ...row }: SaleRow): Sale {
+  return {
+    ...toCamel<Omit<Sale, "items" | "paymentMethod">>(row),
+    paymentMethod: toPaymentMethod(payment_method),
+    items: sale_items.map((i) => ({ productName: i.product_name, size: i.size, quantity: i.quantity })),
+  };
 }
 
 export async function listRecentSales(storeId: string, limit = 8) {
@@ -18,7 +30,7 @@ export async function listRecentSales(storeId: string, limit = 8) {
     .eq("store_id", storeId)
     .order("created_at", { ascending: false })
     .limit(limit);
-  return ((data ?? []) as SaleRow[]).map(toSale);
+  return (data ?? []).map(toSale);
 }
 
 export type FinalizeSaleInput = {
@@ -38,13 +50,13 @@ export async function finalizeSale(input: FinalizeSaleInput) {
     p_items: input.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
     p_payment_method: input.paymentMethod,
     p_installment_count: input.installmentCount,
-    p_customer_name: input.customerName,
-    p_customer_whatsapp: input.customerWhatsapp,
-    p_first_due_on: input.firstDueOn,
+    p_customer_name: input.customerName ?? undefined,
+    p_customer_whatsapp: input.customerWhatsapp ?? undefined,
+    p_first_due_on: input.firstDueOn ?? undefined,
     p_due_by_bag_return: input.dueByBagReturn,
     p_auto_reminders: input.autoReminders,
   });
-  return { saleId: (data as string | null) ?? null, error: error?.message ?? null };
+  return { saleId: data ?? null, error: error?.message ?? null };
 }
 
 export async function setAutoReminders(storeId: string, saleId: string, enabled: boolean) {

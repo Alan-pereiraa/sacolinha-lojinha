@@ -31,7 +31,7 @@ export type Store = {
   sections?: Section[] | null;
   instagram?: string | null;
   tiktok?: string | null;
-  segment?: SegmentId | string | null;
+  segment?: SegmentId | string;
   categories?: string[] | null;
 };
 

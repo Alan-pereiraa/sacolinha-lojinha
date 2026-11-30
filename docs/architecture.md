@@ -221,7 +221,6 @@ query or RPC must be supported by the demo client, or the feature must be hidden
 ## Current gaps
 
 - No tests yet (Vitest for `lib/domain` is the next roadmap item).
-- Supabase types are not generated; `lib/data` casts rows by hand.
 - The installment schedule exists twice: in `finalize_sale` (SQL) and in `lib/domain/installments.ts` (preview
   and demo mode). Keep both in sync until tests cover them.
 - User metadata of accounts created before the English migration uses the key `nome`; `getMyStore` reads both.

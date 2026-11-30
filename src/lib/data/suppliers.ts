@@ -21,7 +21,7 @@ export async function createSupplier(storeId: string, supplier: Omit<Supplier, "
     .insert({ store_id: storeId, name: supplier.name, commission_rate: supplier.commissionRate, default_term_days: supplier.defaultTermDays })
     .select("id")
     .single();
-  return { id: (data?.id as string | undefined) ?? null, error: error?.message ?? null };
+  return { id: data?.id ?? null, error: error?.message ?? null };
 }
 
 export async function updateSupplier(storeId: string, supplier: Supplier) {

@@ -1,8 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { one, toCamel } from "@/lib/data/rows";
+import { toCamel } from "@/lib/data/rows";
 import { ONE_SIZE, isOneSize } from "@/lib/domain/sizes";
-import type { BagStatus, Product } from "@/lib/types";
+import type { Product } from "@/lib/types";
 
 const PRODUCT_WITH_VARIANTS = "*, variants(*)";
 
@@ -21,14 +21,14 @@ export async function getProductsByIds(storeId: string, ids: string[]) {
   if (ids.length === 0) return [];
   const supabase = await createClient();
   const { data } = await supabase.from("products").select(PRODUCT_WITH_VARIANTS).eq("store_id", storeId).in("id", ids);
-  const byId = new Map(((data ?? []) as { id: string }[]).map((row) => [row.id, toProduct(row)]));
+  const byId = new Map((data ?? []).map((row) => [row.id, toProduct(row)]));
   return ids.map((id) => byId.get(id)).filter((p): p is Product => Boolean(p));
 }
 
 export async function listBagProducts(storeId: string, bagId: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("products").select(PRODUCT_WITH_VARIANTS).eq("store_id", storeId).eq("bag_id", bagId).order("name");
-  return ((data ?? []) as unknown[]).map(toProduct);
+  return (data ?? []).map(toProduct);
 }
 
 export type ProductStockSummary = { id: string; name: string; price: number; createdAt: string; stock: number; soldCount: number };
@@ -41,8 +41,7 @@ export async function listBagStockSummaries(storeId: string, bagId: string): Pro
     .eq("store_id", storeId)
     .eq("bag_id", bagId)
     .order("created_at", { ascending: false });
-  type Row = { id: string; name: string; price: number; created_at: string; variants: { stock: number; sold_count: number }[] };
-  return ((data ?? []) as Row[]).map((row) => ({
+  return (data ?? []).map((row) => ({
     id: row.id,
     name: row.name,
     price: Number(row.price),
@@ -61,11 +60,9 @@ export async function listOpenBagVariantStats(storeId: string): Promise<OpenBagV
     .select("stock, sold_count, products!inner(name, price, bag_id, bags!inner(status))")
     .eq("store_id", storeId)
     .eq("products.bags.status", "open");
-  type ProductRow = { name: string; price: number; bag_id: string };
-  type Row = { stock: number; sold_count: number; products: ProductRow | ProductRow[] };
-  return ((data ?? []) as Row[]).flatMap((row) => {
-    const product = one(row.products);
-    return product ? [{ stock: row.stock, soldCount: row.sold_count, productName: product.name, price: Number(product.price), bagId: product.bag_id }] : [];
+  return (data ?? []).flatMap((row) => {
+    const product = row.products;
+    return product?.bag_id ? [{ stock: row.stock, soldCount: row.sold_count, productName: product.name, price: Number(product.price), bagId: product.bag_id }] : [];
   });
 }
 
@@ -78,7 +75,7 @@ export async function listBroadcastCandidates(storeId: string, limit = 60) {
     .eq("visible", true)
     .order("created_at", { ascending: false })
     .limit(limit);
-  return ((data ?? []) as unknown[]).map(toProduct).filter((p) => p.variants.some((v) => v.stock > 0));
+  return (data ?? []).map(toProduct).filter((p) => p.variants.some((v) => v.stock > 0));
 }
 
 export async function markBroadcast(productId: string) {
@@ -123,12 +120,12 @@ export async function saveProduct(storeId: string, params: { productId?: string;
   } else {
     const { data, error } = await supabase.from("products").insert({ ...fields, store_id: storeId, bag_id: params.bagId }).select("id").single();
     if (error) return { productId: null, bagId: null, error: error.message };
-    productId = data.id as string;
+    productId = data.id;
   }
 
   const { data: current } = await supabase.from("variants").select("id, sold_count").eq("product_id", productId);
   const kept = new Set(params.variants.map((v) => v.id).filter(Boolean));
-  for (const existing of (current ?? []) as { id: string; sold_count: number }[]) {
+  for (const existing of current ?? []) {
     if (kept.has(existing.id)) continue;
     if (existing.sold_count > 0) await supabase.from("variants").update({ stock: 0 }).eq("id", existing.id);
     else await supabase.from("variants").delete().eq("id", existing.id);
@@ -142,7 +139,7 @@ export async function saveProduct(storeId: string, params: { productId?: string;
   }
 
   const { data: saved } = await supabase.from("products").select("bag_id").eq("id", productId).maybeSingle();
-  return { productId, bagId: (saved?.bag_id as string | null | undefined) ?? null, error: null };
+  return { productId, bagId: saved?.bag_id ?? null, error: null };
 }
 
 export async function deleteProduct(storeId: string, productId: string) {
@@ -205,15 +202,13 @@ export async function findVariantByBarcode(storeId: string, barcode: string): Pr
     .eq("barcode", barcode)
     .maybeSingle();
   if (!data) return null;
-  type BagRow = { commission_rate: number; return_by: string; status: BagStatus };
-  type ProductRow = { name: string; price: number; category: string; photos: string[]; bags: BagRow | BagRow[] | null };
-  const product = one(data.products as ProductRow | ProductRow[])!;
-  const bag = one(product.bags);
+  const product = data.products;
+  const bag = product.bags;
   return {
-    variantId: data.id as string,
-    size: data.size as string,
-    stock: data.stock as number,
-    barcode: data.barcode as string,
+    variantId: data.id,
+    size: data.size,
+    stock: data.stock,
+    barcode: data.barcode ?? barcode,
     name: product.name,
     price: Number(product.price),
     category: product.category,
@@ -234,15 +229,12 @@ export async function lookupBarcodes(storeId: string, barcodes: string[]): Promi
     .select("id, size, stock, barcode, products!inner(name, bag_id, bags(name, status))")
     .eq("store_id", storeId)
     .in("barcode", barcodes);
-  type BagRow = { name: string; status: BagStatus };
-  type ProductRow = { name: string; bags: BagRow | BagRow[] | null };
-  type Row = { id: string; size: string; stock: number; barcode: string; products: ProductRow | ProductRow[] };
-  const found = new Map(((data ?? []) as Row[]).map((row) => [row.barcode, row]));
+  const found = new Map((data ?? []).map((row) => [row.barcode, row]));
   return barcodes.map((barcode) => {
     const row = found.get(barcode);
     if (!row) return { barcode, kind: "new" as const };
-    const product = one(row.products);
-    const bag = one(product?.bags ?? null);
+    const product = row.products;
+    const bag = product?.bags ?? null;
     return {
       barcode,
       kind: "existing" as const,
@@ -260,7 +252,7 @@ export async function findRegisteredBarcodes(storeId: string, barcodes: string[]
   if (barcodes.length === 0) return [];
   const supabase = await createClient();
   const { data } = await supabase.from("variants").select("barcode").eq("store_id", storeId).in("barcode", barcodes);
-  return ((data ?? []) as { barcode: string }[]).map((row) => row.barcode);
+  return (data ?? []).map((row) => row.barcode);
 }
 
 export const MAX_STOCK = 999;
@@ -273,11 +265,9 @@ export async function addStockToOpenBags(storeId: string, additions: { variantId
     .select("id, stock, products!inner(bag_id, bags(status))")
     .eq("store_id", storeId)
     .in("id", additions.map((a) => a.variantId));
-  type ProductRow = { bags: { status: BagStatus } | { status: BagStatus }[] | null };
-  type Row = { id: string; stock: number; products: ProductRow | ProductRow[] };
   let added = 0;
-  for (const row of (data ?? []) as Row[]) {
-    const bag = one(one(row.products)?.bags ?? null);
+  for (const row of (data ?? [])) {
+    const bag = row.products?.bags ?? null;
     if (bag && bag.status !== "open") continue;
     const quantity = additions.find((a) => a.variantId === row.id)?.quantity ?? 0;
     const { error } = await supabase.from("variants").update({ stock: Math.min(MAX_STOCK, row.stock + quantity) }).eq("id", row.id).eq("store_id", storeId);
