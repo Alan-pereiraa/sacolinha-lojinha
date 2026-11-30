@@ -44,7 +44,7 @@ npm run db:types     # regenerate src/lib/supabase/database.types.ts after a mig
 7. Mobile first: every screen must work on a phone with one hand. Test at 375px wide.
 8. Demo mode must keep working. Any new data access needs a demo implementation.
 9. Business rules that can be pure functions live in `src/lib` and have Vitest tests.
-10. Work on a branch and open a PR. Never push directly to `main`.
+10. Work on a branch from `develop` and open a PR to `develop`. Never push directly to `develop` or `main`.
 
 ## Definition of done
 
@@ -56,24 +56,29 @@ npm run db:types     # regenerate src/lib/supabase/database.types.ts after a mig
 
 ## Branches e commits
 
-A `main` sempre funciona. Todo trabalho acontece em branches curtas que voltam para a `main` por Pull Request.
+Duas branches fixas:
+
+- `main`: produção. Só recebe `develop` por merge, quando uma versão vai para o ar.
+- `develop`: integração. Toda branch de trabalho sai dela e volta para ela por Pull Request.
+
+As duas sempre funcionam. Todo trabalho acontece em branches curtas que saem da `develop`.
 
 ### Quando criar uma branch
 
-Pergunta-teste: "se eu abandonar isso, a `main` continua funcionando?". Se a resposta depende de a mudança dar certo, crie uma branch.
+Pergunta-teste: "se eu abandonar isso, a `develop` continua funcionando?". Se a resposta depende de a mudança dar certo, crie uma branch.
 
 - Crie branch para: funcionalidade nova (mesmo pequena), correção de bug que precisa ser testada, trabalho que leva mais de uma sessão, mudança arriscada (migração do Supabase, refatoração), algo urgente enquanto outra tarefa está pela metade.
-- Commit direto na `main` só para coisas mínimas (typo, README, um texto), e só enquanto houver uma pessoa trabalhando no projeto.
+- Nunca commite direto na `main` nem na `develop`; até um typo passa por branch e PR.
 - Uma branch por assunto. O critério é "essa mudança faz sentido sozinha?", não "qual arquivo estou mexendo".
   - Bug relacionado à tarefa atual: mesma branch, commit separado.
-  - Bug sem relação: nova branch a partir da `main` atualizada.
-  - Branch anterior já mergeada: sempre nova branch a partir da `main` atualizada.
+  - Bug sem relação: nova branch a partir da `develop` atualizada.
+  - Branch anterior já mergeada: sempre nova branch a partir da `develop` atualizada.
 - Branches vivem dias, não semanas. Apague depois do merge (`git branch -d nome`).
 
 Fluxo básico:
 
 ```bash
-git checkout main
+git checkout develop
 git pull
 git checkout -b fix/login-senha-vazia
 # edita, testa
@@ -138,10 +143,12 @@ docs: add setup steps to README
 - Cada commit deve compilar e passar no lint/testes, se possível.
 - Nunca commite segredos (`.env`, chaves do Supabase, senhas) nem arquivos gerados (`node_modules/`, `.next/`, builds).
 - Evite mensagens vagas: `update`, `ajustes`, `wip`, `teste`.
-- Mantenha a branch atualizada com a `main` (`git pull origin main` ou `git rebase main`).
+- Mantenha a branch atualizada com rebase na `develop`: `npm run rebase:develop`. O script reaplica cada commit rodando `npm test` e para no primeiro que quebrar os testes. Depois, `git push --force-with-lease`.
+- Merge só da `develop` para a `main`, nunca o contrário; `hotfix/` sai da `main` e volta para a `main` e para a `develop`.
 
 ### Pull Requests
 
-- A `main` deve ser protegida: tudo entra por PR, com CI (lint, build, testes) passando.
+- `main` e `develop` devem ser protegidas: tudo entra por PR, com CI (lint, testes, build) passando.
+- PRs de trabalho apontam para a `develop`. O PR `develop` → `main` é o lançamento de uma versão.
 - Se a revisão pedir mudanças ou o CI falhar, corrija na mesma branch; o PR se atualiza sozinho.
 - Cada tarefa vira uma issue numerada, referenciada no nome da branch e no `Closes #N` do commit/PR.

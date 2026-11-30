@@ -64,7 +64,6 @@ parallel.
 
 ### Open decisions before or during v1
 
-- Squash merge into `main`? (`docs/conventions.md`)
 - Allow transferring a product to an open bag of a different supplier? (flow 5a)
 - One login per store, or several? (`docs/product.md`)
 - Business model and success metrics (`docs/product.md`); not needed to launch v1 for free.
