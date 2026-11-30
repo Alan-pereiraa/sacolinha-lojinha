@@ -23,7 +23,7 @@ npm install
 npm run dev          # http://localhost:3000, demo mode when NEXT_PUBLIC_SUPABASE_URL is empty
 npm run lint
 npm run build
-npm test             # Vitest (see roadmap: not set up yet)
+npm test             # Vitest, unit tests of src/lib/domain
 npx supabase db push # apply migrations to the linked project
 ```
 
