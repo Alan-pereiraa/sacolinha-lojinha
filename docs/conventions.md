@@ -89,4 +89,4 @@ Names come from `docs/glossary.md`. If a concept is missing there, add it in the
 - One PR per task. The Vercel preview is tested on a phone before merging.
 - PR description: what changed, why, how to test, screenshots for UI changes, migrations
   included (yes/no).
-- Squash merge into `main`. **TO CONFIRM**
+- Task branches start from `develop` and are rebased onto it (`npm run rebase:develop` runs the tests on every commit). `develop` is merged into `main` for each release.
