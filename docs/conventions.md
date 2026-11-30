@@ -86,6 +86,8 @@ Names come from `docs/glossary.md`. If a concept is missing there, add it in the
 - Branch names and commit messages follow the "Branches e commits" section of `CLAUDE.md`:
   `type/short-description` branches and Conventional Commits in English
   (`test(installments): add schedule tests`).
+- Every PR runs `.github/workflows/ci.yml` (lint, tests, build in demo mode). `main` is protected:
+  it only accepts PRs with CI passing.
 - One PR per task. The Vercel preview is tested on a phone before merging.
 - PR description: what changed, why, how to test, screenshots for UI changes, migrations
   included (yes/no).
