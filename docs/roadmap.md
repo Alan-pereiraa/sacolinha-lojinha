@@ -11,7 +11,7 @@
 Goal: real resellers run a whole bag cycle (receive, register, sell, tab, close, settle) on their
 phones, in production, without losing data and without asking for help. No billing yet.
 
-Each task becomes one issue and one branch. Size: S (hours), M (a day), L (several days).
+Each task is a GitHub issue with the same number (task 8 = issue #8, label `v1`) and gets its own branch. Size: S (hours), M (a day), L (several days).
 
 ### Phase 1: safety net
 
