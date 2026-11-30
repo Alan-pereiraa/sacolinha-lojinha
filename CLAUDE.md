@@ -25,6 +25,7 @@ npm run lint
 npm run build
 npm test             # Vitest, unit tests of src/lib/domain
 npx supabase db push # apply migrations to the linked project
+npm run db:types     # regenerate src/lib/supabase/database.types.ts after a migration
 ```
 
 ## Non-negotiable rules

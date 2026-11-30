@@ -31,8 +31,9 @@ Names come from `docs/glossary.md`. If a concept is missing there, add it in the
   and variables in `camelCase`, constants in `UPPER_SNAKE_CASE`.
 - Database rows are mapped to camelCase domain types in `lib/data`; snake_case never leaks into
   components.
-- Supabase types generated with `supabase gen types` into `src/lib/supabase/database.types.ts`.
-  **TO CONFIRM**
+- Supabase types are generated into `src/lib/supabase/database.types.ts` with `npm run db:types`
+  (needs `npx supabase link`). Regenerate them in the same PR as every migration. All clients are
+  typed with `Database`; `lib/data` must not cast rows by hand.
 - Money is a number in reais; format only with `formatBRL()`.
 - Dates are ISO strings `YYYY-MM-DD` for calendar dates; never `new Date()` for "today", use
   `todayBrazil()`.
