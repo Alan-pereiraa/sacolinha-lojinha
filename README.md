@@ -19,7 +19,7 @@ enviadas para o grupo de clientes no WhatsApp.
 
 ## Estrutura
 
-O código segue a arquitetura descrita em [`docs/architecture.md`](docs/architecture.md): identificadores em inglês,
+O código segue a arquitetura descrita em [`docs/arquitetura.md`](docs/arquitetura.md): identificadores em inglês,
 textos da tela e URLs em português.
 
 ```
@@ -198,7 +198,7 @@ No plano Hobby a Vercel roda o agendamento uma vez por dia, em algum momento den
 ## Nomes em inglês no banco e no código
 
 A migração `supabase/migrations/20261129000000_english_names.sql` renomeia tabelas, colunas, funções, gatilhos,
-índices e políticas para inglês (veja `docs/glossary.md`) e traduz os valores guardados (status da sacola,
+índices e políticas para inglês (veja `docs/glossario.md`) e traduz os valores guardados (status da sacola,
 forma de pagamento, tema, letra, formato, segmento e seções da vitrine). O bucket de fotos continua `fotos`,
 porque as URLs das fotos já salvas apontam para ele.
 

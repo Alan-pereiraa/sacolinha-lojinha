@@ -1,79 +1,90 @@
 # Roadmap
 
-## Done
+## Feito
 
-- English refactor (ADR 0001): migration `20261129000000_english_names.sql`, `lib/data`, `lib/domain`,
-  actions per feature, demo client.
-- Configurable categories per store, with presets per segment (migration `20261127000000_qualquer_revenda.sql`).
+- Refatoração para inglês (ADR 0001): migration `20261129000000_english_names.sql`, `lib/data`,
+  `lib/domain`, ações por funcionalidade, cliente do modo demonstração.
+- Categorias configuráveis por loja, com sugestões por segmento (migration
+  `20261127000000_qualquer_revenda.sql`).
+- Vitest com testes de todo o `lib/domain` (tarefa 1).
+- CI no GitHub Actions: lint, testes e build em cada PR (tarefa 2).
+- Tipos do Supabase gerados e usados em `lib/data` (tarefa 3).
 
-## v1: first usable version
+> A `develop` foi criada a partir de `chore/3-supabase-types`, que já contém as tarefas 1 a 3.
+> Falta proteger `main` e `develop` no GitHub (parte da tarefa 2).
 
-Goal: real resellers run a whole bag cycle (receive, register, sell, tab, close, settle) on their
-phones, in production, without losing data and without asking for help. No billing yet.
+## v1: primeira versão utilizável
 
-Each task is a GitHub issue with the same number (task 8 = issue #8, label `v1`) and gets its own branch. Size: S (hours), M (a day), L (several days).
+Objetivo: revendedoras de verdade fazem um ciclo inteiro da sacola (receber, cadastrar, vender,
+Caderninho, fechar, acertar) no celular, em produção, sem perder dados e sem pedir ajuda. Ainda
+sem cobrança.
 
-### Phase 1: safety net
+Cada tarefa é uma issue do GitHub com o mesmo número (tarefa 8 = issue #8, etiqueta `v1`) e
+ganha sua própria branch (`feat/8-block-closed-bag-sale`). Tamanho: P (horas), M (um dia), G
+(vários dias).
 
-| # | Task | Size | Done when |
+### Fase 1: rede de segurança
+
+| # | Tarefa | Tamanho | Pronto quando |
 | --- | --- | --- | --- |
-| 1 | Add Vitest and `npm test`; test `lib/domain` (installment schedule, settlement, reminder message, sizes, segments, slugify, palette contrast) | M | Tests pass and cover every exported function of `lib/domain` |
-| 2 | GitHub Actions on PRs: lint, build, test; protect `main` | S | A failing PR cannot be merged |
-| 3 | Generate Supabase types (`supabase gen types`) and use them in `lib/data` | M | No hand-written row casts left in `lib/data` |
+| 1 | Instalar o Vitest e o `npm test`; testar `lib/domain` (parcelas, acerto, mensagem de cobrança, tamanhos, segmentos, slug, contraste da paleta) | M | Os testes passam e cobrem toda função exportada de `lib/domain` |
+| 2 | GitHub Actions nos PRs: lint, build, testes; proteger `main` e `develop` | P | Um PR com falha não pode ser integrado |
+| 3 | Gerar os tipos do Supabase (`supabase gen types`) e usá-los em `lib/data` | M | Nenhuma conversão de linha escrita à mão em `lib/data` |
 
-### Phase 2: production
+### Fase 2: produção
 
-| # | Task | Size | Done when |
+| # | Tarefa | Tamanho | Pronto quando |
 | --- | --- | --- | --- |
-| 4 | Run all migrations on a Supabase branch, smoke test, then on production | M | `/status` is green in production |
-| 5 | Production Supabase settings: auth redirect URLs, email templates, `cron_hash` in `private.config` | S | Sign-up, e-mail confirmation and password reset work end to end |
-| 6 | Vercel: env vars, domain, `NEXT_PUBLIC_SITE_URL`; replace the hardcoded `sacolinha.app/` in the dashboard and sign-up with the configured domain | S | Links in the UI, e-mails and WhatsApp messages use the real domain |
-| 7 | Error monitoring for Server Actions and the cron route | S | An unexpected error in production reaches the owner |
+| 4 | Rodar todas as migrations numa branch do Supabase, testar rápido, depois em produção | M | `/status` verde em produção |
+| 5 | Configurações do Supabase em produção: URLs de redirecionamento do login, modelos de e-mail, `cron_hash` em `private.config` | P | Cadastro, confirmação de e-mail e troca de senha funcionam do começo ao fim |
+| 6 | Vercel: variáveis de ambiente, domínio, `NEXT_PUBLIC_SITE_URL`; trocar o `sacolinha.app/` fixo no painel e no cadastro pelo domínio configurado | P | Links na tela, nos e-mails e no WhatsApp usam o domínio real |
+| 7 | Monitoramento de erros das Server Actions e da rota do cron | P | Um erro inesperado em produção chega até a dona |
 
-### Phase 3: rules already decided (see `docs/flows.md`)
+### Fase 3: regras já decididas (ver `docs/fluxos.md`)
 
-| # | Task | Size | Done when |
+| # | Tarefa | Tamanho | Pronto quando |
 | --- | --- | --- | --- |
-| 8 | Block checkout of items from closed bags (`finalize_sale` + message offering transfer) | S | A closed-bag barcode cannot be sold |
-| 9 | Transfer a product from a closed bag to an open bag (Postgres function) | M | Flow 5a works, including settlement of both bags |
-| 10 | Reopen a closed bag | S | Flow 5 reopen rules work |
-| 11 | Settlement note with the amount still receivable from tab sales | S | Note shown on the settlement and on print |
-| 12 | Per-store maximum number of tab installments (1 to 12) | S | Setting in Caderninho; checkout and `finalize_sale` respect it |
+| 8 | Bloquear no caixa peças de sacola fechada (`finalize_sale` + mensagem oferecendo a transferência) | P | Um código de sacola fechada não pode ser vendido |
+| 9 | Transferir peça de sacola fechada para a sacola aberta da mesma empresa (função do Postgres) | M | O fluxo 5a funciona, inclusive no acerto das duas sacolas |
+| 10 | Reabrir sacola fechada | P | As regras de reabertura do fluxo 5 funcionam |
+| 11 | Aviso no acerto com o valor ainda a receber das vendas no Caderninho | P | Aviso aparece no acerto e na impressão |
+| 12 | Máximo de parcelas do Caderninho por loja (1 a 12) | P | Configuração no Caderninho; o caixa e `finalize_sale` respeitam |
 
-### Phase 4: gaps that block daily use
+### Fase 4: lacunas que travam o uso diário
 
-| # | Task | Size | Done when |
+| # | Tarefa | Tamanho | Pronto quando |
 | --- | --- | --- | --- |
-| 13 | Cancel a sale: restore stock, remove installments, recompute totals (Postgres function) | M | A wrong sale can be undone from the dashboard |
-| 14 | Sales history with date filter and totals per payment method | M | Any past sale can be found and opened |
-| 15 | Checkout search by product name, for labels that do not scan | S | A product can be sold without its barcode |
-| 16 | Return deadline warning: banner on the dashboard 7 days before `return_by` | S | Bags close to the deadline are highlighted |
+| 13 | Cancelar venda: devolver o estoque, remover as parcelas, recalcular os totais (função do Postgres) | M | Uma venda errada pode ser desfeita pelo painel |
+| 14 | Histórico de vendas com filtro por período e totais por forma de pagamento | M | Qualquer venda passada pode ser encontrada e aberta |
+| 15 | Busca por nome no caixa, para etiquetas que não leem | P | Uma peça pode ser vendida sem o código de barras |
+| 16 | Aviso de prazo de devolução: faixa no painel 7 dias antes do `return_by` | P | Sacolas perto do prazo aparecem em destaque |
 
-### Phase 5: launch
+### Fase 5: lançamento
 
-| # | Task | Size | Done when |
+| # | Tarefa | Tamanho | Pronto quando |
 | --- | --- | --- | --- |
-| 17 | Terms of use and privacy policy pages, linked from sign-up (LGPD) | S | The sign-up checkbox links to real pages |
-| 18 | Delete account and export my data (LGPD) | M | A reseller can do both from the dashboard |
-| 19 | Web app manifest so the dashboard can be installed on the phone home screen | S | "Add to home screen" opens the dashboard full screen |
-| 20 | Acceptance test on real phones (Android and iPhone): one full bag cycle in production | M | Checklist in `docs/flows.md` passes on both |
+| 17 | Páginas de termos de uso e política de privacidade, com link no cadastro (LGPD) | P | A caixa de aceite do cadastro leva a páginas reais |
+| 18 | Excluir conta e exportar meus dados (LGPD) | M | A revendedora consegue fazer os dois pelo painel |
+| 19 | Manifesto de web app para instalar o painel na tela inicial do celular | P | "Adicionar à tela inicial" abre o painel em tela cheia |
+| 20 | Teste de aceitação em celulares de verdade (Android e iPhone): um ciclo inteiro da sacola em produção | M | O roteiro de `docs/fluxos.md` passa nos dois |
 
-WhatsApp through the Evolution API (automatic reminders and broadcasts) is optional for v1: the
-"Abrir no WhatsApp" links work without a server. Setting it up on a VPS with HTTPS can happen in
-parallel.
+O WhatsApp pela Evolution API (lembretes automáticos e divulgação) é opcional na v1: os links
+"Abrir no WhatsApp" funcionam sem servidor. Configurar a Evolution API numa VPS com HTTPS pode
+acontecer em paralelo.
 
-### Open decisions before or during v1
+### Decisões já tomadas para a v1
 
-- Allow transferring a product to an open bag of a different supplier? (flow 5a)
-- One login per store, or several? (`docs/product.md`)
-- Business model and success metrics (`docs/product.md`); not needed to launch v1 for free.
+- Transferência de peça só para a sacola aberta da mesma empresa (fluxo 5a).
+- Um login por loja (`docs/produto.md`).
+- Grátis por enquanto; métricas: ciclo completo e vendas por loja (`docs/produto.md`).
 
-## After v1
+## Depois da v1
 
-- Plans and billing to offer Sacolinha to other resellers.
-- Remind the reseller by WhatsApp or e-mail before a bag's return deadline.
-- Generate barcode labels for items that arrive without one.
-- Supplier company access (view settlements).
-- End-to-end tests with Playwright on demo mode.
-- Official WhatsApp Cloud API as an option.
-- Translate the README to English.
+- Avaliar Cache Components (`use cache`) numa prévia da Vercel, medindo a velocidade da vitrine e
+  a carga no banco em comparação com o `unstable_cache` (ADR 0007).
+- Empresas como clientes pagantes: cadastram peças, montam sacolas, acompanham as revendedoras.
+- Planos e cobrança.
+- Lembrar a revendedora por WhatsApp ou e-mail antes do prazo de devolução da sacola.
+- Gerar etiquetas com código de barras para peças que chegam sem etiqueta.
+- Testes de ponta a ponta com Playwright no modo demonstração.
+- API oficial do WhatsApp (Cloud API) como opção.
