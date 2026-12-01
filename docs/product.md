@@ -45,9 +45,11 @@ similar. Lingerie is where it started. Consequence: categories must become confi
 
 - No online payment or checkout for the customer: orders go through WhatsApp.
 - No customer accounts or customer database: tab data belongs to the sale only.
-- No access for supplier companies. **TO CONFIRM**: is this a future goal?
+- No access for supplier companies yet. Long-term goal: suppliers become paying customers who
+  register items, assemble bags and follow all their resellers (see roadmap). Design the data
+  model so a bag can later be created by a supplier.
 - No fiscal documents (NF-e).
-- No multi-user stores (one login per store). **TO CONFIRM**
+- No multi-user stores: one login per store.
 - No official WhatsApp API for now (see ADR 0002).
 
 ## Voice and tone
@@ -60,10 +62,9 @@ similar. Lingerie is where it started. Consequence: categories must become confi
 
 ## Business model
 
-**TO CONFIRM**: free, subscription plans, or per-store fee? The roadmap mentions plans for
-reselling the system to other resellers.
+Free for now, while the product is validated. Do not build billing or plan limits yet.
 
 ## Success metrics
 
-**TO CONFIRM**. Suggestions: stores created per week, % of stores with a closed bag
-(completed one full cycle), sales per active store, tab installments paid on time.
+- **Full cycle**: % of stores that closed at least one bag (used Sacolinha from start to end).
+- **Sales per store**: number and value of sales per active store per month.

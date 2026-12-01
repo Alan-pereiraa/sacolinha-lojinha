@@ -148,7 +148,8 @@ Rules:
 - The transferred stock no longer appears in the closed bag's "items to return".
 - The product becomes visible on the storefront again.
 - Done atomically in a Postgres function.
-- **TO CONFIRM**: allow transfer to an open bag of a different supplier?
+- The target must be the open bag of the same supplier. If that supplier has no open bag, the
+  reseller must open one first.
 
 ## 6. Broadcast new arrivals on WhatsApp
 
