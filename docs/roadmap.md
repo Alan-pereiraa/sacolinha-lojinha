@@ -1,46 +1,49 @@
 # Roadmap
 
-> Draft. Order is a proposal; reorder as you like.
+> Rascunho. A ordem é uma proposta; reordene como quiser.
 
-## Now: foundation
+## Agora: fundação
 
-### 1. Test setup
-- Add Vitest, `npm test` script, CI check on PRs (GitHub Actions: lint, build, test).
+### 1. Configurar testes
+- Instalar o Vitest, criar o script `npm test` e uma verificação nos PRs (GitHub Actions: lint,
+  build, testes).
 
-### 2. English refactor (ADR 0001)
-Done in small PRs, each one green and deployable:
+### 2. Refatoração para inglês (ADR 0001)
+Em PRs pequenos, cada um funcionando e pronto para publicar:
 
-1. **Extract domain rules** into `src/lib/domain` with tests, in English: installment schedule,
-   commission, settlement totals, reminder message, slug validation, formatting.
-2. **Database rename migration**: tables, columns, functions, triggers, policies, grants and
-   check constraint values (`aberta` → `open`, `fiado` → `tab`, `cartao` → `card`, ...) per
-   the glossary. Drop the old 4-parameter `finalizar_venda`. Run first on a Supabase branch.
-3. **Data layer**: `src/lib/data/*` with camelCase types; generated Supabase types.
-4. **Rename TypeScript**: files, folders, components, actions, types. Split
-   `painel/actions.ts` per feature. Remove comments.
-5. **Demo mode**: rename the fake client and sample data to match.
-6. **Translate README** to English; keep a short Portuguese section for resellers if needed.
+1. **Extrair as regras de negócio** para `src/lib/domain`, com testes, já em inglês: cálculo das
+   parcelas, lucro, totais do acerto, mensagem de cobrança, validação do endereço da vitrine,
+   formatação.
+2. **Migration de renomeação do banco**: tabelas, colunas, funções, gatilhos, políticas,
+   permissões e valores das restrições (`aberta` → `open`, `fiado` → `tab`, `cartao` → `card`,
+   ...) de acordo com o glossário. Remover a versão antiga de `finalizar_venda`, com 4
+   parâmetros. Rodar primeiro numa branch do Supabase.
+3. **Camada de dados**: `src/lib/data/*` com tipos em camelCase; tipos do Supabase gerados.
+4. **Renomear o TypeScript**: arquivos, pastas, componentes, ações, tipos. Separar
+   `painel/actions.ts` por funcionalidade. Remover os comentários.
+5. **Modo demonstração**: renomear o cliente falso e os dados de exemplo para combinar.
+6. **README**: revisar e alinhar com a documentação em `docs/` (continua em português).
 
-### 3. Configurable categories
-Required by the "any consignment bag" scope: categories per store instead of the fixed lingerie
-list, with sensible presets per segment (lingerie, clothing, cosmetics, semi-jewellery).
+### 3. Categorias configuráveis
+Necessário para o escopo "qualquer sacola consignada": categorias por loja em vez da lista fixa
+de lingerie, com sugestões prontas por segmento (lingerie, roupas, cosméticos, semijoias).
 
-## Next
+## Em seguida
 
-- Sales history with date filter.
-- Remind the reseller (email or WhatsApp) 7 days before a bag's return deadline.
-- Generate barcode labels for items that arrive without one.
-- Block checkout of items from closed bags (UI and `finalize_sale`).
-- Transfer a product from a closed bag to an open bag.
-- Reopen a closed bag.
-- Per-store maximum number of tab installments (1 to 12).
-- Settlement note with the amount still receivable from tab sales.
+- Histórico de vendas com filtro por período.
+- Avisar a revendedora (e-mail ou WhatsApp) quando faltarem 7 dias para devolver a sacola.
+- Gerar etiquetas com código de barras para peças que chegam sem etiqueta.
+- Bloquear no caixa peças de sacola fechada (na tela e em `finalize_sale`).
+- Transferir peça de sacola fechada para a sacola aberta da mesma empresa.
+- Reabrir sacola fechada.
+- Máximo de parcelas do Caderninho configurável por loja (1 a 12).
+- Aviso no acerto com o valor ainda a receber das vendas no Caderninho.
 
-## Later
+## Depois
 
-- Evaluate Cache Components (`use cache`) on a Vercel preview, measuring storefront speed and
-  database load against `unstable_cache` (ADR 0007).
-- Supplier companies as paying customers: register items, assemble bags, follow their resellers.
-- Plans and billing (the product is free for now).
-- End-to-end tests with Playwright on demo mode.
-- Official WhatsApp Cloud API as an option.
+- Avaliar Cache Components (`use cache`) numa prévia da Vercel, medindo a velocidade da vitrine e
+  a carga no banco em comparação com o `unstable_cache` (ADR 0007).
+- Empresas como clientes pagantes: cadastram peças, montam sacolas, acompanham as revendedoras.
+- Planos e cobrança (o produto é grátis por enquanto).
+- Testes de ponta a ponta com Playwright no modo demonstração.
+- API oficial do WhatsApp (Cloud API) como opção.
