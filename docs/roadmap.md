@@ -38,6 +38,8 @@ list, with sensible presets per segment (lingerie, clothing, cosmetics, semi-jew
 
 ## Later
 
+- Evaluate Cache Components (`use cache`) on a Vercel preview, measuring storefront speed and
+  database load against `unstable_cache` (ADR 0007).
 - Supplier companies as paying customers: register items, assemble bags, follow their resellers.
 - Plans and billing (the product is free for now).
 - End-to-end tests with Playwright on demo mode.

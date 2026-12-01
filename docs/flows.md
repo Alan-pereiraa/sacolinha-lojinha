@@ -3,8 +3,9 @@
 Each flow lists the steps, the business rules and the edge cases. When a rule changes, update it
 here in the same PR.
 
-> Draft reverse-engineered from the current code. Items marked **TO CONFIRM** are behaviour that
-> exists today but may not be what you want.
+> Draft reverse-engineered from the current code, updated with the owner's decisions. Some rules
+> (blocking closed-bag items, transfer, reopen, per-store installment limit) are not implemented
+> yet; see roadmap.
 
 ## 1. Sign up and create the store
 

@@ -141,8 +141,11 @@ Conventions:
 ## Caching
 
 - Storefront data uses `unstable_cache` with tags `store:<slug>` and `products:<storeId>`,
-  10-minute revalidation. Dashboard actions call `updateTag` on the affected tag.
-  **TO CONFIRM**: migrate to `use cache` / `cacheTag` if Next 16 recommends it (check docs).
+  10-minute revalidation. Dashboard actions call `updateTag` on the affected tag. See ADR 0007.
+- Supabase does not cache query results; caching of data is the app's job. Photos are cached by
+  the Supabase Storage CDN and `next/image`.
+- No client-side data library (TanStack Query, SWR). Data is fetched in Server Components; for
+  instant feedback use React's `useOptimistic`. See ADR 0007.
 - Dashboard uses `staleTimes.dynamic = 30` for instant back navigation; every action calls
   `revalidatePath('/painel', 'layout')`.
 

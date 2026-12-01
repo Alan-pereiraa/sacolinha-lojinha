@@ -1,6 +1,6 @@
 # Conventions
 
-> Draft. Items marked **TO CONFIRM** are suggestions.
+> Draft.
 
 ## Language
 
@@ -20,7 +20,7 @@ Names come from `docs/glossary.md`. If a concept is missing there, add it in the
 - If code needs a comment, rename or extract a function until it does not.
 - Non-obvious decisions ("why 3–7 s between messages?") go in a named constant
   (`MIN_DELAY_BETWEEN_MESSAGES_MS`), the commit message, or an ADR.
-- **TO CONFIRM**: allow JSDoc on exported functions in `lib/domain`? Suggested: no.
+- No JSDoc either.
 
 ## TypeScript
 
@@ -79,7 +79,7 @@ Names come from `docs/glossary.md`. If a concept is missing there, add it in the
 - When a SQL function implements a rule that also exists in TS (e.g. due dates), both must have
   the same test cases listed in the test file.
 - Bug fix = failing test first, when the bug is in `lib/domain`.
-- No end-to-end tests for now. **TO CONFIRM** later.
+- No end-to-end tests for now (ADR 0006).
 
 ## Git and PRs
 

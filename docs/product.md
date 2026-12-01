@@ -1,6 +1,6 @@
 # Product
 
-> Draft. Sections marked **TO CONFIRM** need the owner's review.
+> Draft.
 
 ## Problem
 

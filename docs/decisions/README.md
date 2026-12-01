@@ -31,3 +31,4 @@ What gets easier, what gets harder.
 | [0004](0004-supabase-rls-and-rpc.md) | Supabase with RLS and RPC for atomic writes | accepted |
 | [0005](0005-demo-mode.md) | Demo mode without Supabase | accepted |
 | [0006](0006-unit-tests-for-domain-rules.md) | Unit tests for domain rules only | accepted |
+| [0007](0007-keep-unstable-cache-no-client-cache-library.md) | Keep `unstable_cache`, no client cache library | accepted |
