@@ -2,77 +2,89 @@
 
 # Sacolinha
 
-Storefront and sales system for resellers who work with consignment bags. Each reseller gets a
-white-label store, registers the items in the bag, sells by scanning barcodes, and at the end of
-the cycle gets a ready-made settlement with the supplier company.
+Vitrine e sistema de vendas para revendedoras que trabalham com sacola consignada. Cada
+revendedora tem uma loja white label, cadastra as peças da sacola, vende bipando o código de
+barras e, no fim do ciclo, recebe pronto o acerto com a empresa.
 
-Read before working:
+Leia antes de trabalhar:
 
-- `docs/product.md`: who it is for, what it does and does not do
-- `docs/glossary.md`: business terms and their names in code (mandatory for naming)
-- `docs/flows.md`: user flows and their business rules
-- `docs/architecture.md`: layers, data flow, database, integrations
-- `docs/conventions.md`: how code is written in this repository
-- `docs/decisions/`: decisions already made; do not undo them without a new ADR
-- `docs/roadmap.md`: what is next
+- `docs/produto.md`: para quem é, o que faz e o que não faz
+- `docs/glossario.md`: termos do negócio e seus nomes no código (obrigatório para dar nomes)
+- `docs/fluxos.md`: fluxos de uso e suas regras de negócio
+- `docs/arquitetura.md`: camadas, fluxo de dados, banco, integrações
+- `docs/convencoes.md`: como o código é escrito neste repositório
+- `docs/decisoes/`: decisões já tomadas; não desfaça nenhuma sem um novo ADR
+- `docs/roadmap.md`: o que vem a seguir
 
-## Commands
+## Comandos
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, demo mode when NEXT_PUBLIC_SUPABASE_URL is empty
+npm run dev             # http://localhost:3000, modo demonstração quando NEXT_PUBLIC_SUPABASE_URL está vazia
 npm run lint
 npm run build
-npm test             # Vitest, unit tests of src/lib/domain
-npx supabase db push # apply migrations to the linked project
-npm run db:types     # regenerate src/lib/supabase/database.types.ts after a migration
+npm test                # Vitest, testes unitários de src/lib/domain
+npx supabase db push    # aplica as migrations no projeto vinculado
+npm run db:types        # gera de novo src/lib/supabase/database.types.ts depois de uma migration
+npm run rebase:develop  # rebaseia a branch atual na develop rodando os testes em cada commit
 ```
 
-## Non-negotiable rules
+## Regras inegociáveis
 
-1. Code identifiers, file names, tables and columns are in English. User-facing text is in
-   Brazilian Portuguese. Use the names from `docs/glossary.md`.
-2. No comments in code. Make intent obvious through naming and small functions. The "why"
-   goes in the commit message, the PR description or an ADR.
-3. Commit messages, PR descriptions and docs are in English.
-4. Every table has RLS enabled with policies scoped to `my_store_id()`. Never use the service
-   role key in the app.
-5. Anything that must be atomic (stock, sales, installments) is a Postgres function called via
-   `rpc`, never a sequence of client queries.
-6. Every Server Action validates input with zod and returns friendly Portuguese errors. Never
-   show raw database errors to the user.
-7. Mobile first: every screen must work on a phone with one hand. Test at 375px wide.
-8. Demo mode must keep working. Any new data access needs a demo implementation.
-9. Business rules that can be pure functions live in `src/lib` and have Vitest tests.
-10. Work on a branch from `develop` and open a PR to `develop`. Never push directly to `develop` or `main`.
+1. Nomes no código, nomes de arquivos, tabelas e colunas em inglês. Textos para a usuária em
+   português do Brasil. Use os nomes do `docs/glossario.md`.
+2. Nenhum comentário no código. A intenção fica clara pelos nomes e por funções pequenas. O
+   "porquê" vai na mensagem de commit, na descrição do PR ou em um ADR. Única exceção: diretivas
+   de ferramenta como `// eslint-disable-next-line <regra>`.
+3. Documentação em português. Nomes de branch, mensagens de commit e descrições de PR em inglês.
+4. Toda tabela tem RLS ligado, com políticas restritas a `my_store_id()`. Nunca use a chave
+   service role no app.
+5. Tudo que precisa ser atômico (estoque, vendas, parcelas) é uma função do Postgres chamada via
+   `rpc`, nunca uma sequência de consultas do cliente.
+6. Toda Server Action valida a entrada com zod e devolve erros amigáveis em português. Nunca
+   mostre o erro bruto do banco para a usuária.
+7. Celular primeiro: toda tela precisa funcionar no celular com uma mão. Teste com 375px de
+   largura.
+8. O modo demonstração precisa continuar funcionando. Todo acesso novo a dados precisa de uma
+   implementação no modo demonstração.
+9. Regras de negócio que podem ser funções puras ficam em `src/lib/domain` e têm testes no
+   Vitest.
+10. Trabalhe numa branch a partir da `develop` e abra um PR para a `develop`. Nunca envie direto
+    para a `develop` nem para a `main`.
 
-## Definition of done
+## O que conta como pronto
 
-- `npm run lint`, `npm run build` and `npm test` pass
-- Works in demo mode
-- Checked on a phone-sized viewport
-- New migration included when the schema changes, with RLS
-- Docs updated when a flow, rule or decision changes
+- `npm run lint`, `npm run build` e `npm test` passam
+- Funciona no modo demonstração
+- Conferido numa tela do tamanho de um celular
+- Migration incluída quando o banco muda, com RLS, e tipos gerados de novo
+- Documentação atualizada quando um fluxo, regra ou decisão muda
 
 ## Branches e commits
 
 Duas branches fixas:
 
-- `main`: produção. Só recebe `develop` por merge, quando uma versão vai para o ar.
-- `develop`: integração. Toda branch de trabalho sai dela e volta para ela por Pull Request.
+- `main`: produção. Só recebe a `develop`, por PR, quando uma versão vai para o ar.
+- `develop`: integração. Toda branch de trabalho sai dela e volta para ela por PR, com
+  **Rebase and merge**.
 
 As duas sempre funcionam. Todo trabalho acontece em branches curtas que saem da `develop`.
 
 ### Quando criar uma branch
 
-Pergunta-teste: "se eu abandonar isso, a `develop` continua funcionando?". Se a resposta depende de a mudança dar certo, crie uma branch.
+Pergunta-teste: "se eu abandonar isso, a `develop` continua funcionando?". Se a resposta depende
+de a mudança dar certo, crie uma branch.
 
-- Crie branch para: funcionalidade nova (mesmo pequena), correção de bug que precisa ser testada, trabalho que leva mais de uma sessão, mudança arriscada (migração do Supabase, refatoração), algo urgente enquanto outra tarefa está pela metade.
-- Nunca commite direto na `main` nem na `develop`; até um typo passa por branch e PR.
-- Uma branch por assunto. O critério é "essa mudança faz sentido sozinha?", não "qual arquivo estou mexendo".
+- Crie branch para: funcionalidade nova (mesmo pequena), correção de bug que precisa ser testada,
+  trabalho que leva mais de uma sessão, mudança arriscada (migration do Supabase, refatoração),
+  algo urgente enquanto outra tarefa está pela metade.
+- Nunca faça commit direto na `main` nem na `develop`; até um erro de digitação passa por branch
+  e PR.
+- Uma branch por assunto. O critério é "essa mudança faz sentido sozinha?", e não "qual arquivo
+  estou mexendo".
   - Bug relacionado à tarefa atual: mesma branch, commit separado.
   - Bug sem relação: nova branch a partir da `develop` atualizada.
-  - Branch anterior já mergeada: sempre nova branch a partir da `develop` atualizada.
+  - Branch anterior já integrada: sempre nova branch a partir da `develop` atualizada.
 - Branches vivem dias, não semanas. Apague depois do merge (`git branch -d nome`).
 
 Fluxo básico:
@@ -80,35 +92,39 @@ Fluxo básico:
 ```bash
 git checkout develop
 git pull
-git checkout -b fix/login-senha-vazia
+git checkout -b fix/21-empty-password-login
 # edita, testa
 git add -p
 git commit -m "fix(login): block submit with empty password"
-git push -u origin fix/login-senha-vazia
-# abre o PR, revisa, faz o merge, apaga a branch
+npm run rebase:develop
+git push -u origin fix/21-empty-password-login
+# abre o PR para a develop, revisa, "Rebase and merge", apaga a branch
 ```
 
 ### Nome das branches
 
-Formato `tipo/descricao-curta`, com o mesmo tipo usado no commit:
+Sempre em inglês, no formato `tipo/<numero-da-issue>-short-description`, com o mesmo tipo usado
+no commit:
 
 | Tipo | Quando usar | Exemplo |
 |---|---|---|
-| `feature/` | Funcionalidade nova | `feature/relatorio-vendas-por-periodo` |
-| `fix/` | Correção de bug | `fix/login-senha-invalida` |
-| `hotfix/` | Correção urgente em produção | `hotfix/checkout-travando` |
-| `refactor/` | Reorganizar código sem mudar comportamento | `refactor/servico-autenticacao` |
-| `docs/` | Documentação | `docs/guia-instalacao` |
-| `chore/` | Manutenção, dependências, configs | `chore/atualiza-next` |
-| `test/` | Testes | `test/calculo-comissao` |
+| `feat/` | Funcionalidade nova | `feat/14-sales-history-filter` |
+| `fix/` | Correção de bug | `fix/21-empty-password-login` |
+| `hotfix/` | Correção urgente em produção | `hotfix/30-checkout-freeze` |
+| `refactor/` | Reorganizar código sem mudar comportamento | `refactor/25-auth-service` |
+| `docs/` | Documentação | `docs/26-setup-guide` |
+| `chore/` | Manutenção, dependências, configurações | `chore/27-upgrade-next` |
+| `test/` | Testes | `test/28-commission-calculation` |
 
 - Tudo minúsculo, palavras separadas por hífen, sem acento, cedilha ou espaço.
-- Específico: `fix/login-senha-invalida`, não `fix/login`.
-- Com issue, número na frente: `fix/42-login-senha-invalida`.
+- Específico: `fix/21-empty-password-login`, e não `fix/login`.
+- Sem issue (raro), só a descrição: `docs/portuguese-docs-and-conventions`.
 
 ### Mensagens de commit
 
-Padrão do projeto: Conventional Commits, em inglês, no imperativo (`add`, `fix`, `remove`; nunca `fixed`, `corrigi`). Teste: "If applied, this commit will ..." + a mensagem precisa fazer sentido.
+Padrão do projeto: Conventional Commits, em inglês, no imperativo (`add`, `fix`, `remove`; nunca
+`fixed` ou `corrigi`). Teste: "If applied, this commit will ..." + a mensagem precisa fazer
+sentido.
 
 ```
 tipo(escopo): descrição curta
@@ -122,7 +138,7 @@ Closes #42
 - `tipo`: `feat`, `fix`, `refactor`, `docs`, `chore`, `test`.
 - `escopo`: opcional, a parte do sistema afetada (`login`, `catalog`, `checkout`, `reseller`).
 - Primeira linha com até ~72 caracteres, minúscula depois dos dois-pontos, sem ponto final.
-- `Closes #42` no final fecha a issue quando o PR é mergeado.
+- `Closes #42` no final fecha a issue quando o PR é integrado.
 
 Exemplos:
 
@@ -136,19 +152,26 @@ docs: add setup steps to README
 
 ### Boas práticas
 
-- Um commit = uma mudança lógica, pequena o bastante para ser revertida sem levar outra coisa junto.
+- Um commit = uma mudança lógica, pequena o bastante para ser revertida sem levar outra coisa
+  junto.
 - Commits pequenos e frequentes; nada de um commit gigante com "várias correções".
 - Não misture assuntos: correção de bug e formatação em commits separados.
-- Revise antes de commitar (`git diff`, `git add -p`).
-- Cada commit deve compilar e passar no lint/testes, se possível.
-- Nunca commite segredos (`.env`, chaves do Supabase, senhas) nem arquivos gerados (`node_modules/`, `.next/`, builds).
+- Revise antes de fazer o commit (`git diff`, `git add -p`).
+- Cada commit deve compilar e passar no lint e nos testes: o Rebase and merge leva cada commit
+  para a `develop`.
+- Nunca faça commit de segredos (`.env`, chaves do Supabase, senhas) nem de arquivos gerados
+  (`node_modules/`, `.next/`, builds).
 - Evite mensagens vagas: `update`, `ajustes`, `wip`, `teste`.
-- Mantenha a branch atualizada com rebase na `develop`: `npm run rebase:develop`. O script reaplica cada commit rodando `npm test` e para no primeiro que quebrar os testes. Depois, `git push --force-with-lease`.
-- Merge só da `develop` para a `main`, nunca o contrário; `hotfix/` sai da `main` e volta para a `main` e para a `develop`.
+- Mantenha a branch atualizada com rebase na `develop`: `npm run rebase:develop`. O script
+  reaplica cada commit rodando `npm test` e para no primeiro que quebrar os testes. Depois,
+  `git push --force-with-lease`.
+- `hotfix/` sai da `main` e volta, por PR, para a `main` e para a `develop`.
 
 ### Pull Requests
 
-- `main` e `develop` devem ser protegidas: tudo entra por PR, com CI (lint, testes, build) passando.
-- PRs de trabalho apontam para a `develop`. O PR `develop` → `main` é o lançamento de uma versão.
+- `main` e `develop` são protegidas: tudo entra por PR, com o CI (lint, testes, build) passando.
+- PRs de trabalho apontam para a `develop` e são integrados com **Rebase and merge**.
+- O PR `develop` → `main` é o lançamento de uma versão.
 - Se a revisão pedir mudanças ou o CI falhar, corrija na mesma branch; o PR se atualiza sozinho.
-- Cada tarefa vira uma issue numerada, referenciada no nome da branch e no `Closes #N` do commit/PR.
+- Cada tarefa vira uma issue numerada, referenciada no nome da branch e no `Closes #N` do commit
+  ou do PR.
