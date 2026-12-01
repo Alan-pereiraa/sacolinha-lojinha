@@ -33,7 +33,7 @@ npx supabase db push # aplica as migrations no projeto vinculado
    português do Brasil. Use os nomes do `docs/glossario.md`.
 2. Nenhum comentário no código. A intenção fica clara pelos nomes e por funções pequenas. O
    "porquê" vai na mensagem de commit, na descrição do PR ou em um ADR.
-3. Documentação em português. Mensagens de commit e descrições de PR em inglês.
+3. Documentação em português. Nomes de branch, mensagens de commit e descrições de PR em inglês.
 4. Toda tabela tem RLS ligado, com políticas restritas a `my_store_id()`. Nunca use a chave
    service role no app.
 5. Tudo que precisa ser atômico (estoque, vendas, parcelas) é uma função do Postgres chamada via

@@ -10,7 +10,7 @@
 | Textos para a usuária (rótulos, mensagens, erros, e-mails, mensagens de WhatsApp) | Português do Brasil |
 | URLs que a usuária vê (`/painel`, `/cadastro`, `/login`) | Português |
 | Documentação (`docs/`, `CLAUDE.md`, ADRs) | Português |
-| Mensagens de commit e descrições de PR | Inglês |
+| Nomes de branch, mensagens de commit e descrições de PR | Inglês |
 | Comentários no código | nenhum |
 
 Os nomes vêm do `docs/glossario.md`. Se faltar um conceito lá, acrescente no mesmo PR.
@@ -88,8 +88,9 @@ Os nomes vêm do `docs/glossario.md`. Se faltar um conceito lá, acrescente no m
 
 ## Git e PRs
 
-- Uma branch por tarefa, a partir da `main`: `feat/<nome-curto>`, `fix/<nome-curto>`,
-  `refactor/<nome-curto>`, `docs/<nome-curto>`.
+- Uma branch por tarefa, a partir da `main`, com nome em inglês: `feat/<short-name>`,
+  `fix/<short-name>`, `refactor/<short-name>`, `docs/<short-name>`. Ex.:
+  `docs/initial-documentation`, `feat/transfer-product`.
 - Commits em inglês, no imperativo, com assunto curto: `Add installment schedule tests`.
 - Um PR por tarefa. A prévia da Vercel é testada no celular antes do merge.
 - Descrição do PR (em inglês): o que mudou, por quê, como testar, capturas de tela para mudanças

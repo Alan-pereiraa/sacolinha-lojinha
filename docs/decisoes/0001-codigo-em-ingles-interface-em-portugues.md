@@ -16,7 +16,7 @@ desenvolvedoras.
   seguindo o `docs/glossario.md`.
 - Os textos da interface e as URLs que a usuária vê continuam em português do Brasil.
 - A documentação (`docs/`, `CLAUDE.md`, ADRs) fica em português.
-- Mensagens de commit e descrições de PR ficam em inglês.
+- Nomes de branch, mensagens de commit e descrições de PR ficam em inglês.
 - Nenhum comentário no código.
 - O código e o banco que já existem são refatorados agora, num esforço planejado (ver roadmap),
   e não aos poucos.
