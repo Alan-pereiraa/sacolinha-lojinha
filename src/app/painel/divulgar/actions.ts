@@ -23,7 +23,7 @@ export async function connectWhatsappAction(): Promise<{ qrCode?: string | null;
     if (!instance || (await whatsapp.connectionState(instance)) === "missing") {
       instance = `sacolinha-${store.slug}`;
       const created = await whatsapp.createInstance(instance).catch((e) => {
-        if (/already in use|403/i.test((e as Error).message)) return null;
+        if (e instanceof whatsapp.EvolutionError && e.status === 403) return null;
         throw e;
       });
       await updateStore(store.id, { whatsappInstance: instance });

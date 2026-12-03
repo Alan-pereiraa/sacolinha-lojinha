@@ -5,6 +5,16 @@ const API_KEY = process.env.EVOLUTION_API_KEY;
 
 export const isEvolutionConfigured = Boolean(BASE_URL && API_KEY);
 
+export class EvolutionError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(`Evolution API ${status}: ${message}`);
+    this.name = "EvolutionError";
+  }
+}
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!BASE_URL || !API_KEY) throw new Error("Evolution API not configured (EVOLUTION_API_URL / EVOLUTION_API_KEY).");
   const response = await fetch(`${BASE_URL}${path}`, {
@@ -16,7 +26,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = raw ? JSON.parse(raw) : null;
   if (!response.ok) {
     const message = body?.response?.message ?? body?.message ?? response.statusText;
-    throw new Error(`Evolution API ${response.status}: ${Array.isArray(message) ? message.join(", ") : message}`);
+    throw new EvolutionError(response.status, Array.isArray(message) ? message.join(", ") : String(message));
   }
   return body as T;
 }
@@ -40,7 +50,7 @@ export async function connectionState(name: string): Promise<ConnectionState> {
     const response = await call<{ instance?: { state?: ConnectionState } }>(`/instance/connectionState/${encodeURIComponent(name)}`);
     return response.instance?.state ?? "close";
   } catch (e) {
-    if (/ 404:/.test((e as Error).message)) return "missing";
+    if (e instanceof EvolutionError && e.status === 404) return "missing";
     throw e;
   }
 }
