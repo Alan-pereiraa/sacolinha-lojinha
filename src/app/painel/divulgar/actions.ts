@@ -10,11 +10,10 @@ import {
   productCaption,
 } from "@/lib/domain/broadcast";
 import { siteUrl } from "@/lib/site-url";
-import * as whatsapp from "@/lib/whatsapp/evolution";
+import * as whatsapp from "@/lib/whatsapp";
 
 const DELAY_AFTER_OPENING_MESSAGE_MS = 2500;
 const MAX_OPENING_MESSAGE_LENGTH = 1000;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function connectWhatsappAction(): Promise<{ qrCode?: string | null; state?: whatsapp.ConnectionState; error?: string }> {
   const { store } = await getMyStore();
@@ -87,7 +86,7 @@ export async function broadcastAction(productIds: string[], openingMessage: stri
   try {
     if (openingMessage.trim()) {
       await whatsapp.sendText(instance, groupId, openingMessage.trim().slice(0, MAX_OPENING_MESSAGE_LENGTH));
-      await wait(DELAY_AFTER_OPENING_MESSAGE_MS);
+      await whatsapp.pauseBetweenMessages(DELAY_AFTER_OPENING_MESSAGE_MS);
     }
     for (const product of products) {
       const caption = productCaption(product, store.name, `${baseUrl}/${store.slug}/p/${product.id}`);
@@ -95,7 +94,7 @@ export async function broadcastAction(productIds: string[], openingMessage: stri
       else await whatsapp.sendText(instance, groupId, caption);
       await markBroadcast(product.id);
       sent++;
-      await wait(MIN_DELAY_BETWEEN_MESSAGES_MS + Math.random() * MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS);
+      await whatsapp.pauseBetweenMessages(MIN_DELAY_BETWEEN_MESSAGES_MS + Math.random() * MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS);
     }
   } catch (e) {
     console.error("[broadcast] failed to send", e);

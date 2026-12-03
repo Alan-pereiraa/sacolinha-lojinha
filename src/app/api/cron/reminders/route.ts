@@ -3,13 +3,12 @@ import { CONFIG_OK } from "@/lib/config";
 import { listDueReminders, recordReminder } from "@/lib/data/installments";
 import { buildReminderMessage, todayBrazil } from "@/lib/domain/installments";
 import { MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS, MIN_DELAY_BETWEEN_MESSAGES_MS } from "@/lib/domain/broadcast";
-import * as whatsapp from "@/lib/whatsapp/evolution";
+import * as whatsapp from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const MAX_REMINDERS_PER_RUN = 40;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -17,7 +16,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   if (!CONFIG_OK) return NextResponse.json({ ok: true, notice: "Supabase not configured (demo mode)" });
-  if (!whatsapp.isEvolutionConfigured) return NextResponse.json({ ok: true, notice: "Evolution API not configured: nothing sent" });
+  if (!whatsapp.isWhatsappConfigured) return NextResponse.json({ ok: true, notice: "Evolution API not configured: nothing sent" });
 
   const { reminders, error } = await listDueReminders(secret);
   if (error) {
@@ -58,7 +57,7 @@ export async function GET(request: NextRequest) {
       failed++;
       console.error("[reminders] failed to send", reminder.installmentId, (e as Error).message);
     }
-    await wait(MIN_DELAY_BETWEEN_MESSAGES_MS + Math.random() * MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS);
+    await whatsapp.pauseBetweenMessages(MIN_DELAY_BETWEEN_MESSAGES_MS + Math.random() * MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS);
   }
 
   return NextResponse.json({ ok: true, today, found: reminders.length, sent, failed, disconnectedStores: disconnected.size });

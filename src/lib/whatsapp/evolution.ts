@@ -61,7 +61,7 @@ export async function logout(name: string) {
 
 export type WhatsappGroup = { id: string; subject: string; size?: number };
 
-export async function listGroups(name: string) {
+export async function listGroups(name: string): Promise<WhatsappGroup[]> {
   const groups = await call<WhatsappGroup[]>(`/group/fetchAllGroups/${encodeURIComponent(name)}?getParticipants=false`);
   return (groups ?? []).map((g) => ({ id: g.id, subject: g.subject, size: g.size })).sort((a, b) => a.subject.localeCompare(b.subject));
 }

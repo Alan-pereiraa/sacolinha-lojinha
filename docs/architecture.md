@@ -72,7 +72,7 @@ src/
     data/                  data access functions (Supabase queries), one file per entity
     supabase/              clients: server, browser, public (anon), proxy; browser photo upload
     demo/                  in-memory fake Supabase client used in demo mode
-    whatsapp/              Evolution API client
+    whatsapp/              `index.ts` picks the Evolution API client or the demo fake
     types.ts               domain types in camelCase (Store, Bag, Product, Sale, Installment…)
     errors.ts              database error → Portuguese message
     cache-tags.ts          storefront cache tags
@@ -198,12 +198,17 @@ When `NEXT_PUBLIC_SUPABASE_URL` is empty or `NEXT_PUBLIC_DEMO=1`, `createClient(
 in-memory fake that implements the subset of the Supabase client used by the app. Every new
 query or RPC must be supported by the demo client, or the feature must be hidden in demo mode.
 
+WhatsApp works the same way: code imports `@/lib/whatsapp`, never `evolution.ts` directly. In
+demo mode it uses `lib/whatsapp/demo.ts`, which shows a placeholder QR code, connects by itself a
+few seconds later, lists sample groups and keeps sent messages in memory, with no delay between
+messages.
+
 ## Integrations and failure handling
 
 | Integration | Failure behaviour |
 | --- | --- |
 | Supabase down or misconfigured | Dashboard redirects to `/status`, which explains which variable is wrong without showing values. |
-| Evolution API not configured | WhatsApp features show a setup message; "open WhatsApp" links still work. |
+| Evolution API not configured (outside demo mode) | WhatsApp features show a setup message; "open WhatsApp" links still work. |
 | Evolution API disconnected | Broadcast reports partial progress; cron skips that store. |
 | Camera unavailable | Manual barcode input. |
 

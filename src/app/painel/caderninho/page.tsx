@@ -5,7 +5,7 @@ import { listRecentlyPaidInstallments, listUnpaidInstallments } from "@/lib/data
 import { formatBRL, initials, whatsappLink } from "@/lib/domain/format";
 import { withSize } from "@/lib/domain/sizes";
 import { buildReminderMessage, installmentStatus, todayBrazil } from "@/lib/domain/installments";
-import { isEvolutionConfigured } from "@/lib/whatsapp/evolution";
+import { isWhatsappConfigured } from "@/lib/whatsapp";
 import type { Installment } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { setAutoRemindersAction } from "./actions";
@@ -35,7 +35,7 @@ export default async function TabPage({ searchParams }: PageProps<"/painel/cader
   const totalOpen = sumAmounts(unpaid);
   const overdue = sumAmounts(unpaid.filter((i) => installmentStatus(i, today) === "overdue"));
   const dueThisWeek = sumAmounts(unpaid.filter((i) => ["today", "soon"].includes(installmentStatus(i, today))));
-  const whatsappConnected = isEvolutionConfigured && Boolean(store.whatsappInstance);
+  const whatsappConnected = isWhatsappConfigured && Boolean(store.whatsappInstance);
 
   const tabs = [
     { href: "/painel/caderninho", label: "Em aberto", active: !showPaid },

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Logo } from "@/components/logo";
 import { CONFIG_OK, CONFIG_PROBLEMS, IS_DEMO, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/config";
 import { checkDatabaseConnection } from "@/lib/data/stores";
-import { isEvolutionConfigured } from "@/lib/whatsapp/evolution";
+import { isWhatsappConfigured, isWhatsappSimulated } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Diagnóstico", robots: { index: false } };
 
@@ -34,7 +34,7 @@ export default async function StatusPage() {
     ["NEXT_PUBLIC_SUPABASE_ANON_KEY", Boolean(SUPABASE_ANON_KEY) && !CONFIG_PROBLEMS.some((p) => p.includes("ANON_KEY")), SUPABASE_ANON_KEY ? `configurada (${SUPABASE_ANON_KEY.length} caracteres)` : "não configurada"],
     ["NEXT_PUBLIC_SITE_URL", Boolean(process.env.NEXT_PUBLIC_SITE_URL), process.env.NEXT_PUBLIC_SITE_URL?.trim() || "não configurada (opcional)"],
     ["Conexão com o banco", database.ok, database.detail],
-    ["WhatsApp (Evolution API)", isEvolutionConfigured, isEvolutionConfigured ? "configurada" : "não configurada (opcional)"],
+    ["WhatsApp (Evolution API)", isWhatsappConfigured, isWhatsappSimulated ? "simulado (demonstração)" : isWhatsappConfigured ? "configurada" : "não configurada (opcional)"],
     ["CRON_SECRET (cobrança automática)", Boolean(process.env.CRON_SECRET?.trim()), process.env.CRON_SECRET?.trim() ? "configurada" : "não configurada (lembretes automáticos desligados)"],
   ];
 

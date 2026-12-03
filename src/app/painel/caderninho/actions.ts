@@ -6,7 +6,7 @@ import { getMyStore, updateStore } from "@/lib/data/stores";
 import { changeDueDate, getUnpaidInstallment, registerManualReminder, setInstallmentPaid } from "@/lib/data/installments";
 import { setAutoReminders } from "@/lib/data/sales";
 import { buildReminderMessage } from "@/lib/domain/installments";
-import * as whatsapp from "@/lib/whatsapp/evolution";
+import * as whatsapp from "@/lib/whatsapp";
 import type { ActionState } from "@/lib/types";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,7 +40,7 @@ export async function setAutoRemindersAction(saleId: string, enabled: boolean) {
 
 export async function sendReminderNowAction(installmentId: string): Promise<{ error?: string; ok?: string }> {
   const { store } = await getMyStore();
-  if (!whatsapp.isEvolutionConfigured || !store.whatsappInstance) {
+  if (!whatsapp.isWhatsappConfigured || !store.whatsappInstance) {
     return { error: "Conecte o WhatsApp em Divulgar para enviar daqui. Enquanto isso, use o botão “Abrir no WhatsApp”." };
   }
   const installment = await getUnpaidInstallment(store.id, installmentId);

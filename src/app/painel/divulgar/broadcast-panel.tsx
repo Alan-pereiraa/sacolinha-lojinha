@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import type { Product } from "@/lib/types";
-import type { ConnectionState, WhatsappGroup } from "@/lib/whatsapp/evolution";
+import type { ConnectionState, WhatsappGroup } from "@/lib/whatsapp";
 import { productCaption } from "@/lib/domain/broadcast";
 import { shortDate } from "@/lib/domain/format";
 import { thumbnailUrl } from "@/lib/domain/photos";

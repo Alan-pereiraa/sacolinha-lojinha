@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getMyStore } from "@/lib/data/stores";
 import { listBroadcastCandidates } from "@/lib/data/products";
 import { siteUrlFromEnv } from "@/lib/config";
-import { isEvolutionConfigured } from "@/lib/whatsapp/evolution";
+import { isWhatsappConfigured } from "@/lib/whatsapp";
 import { BroadcastPanel } from "./broadcast-panel";
 
 export const metadata: Metadata = { title: "Divulgar no WhatsApp" };
@@ -17,7 +17,7 @@ export default async function BroadcastPage() {
         <h1 className="heading text-4xl">Divulgar no WhatsApp</h1>
         <p className="text-muted-foreground">Mande as novidades para o grupo das suas clientes, com foto, tamanhos, preço e o link do produto.</p>
       </header>
-      {!isEvolutionConfigured ? (
+      {!isWhatsappConfigured ? (
         <section className="panel flex flex-col gap-2">
           <h2 className="font-bold">Falta configurar o servidor do WhatsApp</h2>
           <p className="text-sm text-muted-foreground">
