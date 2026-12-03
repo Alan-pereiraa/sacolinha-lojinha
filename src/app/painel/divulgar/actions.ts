@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getMyStore, updateStore } from "@/lib/data/stores";
 import { getProductsByIds, markBroadcast } from "@/lib/data/products";
 import {
+  DELAY_AFTER_OPENING_MESSAGE_MS,
   MAX_EXTRA_DELAY_BETWEEN_MESSAGES_MS,
+  MAX_OPENING_MESSAGE_LENGTH,
   MAX_PRODUCTS_PER_BROADCAST,
   MIN_DELAY_BETWEEN_MESSAGES_MS,
   productCaption,
@@ -12,8 +14,6 @@ import {
 import { siteUrl } from "@/lib/site-url";
 import * as whatsapp from "@/lib/whatsapp";
 
-const DELAY_AFTER_OPENING_MESSAGE_MS = 2500;
-const MAX_OPENING_MESSAGE_LENGTH = 1000;
 
 export async function connectWhatsappAction(): Promise<{ qrCode?: string | null; state?: whatsapp.ConnectionState; error?: string }> {
   const { store } = await getMyStore();
