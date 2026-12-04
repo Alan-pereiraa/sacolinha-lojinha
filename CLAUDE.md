@@ -2,57 +2,58 @@
 
 # Sacolinha
 
-Storefront and sales system for resellers who work with consignment bags. Each reseller gets a
-white-label store, registers the items in the bag, sells by scanning barcodes, and at the end of
-the cycle gets a ready-made settlement with the supplier company.
+Vitrine e sistema de vendas para revendedoras que trabalham com sacola consignada. Cada
+revendedora tem uma loja white label, cadastra as peças da sacola, vende bipando o código de
+barras e, no fim do ciclo, recebe pronto o acerto com a empresa.
 
-Read before working:
+Leia antes de trabalhar:
 
-- `docs/product.md`: who it is for, what it does and does not do
-- `docs/glossary.md`: business terms and their names in code (mandatory for naming)
-- `docs/flows.md`: user flows and their business rules
-- `docs/architecture.md`: layers, data flow, database, integrations
-- `docs/conventions.md`: how code is written in this repository
-- `docs/decisions/`: decisions already made; do not undo them without a new ADR
-- `docs/roadmap.md`: what is next
+- `docs/product.md`: para quem é, o que faz e o que não faz
+- `docs/glossary.md`: termos do negócio e seus nomes no código (obrigatório para dar nomes)
+- `docs/flows.md`: fluxos de uso e suas regras de negócio
+- `docs/architecture.md`: camadas, fluxo de dados, banco, integrações
+- `docs/conventions.md`: como o código é escrito neste repositório
+- `docs/decisions/`: decisões já tomadas; não desfaça nenhuma sem um novo ADR
+- `docs/roadmap.md`: o que vem a seguir
 
-## Commands
+## Comandos
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, demo mode when NEXT_PUBLIC_SUPABASE_URL is empty
+npm run dev          # http://localhost:3000, modo demonstração quando NEXT_PUBLIC_SUPABASE_URL está vazia
 npm run lint
 npm run build
-npm test             # Vitest, unit tests of src/lib/domain
-npx supabase db push # apply migrations to the linked project
-npm run db:types     # regenerate src/lib/supabase/database.types.ts after a migration
+npm test             # Vitest, testes unitários de src/lib/domain
+npx supabase db push # aplica as migrations no projeto vinculado
+npm run db:types     # gera de novo src/lib/supabase/database.types.ts depois de uma migration
 ```
 
-## Non-negotiable rules
+## Regras inegociáveis
 
-1. Code identifiers, file names, tables and columns are in English. User-facing text is in
-   Brazilian Portuguese. Use the names from `docs/glossary.md`.
-2. No comments in code. Make intent obvious through naming and small functions. The "why"
-   goes in the commit message, the PR description or an ADR.
-3. Commit messages, PR descriptions and docs are in English.
-4. Every table has RLS enabled with policies scoped to `my_store_id()`. Never use the service
-   role key in the app.
-5. Anything that must be atomic (stock, sales, installments) is a Postgres function called via
-   `rpc`, never a sequence of client queries.
-6. Every Server Action validates input with zod and returns friendly Portuguese errors. Never
-   show raw database errors to the user.
-7. Mobile first: every screen must work on a phone with one hand. Test at 375px wide.
-8. Demo mode must keep working. Any new data access needs a demo implementation.
-9. Business rules that can be pure functions live in `src/lib` and have Vitest tests.
-10. Work on a branch and open a PR. Never push directly to `main`.
+1. Nomes no código, nomes de arquivos, tabelas e colunas em inglês. Textos para a usuária em
+   português do Brasil. Use os nomes do `docs/glossary.md`.
+2. Nenhum comentário no código. A intenção fica clara pelos nomes e por funções pequenas. O
+   "porquê" vai na mensagem de commit, na descrição do PR ou em um ADR.
+3. Mensagens de commit, descrições de PR e documentação em inglês.
+4. Toda tabela tem RLS ligado, com políticas restritas a `my_store_id()`. Nunca use a chave
+   service role no app.
+5. Tudo que precisa ser atômico (estoque, vendas, parcelas) é uma função do Postgres chamada via
+   `rpc`, nunca uma sequência de consultas do cliente.
+6. Toda Server Action valida a entrada com zod e devolve erros amigáveis em português. Nunca
+   mostre erros crus do banco para a usuária.
+7. Mobile first: toda tela precisa funcionar no celular, com uma mão só. Teste com 375px de largura.
+8. O modo demonstração precisa continuar funcionando. Todo acesso novo a dados precisa de uma
+   implementação demo.
+9. Regras de negócio que podem ser funções puras ficam em `src/lib` e têm testes com Vitest.
+10. Trabalhe em uma branch e abra um PR. Nunca faça push direto na `main`.
 
-## Definition of done
+## Definição de pronto
 
-- `npm run lint`, `npm run build` and `npm test` pass
-- Works in demo mode
-- Checked on a phone-sized viewport
-- New migration included when the schema changes, with RLS
-- Docs updated when a flow, rule or decision changes
+- `npm run lint`, `npm run build` e `npm test` passam
+- Funciona no modo demonstração
+- Conferido numa tela do tamanho de um celular
+- Migration nova incluída quando o esquema muda, com RLS
+- Documentação atualizada quando um fluxo, regra ou decisão muda
 
 ## Branches e commits
 
